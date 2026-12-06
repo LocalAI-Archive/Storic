@@ -1,0 +1,28 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+wheelhouse/
+
+# Secrets / local configuration
+.env
+.claude/settings.local.json
+
+# Search index (rebuilt at runtime)
+*.npy
+index/
+
+# Obsidian: personal window state
+docs/.obsidian/workspace*.json
+.obsidian/workspace*.json
+
+# Large videos (backup video lives locally + on USB, not in the repo)
+demo/*.mp4
+demo/*.mov
+demo/*.mkv
+demo/*.webm
+demo/*.avi
+
+# Local-only prep material (German research, templates) - never commit
+_local/
