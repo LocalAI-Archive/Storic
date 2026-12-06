@@ -1,0 +1,15 @@
+[browser]
+gatherUsageStats = false
+
+[server]
+port = 8501
+address = "localhost"
+showEmailPrompt = false
+maxUploadSize = 50
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+base = "dark"
+primaryColor = "#ED1C24"
