@@ -68,7 +68,7 @@ Input: path to the uploaded file (`.pdf`, `.png`, `.jpg`). PDFs with a text laye
   - `red` = image checks failed (blurry, a corner cut off, over/under-exposed) → UI asks to **retake the photo**; nothing is filed.
   - `yellow` = image is fine, but a mandatory field is missing/unreadable or net + VAT ≠ gross → UI shows the fields and the user confirms or edits them.
   - `green` = all checks passed.
-  - Image checks are deterministic (OpenCV/NumPy), **not** done by the vision model: small VLMs often miss blur and invent values. Thresholds are heuristics and must be calibrated on our test photos.
+  - Image checks are deterministic (OpenCV/NumPy), **not** done by the vision model: small VLMs often miss blur and invent values. Thresholds are heuristics and must be calibrated on our test photos. Build notes: [[image-quality|Image quality check]].
   - `missing_fields` uses the invoice fields of § 14(4) UStG (reduced list for invoices ≤ 250 € under § 33 UStDV): seller, date, invoice number, items, net amount, VAT rate and amount, gross amount.
 - `doc_type` (fixed list, to agree): `invoice`, `receipt`, `contract`, `terms`, `bank`, `insurance`, `tax`, `medical`, `letter`, `other`.
 - Unknown fields are `null`, never guessed. If `confidence < 0.6` the UI asks the user instead of filing automatically.
