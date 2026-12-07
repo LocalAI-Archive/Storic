@@ -1,4 +1,4 @@
-# [Product name] – private document archive with local AI
+# Attic – private document archive with local AI
 
 > Built at **LOCAL HACK | Copernicus Berlin × AMD** on 11 Dec 2026. The main AI model runs locally via AMD Lemonade.
 
@@ -21,7 +21,7 @@ _[Screenshot / GIF, link to pitch video, link to slides PDF]_
 Measured on _[laptop, CPU]_: _[X]_ tok/s, _[Y]_ s per document. The app works without internet (Wi-Fi-off test).
 
 ## Setup (Windows 11)
-Requirements: Python 3.12, Git, [Lemonade](https://github.com/lemonade-sdk/lemonade/releases/tag/v2026.50.5) (`lemonade.msi`).
+Requirements: Python 3.12, Node.js 24, Git, [Lemonade](https://github.com/lemonade-sdk/lemonade/releases/tag/v2026.50.5) (`lemonade.msi`).
 
 ```powershell
 git clone <repo-url> C:\dev\localhack-team
@@ -30,21 +30,22 @@ Copy-Item .env.example .env
 lemonade pull Qwen3-4B-Instruct-2507-GGUF
 .\start.ps1
 ```
-`start.ps1` creates `.venv`, installs `requirements.txt`, checks `http://localhost:13305/api/v1/health` and starts Streamlit on `http://localhost:8501`.
+`start.ps1` creates `.venv`, installs `requirements.txt`, checks `http://localhost:13305/api/v1/health`, starts the FastAPI backend on `http://localhost:8000`, and starts the React + Vite frontend on `http://localhost:5173`.
 
 ## Architecture
 ```
-Streamlit UI (app/) ──► Backend (backend/) ──► Lemonade localhost:13305/api/v1 ──► [model] on [device]
-                                    (no internet path)
+React + Vite UI (app/ :5173) ──┐
+                               ├──► FastAPI Backend (backend/api.py :8000) ──► Lemonade localhost:13305/api/v1
+Native Android App (Tailscale) ┘                                                (no internet path)
 ```
 
 ## Built today vs. prepared
 | Part | Status | When | Details |
 |---|---|---|---|
-| Project scaffold, `docs/`, `AGENTS.md`, `start.ps1` | prepared | before 11 Dec | no app logic |
+| Project scaffold, `docs/`, `AGENTS.md`, `start.ps1`, Figma UI | prepared | before 11 Dec | no main app logic |
 | _[main feature …]_ | **built today** | 11 Dec, _[time]_ | from `docs/hackathon-log.md` |
 
-Libraries used: streamlit 1.68.0, openai 3.65.0 (only as a client for the local server), pypdf 7.2.0, numpy 2.5.5, pydantic 2.14.4, pytest 9.2.0.
+Libraries used: React, TypeScript, Vite, Tailwind CSS, Framer Motion (`app/`), fastapi, uvicorn, python-multipart, openai 3.65.0 (only as a client for the local server), pypdf 7.2.0, numpy 2.5.5, pydantic 2.14.4, pytest 9.2.0.
 _[List any templates adopted on the day, as logged in `docs/hackathon-log.md`.]_
 
 ## Team

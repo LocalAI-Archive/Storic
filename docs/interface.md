@@ -6,14 +6,15 @@ changes: only after agreement between frontend + backend, logged in decisions.md
 
 # Interface frontend ↔ backend
 
-> The frontend (`app/`) calls **only** the functions described here from `backend/`. Until the backend is ready, the frontend uses **fake responses in exactly this structure** (`app/fake_backend.py`). This file is a contract, not an implementation: the functions are built on 11 Dec.
+> Both the React web frontend (`app/`) and the native Android app call the **FastAPI HTTP REST API** in `backend/api.py` (default `http://localhost:8000/api`), which wraps clean Python service functions in `backend/` (`analyze_document`, `file_document`, `ask_archive`, `list_folders`, `list_documents`, `list_deadlines`, `get_health`) so Python unit tests can still test services directly. Until the backend is ready on 11 Dec, the React frontend uses **mock responses in this exact JSON structure** (`app/src/mocks/fakeApi.ts`, toggled via `VITE_USE_MOCK=true`). This file is a contract, not an implementation: all features are built on 11 Dec.
 
 ## General rules
-- Plain Python function calls (no HTTP between frontend and backend): `from backend.<module> import <function>`.
-- Every function returns a **Pydantic model** (the frontend can use `.model_dump()`).
-- Every response has the same envelope: `ok`, `result`, `warnings`, `meta`, `error`.
-- Errors are **not** raised to the frontend; they come back as `ok: false` + `error`.
-- The archive root folder comes from `.env` (`ARCHIVE_DIR`, default `./archive`). ⚠️ to be added to `.env.example` once agreed.
+- **Transport:** HTTP JSON REST API served by FastAPI + Uvicorn (`backend/api.py`, port `8000` via `BACKEND_PORT` in `.env`). File uploads use `multipart/form-data`; file downloads/previews return raw file bytes with appropriate `Content-Type`.
+- **Internal Python layer:** Keep underlying business logic as pure Python functions returning **Pydantic models** (`Response[T]`) inside `backend/` modules so `pytest` tests and the FastAPI router share one schema.
+- **Same envelope for every JSON endpoint:** `ok`, `result`, `warnings`, `meta`, `error`.
+- **Errors:** Backend HTTP endpoints do **not** return unformatted Python tracebacks or leak internal paths to the UI; domain errors return the envelope with `ok: false` + `error` (alongside an appropriate HTTP status such as `400`, `404`, `422`, `502`, `504`, or `200`/`500` handled uniformly by `app/src/api/client.ts`).
+- **Storage & security:** Archive root comes from `.env` (`ARCHIVE_DIR`, default `./archive`), Inbox staging uses `${ARCHIVE_DIR}/_inbox` (or a backend-managed Inbox directory). Always pass opaque IDs (`upload_id`, `document_id`) across the HTTP boundary; resolve and sanitize paths server-side.
+- **CORS & mock mode:** FastAPI enables CORS for `CORS_ORIGINS` (default `http://localhost:5173,http://127.0.0.1:5173`). Frontend sets `VITE_API_BASE_URL=http://localhost:8000/api` and supports `VITE_USE_MOCK=true` via `app/src/mocks/fakeApi.ts`.
 
 ## Envelope
 ```json
@@ -31,14 +32,34 @@ changes: only after agreement between frontend + backend, logged in decisions.md
 }
 ```
 
-## 1. `analyze_document(path: Path) -> Response[DocumentAnalysis]`
-**Purpose:** read one uploaded document and suggest name and folder. **Does not move anything.**
-
-Input: path to the uploaded file (`.pdf`, `.png`, `.jpg`). PDFs with a text layer → pypdf; scans/photos → vision model.
+## 1. `GET /api/health` (`get_health() -> Response[HealthStatus]`)
+**Purpose:** Check whether Lemonade is reachable and report the active model, device, and host status for the header pill (`Julius-PC · local`) and status badge.
 
 `result` example:
 ```json
 {
+  "status": "online",
+  "host_label": "Julius-PC · local",
+  "lemonade_reachable": true,
+  "active_model": "Qwen3-4B-Instruct-2507-GGUF",
+  "vision_model": "Qwen3-VL-4B-Instruct-GGUF",
+  "device": "iGPU",
+  "tokens_per_s": 30.5,
+  "telemetry": false
+}
+```
+
+## 2. `POST /api/documents/analyze` (`analyze_document(path: Path) -> Response[DocumentAnalysis]`)
+**Purpose:** Receive one uploaded document (PDF, scan, or smartphone camera capture), save it unchanged in Inbox under a server-generated `upload_id`, run image/text extraction + analysis, and suggest filename and folder. **Does not move anything into the archive yet.**
+
+- **Request:** `multipart/form-data`, form field `file` (`.pdf`, `.png`, `.jpg`, `.jpeg`, `.webp`). On mobile web, triggered via `<input type="file" accept="image/*,.pdf" capture="environment">`.
+- PDFs with a text layer → `pypdf`; scans/photos → OpenCV deterministic quality check first, then vision model (`Qwen3-VL-4B-Instruct-GGUF`) or OCR + `Qwen3-4B-Instruct-2507-GGUF`.
+
+`result` example:
+```json
+{
+  "upload_id": "upl_9f2c4a1b",
+  "original_filename": "scan_0042.pdf",
   "doc_type": "invoice",
   "title": "Washing machine purchase",
   "date": "2025-03-14",
@@ -73,24 +94,36 @@ Input: path to the uploaded file (`.pdf`, `.png`, `.jpg`). PDFs with a text laye
 - `doc_type` (fixed list, to agree): `invoice`, `receipt`, `contract`, `terms`, `bank`, `insurance`, `tax`, `medical`, `letter`, `other`.
 - Unknown fields are `null`, never guessed. If `confidence < 0.6` the UI asks the user instead of filing automatically.
 
-## 2. `file_document(path: Path, filename: str, folder: str) -> Response[FiledDocument]`
-**Purpose:** rename and move the file after the user confirmed (or edited) the suggestion. Creates missing folders and adds the document to the search index.
+## 3. `POST /api/documents/file` (`file_document(upload_id: str, filename: str, folder: str) -> Response[FiledDocument]`)
+**Purpose:** Rename and move the staged upload after the user confirmed (or edited) the suggestion. Creates missing folders and adds the document to the search index.
+
+- **Request (`application/json`):**
+```json
+{
+  "upload_id": "upl_9f2c4a1b",
+  "filename": "2025-03-14_MediaMarkt_Invoice_WashingMachine.pdf",
+  "folder": "Invoices/Electronics"
+}
+```
 
 `result` example:
 ```json
 {
+  "document_id": "doc_01JFQ9X2",
   "stored_path": "archive/Invoices/Electronics/2025-03-14_MediaMarkt_Invoice_WashingMachine.pdf",
   "folder_created": false,
   "indexed": true,
-  "sha256": "9f2c…"
+  "sha256": "9f2c..."
 }
 ```
 - The original file is stored **byte-for-byte unchanged** (colour, no re-compression); its SHA-256 is recorded so later changes are detectable. Derived files (e.g. a straightened image) are stored next to it, never instead of it.
 - Never overwrites: on a name clash append `_2`, `_3`, …
-- `folder` must stay inside `ARCHIVE_DIR` (no `..`).
+- `folder` and `filename` must resolve strictly inside `ARCHIVE_DIR` (reject `..` or absolute paths).
 
-## 3. `ask_archive(question: str) -> Response[SearchAnswer]`
-**Purpose:** answer a natural-language question about the archive and point to the documents.
+## 4. `POST /api/ask` (`ask_archive(question: str) -> Response[SearchAnswer]`)
+**Purpose:** Answer a natural-language question about the archive and point to the source documents.
+
+- **Request (`application/json`):** `{ "question": "Find the invoice for the washing machine I bought last year." }`
 
 `result` example:
 ```json
@@ -98,7 +131,10 @@ Input: path to the uploaded file (`.pdf`, `.png`, `.jpg`). PDFs with a text laye
   "answer": "Here is the invoice for your washing machine from 14 March 2025. The warranty is valid until 14 March 2027.",
   "sources": [
     {
+      "document_id": "doc_01JFQ9X2",
       "stored_path": "archive/Invoices/Electronics/2025-03-14_MediaMarkt_Invoice_WashingMachine.pdf",
+      "filename": "2025-03-14_MediaMarkt_Invoice_WashingMachine.pdf",
+      "folder": "Invoices/Electronics",
       "page": 1,
       "snippet": "Bosch WGG14400 … 549,00 EUR … Garantie 24 Monate",
       "score": 0.91
@@ -109,8 +145,68 @@ Input: path to the uploaded file (`.pdf`, `.png`, `.jpg`). PDFs with a text laye
 - Sources are attached deterministically by the backend, not left to the model.
 - No match → `answer` says so and `sources` is empty (not an error).
 
-## 4. (Could) `list_deadlines(within_days: int = 90) -> Response[list[Deadline]]`
-Deadline radar: upcoming warranty ends, cancellation periods, due dates from all filed documents.
+## 5. `GET /api/folders` (`list_folders() -> Response[FolderOverview]`)
+**Purpose:** Return top-level folder counts for the Home grid and Folders shard screen (plus optional nested subfolder counts).
+
+`result` example:
+```json
+{
+  "total_documents": 62,
+  "folders": [
+    {"name": "Invoices", "count": 24},
+    {"name": "Contracts", "count": 8},
+    {"name": "Insurance", "count": 6},
+    {"name": "Bank", "count": 12},
+    {"name": "Taxes", "count": 9},
+    {"name": "Other", "count": 3}
+  ]
+}
+```
+
+## 6. `GET /api/documents` & `GET /api/documents/{document_id}/file`
+**Purpose:** Shared by the web Folders/preview views and the native Android app (listings, Inbox check, and viewing archived originals).
+
+- **`GET /api/documents?folder=Invoices&status=filed`** (`status` optional: `filed` or `inbox`; `folder` optional) → returns:
+```json
+{
+  "documents": [
+    {
+      "document_id": "doc_01JFQ9X2",
+      "filename": "2025-03-14_MediaMarkt_Invoice_WashingMachine.pdf",
+      "folder": "Invoices/Electronics",
+      "doc_type": "invoice",
+      "date": "2025-03-14",
+      "sender": "MediaMarkt",
+      "amount": 549.00,
+      "currency": "EUR",
+      "status": "filed",
+      "file_url": "/api/documents/doc_01JFQ9X2/file",
+      "sha256": "9f2c..."
+    }
+  ]
+}
+```
+- **`GET /api/documents/{document_id}/file`**: streams the archived/staged file bytes (`.pdf`, `.png`, `.jpg`) resolved server-side from `document_id`. Never accepts raw filesystem paths from the client.
+
+## 7. (Could) `GET /api/deadlines?within_days=90` (`list_deadlines(within_days: int = 90) -> Response[list[Deadline]]`)
+**Purpose:** Deadline radar for upcoming warranty ends, cancellation periods, and due dates on Home.
+
+`result` example:
+```json
+{
+  "deadlines": [
+    {
+      "document_id": "doc_01JFQ9X2",
+      "title": "Washing machine warranty",
+      "kind": "warranty_end",
+      "date": "2027-03-14",
+      "days_left": 90,
+      "note": "3 months left · 14 Mar 2027",
+      "folder": "Invoices/Electronics"
+    }
+  ]
+}
+```
 
 ## Error cases
 | Case | `ok` | `error.code` | UI text |
@@ -126,6 +222,6 @@ Deadline radar: upcoming warranty ends, cancellation periods, due dates from all
 | Step | Target | Measured |
 |---|---|---|
 | First call (model loads) | ≤ 60 s ⚠️ | _…_ |
-| `analyze_document`, PDF with text | ≤ 10 s | _…_ |
-| `analyze_document`, photo/scan | ≤ 20 s ⚠️ | _…_ |
-| `ask_archive` | ≤ 10 s | _…_ |
+| `POST /api/documents/analyze`, PDF with text | ≤ 10 s | _…_ |
+| `POST /api/documents/analyze`, photo/scan | ≤ 20 s ⚠️ | _…_ |
+| `POST /api/ask` | ≤ 10 s | _…_ |

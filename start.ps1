@@ -1,9 +1,11 @@
-# start.ps1 - create/activate venv, install dependencies, check Lemonade, start Streamlit.
+# start.ps1 - create/activate venv, install dependencies, check Lemonade, start FastAPI backend & React/Vite frontend.
 # Run in the project folder:  .\start.ps1
-# Optional:  .\start.ps1 -Offline   (installs from .\wheelhouse instead of the internet)
+# Optional:  .\start.ps1 -Offline   (installs Python wheels from .\wheelhouse and skips npm install if node_modules exists)
 param(
     [switch]$Offline,
-    [string]$App = "app\app.py"
+    [string]$BackendModule = "backend.api:app",
+    [string]$BackendFile = "backend\api.py",
+    [string]$FrontendDir = "app"
 )
 
 $ErrorActionPreference = "Stop"
@@ -22,6 +24,8 @@ if (Test-Path $envFile) {
     Write-Host "Note: no .env found, using defaults (template: .env.example)." -ForegroundColor Yellow
 }
 if (-not $env:LEMONADE_BASE_URL) { $env:LEMONADE_BASE_URL = "http://localhost:13305/api/v1" }
+if (-not $env:BACKEND_PORT)      { $env:BACKEND_PORT      = "8000" }
+if (-not $env:FRONTEND_PORT)     { $env:FRONTEND_PORT     = "5173" }
 # Template code reads LOCAL_AI_*; map the .env values
 $env:LOCAL_AI_BASE_URL = $env:LEMONADE_BASE_URL
 if ($env:MODEL_CHAT)   { $env:LOCAL_AI_CHAT_MODEL   = $env:MODEL_CHAT }
@@ -37,8 +41,8 @@ if (-not (Test-Path $py)) {
     if ($LASTEXITCODE -ne 0) { throw "py -3.12 not found. Please install Python 3.12." }
 }
 
-# 3. Install dependencies
-Write-Host "Installing dependencies ..." -ForegroundColor Cyan
+# 3. Install Python dependencies
+Write-Host "Installing Python dependencies ..." -ForegroundColor Cyan
 if ($Offline) {
     & $py -m pip install --no-index --find-links wheelhouse -r requirements.txt --quiet
 } else {
@@ -61,10 +65,51 @@ try {
     Write-Host "  Start Lemonade from the Start menu/tray, then: curl.exe $health" -ForegroundColor Red
 }
 
-# 5. Start Streamlit
-if (-not (Test-Path $App)) {
-    Write-Host "No app at $App yet. (The main feature is built on 11 Dec.)" -ForegroundColor Yellow
-    Write-Host "Start another file:  .\start.ps1 -App path\to\app.py"
+# 5. Start FastAPI backend & React/Vite frontend
+$hasBackend = Test-Path $BackendFile
+$pkgJson = Join-Path $FrontendDir "package.json"
+$hasFrontend = Test-Path $pkgJson
+
+if (-not $hasBackend -and -not $hasFrontend) {
+    Write-Host "No $BackendFile or $pkgJson yet. (Main features are built on 11 Dec.)" -ForegroundColor Yellow
     exit 0
 }
-& $py -m streamlit run $App
+
+$backendProc = $null
+try {
+    if ($hasBackend) {
+        Write-Host "Starting FastAPI backend on http://localhost:$($env:BACKEND_PORT) ..." -ForegroundColor Cyan
+        $backendProc = Start-Process -FilePath $py -ArgumentList "-m", "uvicorn", $BackendModule, "--host", "0.0.0.0", "--port", $env:BACKEND_PORT -PassThru -NoNewWindow
+    } else {
+        Write-Host "Note: $BackendFile not found yet; running frontend only (use VITE_USE_MOCK=true if needed)." -ForegroundColor Yellow
+    }
+
+    if ($hasFrontend) {
+        $npmCmd = "npm.cmd"
+        $nodeModules = Join-Path $FrontendDir "node_modules"
+        if (-not (Test-Path $nodeModules)) {
+            if ($Offline) {
+                Write-Host "Installing frontend npm dependencies offline in $FrontendDir ..." -ForegroundColor Cyan
+                Push-Location $FrontendDir
+                & $npmCmd ci --offline
+                Pop-Location
+            } else {
+                Write-Host "Installing frontend npm dependencies in $FrontendDir ..." -ForegroundColor Cyan
+                Push-Location $FrontendDir
+                & $npmCmd install
+                Pop-Location
+            }
+            if ($LASTEXITCODE -ne 0) { throw "npm install failed." }
+        }
+        Write-Host "Starting React + Vite frontend on http://localhost:$($env:FRONTEND_PORT) ..." -ForegroundColor Cyan
+        Push-Location $FrontendDir
+        & $npmCmd run dev -- --host --port $env:FRONTEND_PORT
+        Pop-Location
+    } elseif ($backendProc) {
+        Wait-Process -Id $backendProc.Id
+    }
+} finally {
+    if ($backendProc -and -not $backendProc.HasExited) {
+        Stop-Process -Id $backendProc.Id -Force -ErrorAction SilentlyContinue
+    }
+}

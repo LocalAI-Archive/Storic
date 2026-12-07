@@ -6,7 +6,7 @@
 |---|---|---|---|
 | 1 | Why local and not just ChatGPT? | "Because nobody wants to upload their bank, health or rental documents. Not a single byte leaves the laptop, it costs nothing per request and it works offline. You saw that when we turned the Wi-Fi off." | _…_ |
 | 2 | Which model, how big, which quantisation, which hardware, how fast? | "[Model], [size] GB, Q4_K_M, via Lemonade on the [iGPU/NPU], about [X] tok/s, [Y] s per document." Say honestly if it's not the NPU. | Tech lead |
-| 3 | What did you build today, what existed before? | "Used: Lemonade, the model, Streamlit, [libraries/templates]. Built today: [analysis, filing, search, UI, badge]. [N] commits since [time]." See README. | Tech lead |
+| 3 | What did you build today, what existed before? | "Used: Lemonade, the model, React, Vite, FastAPI, [libraries/templates]. Built today: [analysis, filing, search, UI, badge]. [N] commits since [time]." See README. | Tech lead |
 | 4 | Why AI, couldn't rules do this? | Rules can't read an arbitrary invoice photo or understand "the washing machine from last year". We use rules where they are safer (file names, dates, moving files in Python). | _…_ |
 | 5 | How accurate is it, what happens on errors? | "Tested on [N] documents, [X] of [N] filed correctly. When unsure, the app asks instead of guessing, and nothing moves without confirmation." | _…_ |
 | 6 | Does it really run offline? Does Lemonade phone home? | Show: Wi-Fi off, `/api/v1/health` with `telemetry: false`, no cloud providers configured. | Operator shows, backend explains |
