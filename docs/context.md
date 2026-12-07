@@ -28,6 +28,7 @@ updated: 2026-12-07
 | Must | Upload, field extraction, name + folder suggestion with preview, file operation |
 | Must | Natural-language search with source (document + page) |
 | Should | Scan and photo text extraction through the same ingestion pipeline; ask the user when fields are uncertain |
+| Should | Photo quality traffic light before filing: deterministic sharpness/corner/exposure check → "retake photo"; missing invoice fields + net + VAT = gross check → user confirms (see [[image-quality|Image quality check]]) |
 | Could | One-click local model selection after the Windows demo works; deadline radar (warranty end, cancellation periods, due dates) |
 | Product requirement for remote access | Native Android app to upload and view archived photos over mobile data through Tailscale |
 | Longer-term vision | Always-on in Docker, open interface for own tools |
@@ -49,6 +50,13 @@ updated: 2026-12-07
 - Install the native Attic APK on the Samsung. The app talks to the same Python backend used by the desktop UI. The host keeps the archive and runs Lemonade locally. [Backend rules](../backend/README.md#native-android-and-remote-access-rules)
 - Connect the Samsung and the server to the same Tailscale network. Use a private HTTPS address for the API, such as one provided by Tailscale Serve. [Tailscale for Android](https://tailscale.com/docs/install/android) · [Tailscale Serve](https://tailscale.com/docs/features/tailscale-serve)
 - Verify inside the installed app on the Samsung with Wi-Fi off and mobile data on. Open an existing test photo, upload a new one, and verify that it appears in Inbox and can be reopened after filing. Record the result in [[setup/tested-setups|tested setups]].
+
+### Legal background for the pitch (not legal advice)
+- **Businesses:** the GoBD explicitly allow capturing paper receipts with a smartphone (Rz. 130). The paper may then be destroyed if the process is documented, every image is checked for legibility/completeness, and colour is kept where it carries meaning. Only annual financial statements, opening balances and certain customs documents must stay on paper (§ 147(2) AO). Invoices must be kept **8 years** (since 2025, previously 10).
+- **E-invoices** (XRechnung/ZUGFeRD) must be stored as the original file, not as an image.
+- **Private persons:** almost no retention duty (exception: invoices for work on a property, 2 years, § 14b UStG, no paper form required). For warranty claims a photo or bank statement is valid proof. Thermal receipts fade, so a photo is actually safer.
+- In court a photo/scan is weaker than a signed original, so keep signed contracts and certificates on paper.
+- Pitch wording: say "your receipt fades, your archive doesn't", **not** "legally compliant" or "you can throw everything away".
 
 ### Open questions
 - Team name.
