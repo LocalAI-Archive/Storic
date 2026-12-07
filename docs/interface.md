@@ -54,9 +54,22 @@ Input: path to the uploaded file (`.pdf`, `.png`, `.jpg`). PDFs with a text laye
   "suggested_filename": "2025-03-14_MediaMarkt_Invoice_WashingMachine.pdf",
   "suggested_folder": "Invoices/Electronics",
   "reason": "Invoice for a household appliance; similar files are in Invoices/Electronics.",
-  "confidence": 0.86
+  "confidence": 0.86,
+  "quality": {
+    "status": "green",
+    "image_checks": {"sharpness": 312.5, "corners_found": true, "exposure_ok": true, "effective_dpi": 240},
+    "missing_fields": [],
+    "math_ok": true,
+    "message": null
+  }
 }
 ```
+- **`quality` (Should, photos/scans only):** traffic light so a bad photo is caught before the paper is thrown away.
+  - `red` = image checks failed (blurry, a corner cut off, over/under-exposed) → UI asks to **retake the photo**; nothing is filed.
+  - `yellow` = image is fine, but a mandatory field is missing/unreadable or net + VAT ≠ gross → UI shows the fields and the user confirms or edits them.
+  - `green` = all checks passed.
+  - Image checks are deterministic (OpenCV/NumPy), **not** done by the vision model: small VLMs often miss blur and invent values. Thresholds are heuristics and must be calibrated on our test photos.
+  - `missing_fields` uses the invoice fields of § 14(4) UStG (reduced list for invoices ≤ 250 € under § 33 UStDV): seller, date, invoice number, items, net amount, VAT rate and amount, gross amount.
 - `doc_type` (fixed list, to agree): `invoice`, `receipt`, `contract`, `terms`, `bank`, `insurance`, `tax`, `medical`, `letter`, `other`.
 - Unknown fields are `null`, never guessed. If `confidence < 0.6` the UI asks the user instead of filing automatically.
 
@@ -68,9 +81,11 @@ Input: path to the uploaded file (`.pdf`, `.png`, `.jpg`). PDFs with a text laye
 {
   "stored_path": "archive/Invoices/Electronics/2025-03-14_MediaMarkt_Invoice_WashingMachine.pdf",
   "folder_created": false,
-  "indexed": true
+  "indexed": true,
+  "sha256": "9f2c…"
 }
 ```
+- The original file is stored **byte-for-byte unchanged** (colour, no re-compression); its SHA-256 is recorded so later changes are detectable. Derived files (e.g. a straightened image) are stored next to it, never instead of it.
 - Never overwrites: on a name clash append `_2`, `_3`, …
 - `folder` must stay inside `ARCHIVE_DIR` (no `..`).
 

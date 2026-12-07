@@ -16,4 +16,5 @@
 | 2026-12-06 | `AGENTS.md` in the repo root applies to Claude (via `CLAUDE.md` → `@AGENTS.md`) and Antigravity (reads `AGENTS.md` in the workspace root, per antigravity.google/docs/rules) | One source of rules for both agents | Claude |
 | 2026-12-06 | **Idea: private document archive** – upload → local AI extracts facts → rename + file into folders → natural-language search with source | Matches two official example ideas; strong privacy reason for local AI | Julius + teammate |
 | 2026-12-06 | **Everything in the repo is in English**; people may prompt agents in German | Event and pitch are in English | Julius |
+| 2026-12-07 | Photo quality check as traffic light: deterministic image checks (OpenCV) first, VLM only extracts fields, arithmetic cross-check; originals stored unchanged with SHA-256 | Research: small VLMs miss blur and hallucinate values; GoBD requires legible, complete, unchanged images | Julius |
 | 2026-12-06 | Only product-relevant files in the repo; research and templates stay local in `_local/` (git-ignored) | Clean repo for the jury | Julius |
