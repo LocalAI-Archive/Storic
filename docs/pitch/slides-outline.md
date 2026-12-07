@@ -18,7 +18,7 @@
 
 ## Slide 4 – Built today vs. used
 - Left: Lemonade, models, libraries, templates
-- Right: built in 5 h (analysis, filing, search, UI, badge …)
+- Right: built during the six-hour build window (analysis, filing, search, UI, badge …)
 - Repo link + number of commits
 
 ## Slide 5 – Limits + next step

@@ -6,7 +6,7 @@ This file is the single source of rules. Claude Code reads it via `CLAUDE.md`; A
 2. Before every task, read `docs/context.md`. For anything between frontend and backend, also read `docs/interface.md`.
 3. **No cloud APIs in app code** (no OpenAI, Anthropic, Gemini, etc.). All model calls go to the local server; URL and model names come only from `.env` via one central module.
 4. Stay in your area (folder/branch of the responsible person). Change `docs/interface.md`, `requirements.txt` or `AGENTS.md` only after asking.
-5. Keep scope small: everything must be done in 5 hours and work in a 2-minute demo. One flow that runs reliably beats three half-finished ones.
+5. Keep scope small: everything must be done in 6 hours and work in a 2-minute demo. One flow that runs reliably beats three half-finished ones.
 6. No code for the main feature before the build phase starts on 11 Dec 2026. Code adopted from prepared templates must be logged in `docs/hackathon-log.md`.
 7. After every working step: small commit with a clear message, plus an entry in `docs/hackathon-log.md`.
 8. New dependencies only with an exact version and only if they work offline (no downloads at runtime, no CDN fonts, no telemetry).

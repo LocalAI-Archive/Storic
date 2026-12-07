@@ -8,6 +8,8 @@ note: "Original text; only obvious copy errors fixed (\"Al\" → \"AI\", line br
 
 **Copernicus Berlin x AMD**
 
+> Schedule update, 7 Dec 2026: the [organizer's event listing](https://luma.com/5lklw2of) gives a six-hour build window, 12:00–18:00 Berlin time. The copied rules below retain the original wording.
+
 Build an AI app that helps people with a real task. You can choose one of the suggested ideas or bring your own. You'll have five hours to build your project, followed by a short public demo and questions from the judges.
 
 ## The challenge
@@ -75,10 +77,10 @@ And may the odds be ever in your favor!
 | Rule | Consequence for our project |
 |---|---|
 | Main model local, explain its role | README section "Which model runs locally", badge in the app, slide 3 |
-| Main features built in the 5 h | Prepared code is scaffolding only; feature logic is written on 11 Dec and logged |
+| Main features built during the event build window | Prepared code is scaffolding only; feature logic is written on 11 Dec and logged |
 | "Submit your repository so the organisers can review" | **One** repo link via the platform. Public visibility is not required explicitly → make it public or invite the organisers by submission time; ask on site ⚠️ |
 | Setup instructions + "what was built, which libraries/templates" | README sections "Setup" and "Built today vs. prepared", fed from the [[hackathon-log|hackathon log]] |
 | PDF slides and/or pitch video | [[pitch/slides-outline|Slides outline]]; the backup video doubles as the pitch video |
 | Team must have 4 people (3 only in exceptional cases) | Find persons 3 and 4 before the event, otherwise the organisers assign someone |
 | Download everything days before | [[setup/laptop-checklist|Laptop checklist]] done by Thu 10 Dec |
-| No deadline time in the rules | Announcement says approx. 18:00, our target is 17:40 |
+| No deadline time in the rules | The published build window ends at 18:00. The team's submission target is 17:40. Confirm the cutoff in the participant portal. |
