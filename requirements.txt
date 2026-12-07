@@ -1,5 +1,8 @@
-# Python 3.12 (Windows: py -3.12). Streamlit variant. Plan B: gradio==6.33.0 instead of streamlit.
-streamlit==1.68.0
+# Python 3.12 (Windows: py -3.12). FastAPI HTTP backend + React/Vite frontend (in app/).
+# ⚠️ Verify exact wheelhouse versions for fastapi, uvicorn, python-multipart (and opencv-python-headless if used) offline before 11 Dec.
+fastapi==0.115.12
+uvicorn==0.34.2
+python-multipart==0.0.20
 openai==3.65.0
 pypdf==7.2.0
 numpy==2.5.5

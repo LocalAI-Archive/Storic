@@ -5,8 +5,14 @@ Branch `backend`. **No main feature yet** (built from the start of the build pha
 - Develop on Linux with Python 3.12. **Windows 11 is the demo and compatibility target.** Use platform-independent filesystem operations, keep the archive path configurable, and verify the filing flow and local Lemonade on the actual Windows demo laptop.
 - One central module (e.g. `backend/local_ai.py`) is the **only** place with URL and model names; values come from `.env`.
 - Use only the local Lemonade server. The native Windows setup connects through `localhost`; the Docker trial uses a host endpoint reachable from the container. Send `extra_body={"enable_thinking": False}` with every chat request.
-- Functions and return format as described in `docs/interface.md`.
+- Functions, HTTP endpoints, and return format as described in `docs/interface.md`.
 - `backend/prompts/`: prompts (prompts & quality area, branch `prompts`).
+
+## HTTP API (`backend/api.py`, FastAPI)
+
+- Expose the Python backend services over FastAPI (`backend/api.py`, default port `8000` via `BACKEND_PORT` in `.env`, launched by `start.ps1` via `py -3.12 -m uvicorn backend.api:app --host 0.0.0.0 --port 8000`).
+- **One unified API for all clients:** Both the React web frontend (`app/`, `http://localhost:5173`) and the native Android app (over Tailscale) talk to this same FastAPI server, calling the same underlying Python service functions so `pytest` tests can still test logic directly.
+- Implement exact endpoints, `ok`/`result`/`warnings`/`meta`/`error` envelope, `upload_id`/`document_id` server-side path resolution (no client-supplied paths), `quality` traffic light checks (`docs/image-quality.md`), and CORS (`CORS_ORIGINS` in `.env`) as specified in `docs/interface.md`.
 
 ## Native Android and remote access rules
 

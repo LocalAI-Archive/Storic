@@ -10,9 +10,10 @@
 - [ ] Read `AGENTS.md` and the [[context|project context]]
 
 ### Julius (frontend, pitch, slides)
-- [ ] Decide product/team name, update `context.md` and the README title
+- [x] Decide product/team name (`Attic`), update `context.md` and the README title
 - [ ] Find persons 3 and 4 (4 people are required)
-- [ ] Sketch the UI: upload → preview card (name, folder, reason) → confirm → ask box with sources
+- [x] Design desktop & mobile UI in Figma (`Page 4 - Fragments`): upload/camera capture → review card → ask with sources → Folders with 3D glass shards
+- [ ] Pre-cache offline frontend npm packages in `app/` and verify `npm.cmd run build` offline before 11 Dec
 - [ ] Draft problem sentence and hook for the [[pitch/pitch-notes|pitch]]
 - [ ] Create the slide skeleton from the [[pitch/slides-outline|slides outline]] (no screenshots yet)
 - [ ] Get an HDMI adapter
@@ -20,7 +21,8 @@
 ### Backend (teammate)
 - [ ] Test against real Lemonade: chat with JSON output, vision with a photo, embedding, rerank
 - [ ] Check `/health` and `/stats` field names (badge)
-- [ ] Agree on the [[interface|interface]] with Julius (field list, `doc_type` list, folder rules)
+- [ ] Agree on the [[interface|interface]] (FastAPI HTTP endpoints in `backend/api.py` + Python service functions, `doc_type` list, folder rules, `quality` traffic light) with Julius
+- [ ] Verify offline Python wheelhouse includes `fastapi`, `uvicorn`, `python-multipart`, and `opencv-python-headless`
 - [ ] Decide branch/merge routine
 
 ### Person 3 (backend generalist / prompts & quality)
@@ -41,14 +43,14 @@
 - [ ] Small commits, merge into `main` every hour
 
 ### Julius
-- [ ] UI with fake responses, then connect the real backend
-- [ ] Badge (model, device, tok/s) in the UI
+- [ ] Build React + Vite UI (`app/`) against mock API (`VITE_USE_MOCK=true`), then connect `http://localhost:8000/api`
+- [ ] Camera/upload capture, photo quality traffic light (`red`/`yellow`/`green`), and `Julius-PC · local` status badge
 - [ ] Keep the pitch notes from hour 1, slides PDF from hour 3
 - [ ] Rehearse the pitch 3× with a stopwatch
 
 ### Backend
-- [ ] `analyze_document` + `file_document`, end-to-end after 90 min
-- [ ] `ask_archive` with sources
+- [ ] Service functions + FastAPI endpoints (`backend/api.py`: `/api/health`, `/api/documents/analyze`, `/api/documents/file`), end-to-end after 90 min
+- [ ] `/api/ask` (`ask_archive`), `/api/folders`, `/api/documents`, `/api/documents/{document_id}/file` (shared with web UI & native Android app)
 - [ ] Handle the error cases from the interface
 - [ ] Merges into `main`, watch the feature freeze
 

@@ -79,14 +79,15 @@ updated: 2026-12-07
 ## Team
 | Person | Role | Folder / branch |
 |---|---|---|
-| Julius | Frontend (Streamlit), pitch, slides | `app/`, `frontend` |
+| Julius | Frontend (React + Vite + Tailwind CSS + Framer Motion), pitch, slides | `app/`, `frontend` |
 | _Teammate (name to follow)_ | Backend, Lemonade integration, merges into `main` | `backend/`, `backend` |
 | _Person 3 (open)_ | Backend generalist / prompts & quality | `backend/prompts/`, `testdata/`, `prompts` |
 | _Person 4 (open)_ | Pitch & demo, timekeeper | `demo/`, `README.md`, `demo` |
 
 ## Tech (details: [[decisions|Decisions]])
-- Python 3.12 (`py -3.12`), project in `C:\dev\localhack-team`.
-- Streamlit 1.68.0 (plan B Gradio 6.33.0), openai 3.65.0, pypdf 7.2.0, numpy 2.5.5, pydantic 2.14.4, pytest 9.2.0.
+- Python 3.12 (`py -3.12`) & Node.js 24 (`npm.cmd` in Windows PowerShell), project in `C:\dev\localhack-team`.
+- **Frontend (`app/`, port `5173`):** React + TypeScript + Vite + Tailwind CSS + Framer Motion + HTML5 Canvas (3D galaxy particle background & glass folder shards), strictly offline-capable (no CDN fonts/scripts). UI design reference: [Figma (`Page 4 - Fragments`)](https://www.figma.com/design/0DOf2E16cA3EQqdtXSNO4v/Hackathon-%E2%80%93-App-UI-Entwurf?node-id=52-504) and [app/README.md](../app/README.md).
+- **Backend & HTTP API (`backend/api.py`, port `8000`):** FastAPI + Uvicorn + `python-multipart` wrapping the Python services (`openai 3.65.0`, `pypdf 7.2.0`, `numpy 2.5.5`, `pydantic 2.14.4`, `pytest 9.2.0`, plus `opencv-python-headless` for photo quality checks). Both the React web UI and the native Android app use this same HTTP API.
 - Lemonade `http://localhost:13305/api/v1` (backup Ollama `http://localhost:11434/v1`).
 - Thinking off: `extra_body={"enable_thinking": False}`. Agent without a framework (max. 5 steps). NumPy instead of a vector DB.
 - NPU: whispercpp-NPU, FLM and ryzenai-llm are mutually exclusive.
@@ -95,8 +96,8 @@ updated: 2026-12-07
 ## Collaboration
 - One GitHub repo for code **and** docs (`docs/` can be opened as an Obsidian vault). **Everything in the repo is in English.**
 - Julius owns `frontend` and `app/`. The backend owner works on `backend` and `backend/` from Linux and integrates into `main`.
-- Agree on `analyze_document`, `file_document`, and `ask_archive` in the [[interface|interface]]. The frontend can use matching fake responses while the backend connects Lemonade. Agree on interface changes together.
+- Agree on the FastAPI HTTP endpoints (`backend/api.py`) and underlying Python service functions (`analyze_document`, `file_document`, `ask_archive`, `list_folders`, `list_documents`, `list_deadlines`, `get_health`) in [[interface|interface]]. The frontend starts with matching mock responses (`VITE_USE_MOCK=true` via `app/src/mocks/fakeApi.ts`) while the backend connects Lemonade. Agree on interface changes together.
 - Merge an early upload → preview → confirmed filing flow into `main`, then merge small working changes roughly hourly during the build window. Keep `main` runnable for Windows checks while search is in progress.
-- On the Windows demo laptop, pull `main` with `git pull --ff-only` and launch with `.\start.ps1` once the app entry point is in place. Rehearse the full flow with Wi-Fi off, then tag the verified commit `demo-ready` for the pitch.
-- Two agents per person (Claude, Antigravity): fixed areas or separate worktrees, never in the same file at the same time.
+- On the Windows demo laptop, pull `main` with `git pull --ff-only` and launch with `.\start.ps1` once the app entry points are in place. Rehearse the full flow with Wi-Fi off, then tag the verified commit `demo-ready` for the pitch.
+- Two agents per person (Claude, Antigravity): fixed areas or separate worktrees, never in the same file at the same time. Before every task, agents read `AGENTS.md`, `docs/context.md`, `docs/interface.md`, and their area README (`app/README.md` or `backend/README.md`).
 - Every change on 11 Dec is logged with a timestamp in [[hackathon-log|hackathon log]].
