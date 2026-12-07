@@ -4,7 +4,7 @@
 
 ## Why
 - A photo or scan may replace the paper only if it is **legible, complete and unchanged** (GoBD, Rz. 130 ff.). No law prescribes a dpi value.
-- Small vision models (Qwen3-VL-4B) often **do not notice** blur or cut-off parts and then invent values. So the image check is deterministic code; the VLM only reads fields.
+- Neither OCR nor small models reliably flag a bad image: vision models (e.g. Qwen3-VL-4B) often **do not notice** blur or cut-off parts and then invent values. So the image check is deterministic code that runs **before** text extraction; the model only reads fields from the extracted text.
 
 ## Pipeline (in this order, stop at the first red)
 | # | Step | How | Red / yellow if |
@@ -14,7 +14,7 @@
 | 3 | Resolution | Effective dpi = warped page width in px / paper width (A4 = 8.27 in, receipt ≈ 3.1 in). | **Red:** < 150 dpi · **Yellow:** < 200 dpi (target 300) |
 | 4 | Sharpness | Resize page to fixed width (e.g. 1200 px). Variance of Laplacian (`cv2.Laplacian(gray, cv2.CV_64F).var()`) per tile (e.g. 4×4), use the median of tiles that contain text. | **Red:** median < ~100 (start value, tune) |
 | 5 | Exposure / glare | Histogram: share of pixels ≥ 250 and ≤ 5; largest bright blob. Contrast = std of gray values. | **Red:** > ~5 % clipped white in the page or a large glare blob · **Yellow:** low contrast (faded thermal paper) |
-| 6 | Read fields (VLM) | Qwen3-VL-4B with a fixed JSON schema; every field `null` if not readable – never guess. Prompt must say so. | – |
+| 6 | Read fields | Text extraction as in the pipeline in `docs/context.md` (local OCR, e.g. Tesseract, on the warped page), then the chat model fills a fixed JSON schema; every field `null` if not readable – never guess. Prompt must say so. | **Yellow:** low mean OCR confidence (if available) |
 | 7 | Mandatory fields | Invoice > 250 €: seller name/address, buyer name/address, seller tax no./VAT ID, date, invoice number, items, delivery date, net per rate, VAT rate + amount (§ 14(4) UStG). ≤ 250 €: seller, date, items, gross + VAT rate (§ 33 UStDV). | **Yellow:** a field is `null` |
 | 8 | Cross-checks | net + VAT = gross (±0.01 €); VAT rate ∈ {19, 7, 0}; German VAT ID = `DE` + 9 digits; date not in the future. | **Yellow:** any check fails |
 | 9 | Result | `green` / `yellow` / `red` + one short user message. | – |
@@ -29,7 +29,7 @@
 
 ## Dependencies
 - `opencv-python-headless` + `numpy` (already pinned). **Pin an exact OpenCV version in `requirements.txt` and install it on all laptops before 11 Dec** (rule 8 in `AGENTS.md`).
-- Optional cross-check later: Tesseract OCR confidence – not for the hackathon.
+- If Tesseract is used for OCR (see `docs/context.md`), its word confidences are a cheap extra quality signal.
 
 ## Demo idea
 Upload a deliberately blurry photo → red "retake" message → retake → green → filed. Shows that the app protects the user from losing a receipt.
