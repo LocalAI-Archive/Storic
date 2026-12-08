@@ -53,7 +53,8 @@ changes: only after agreement between frontend + backend, logged in decisions.md
 **Purpose:** Receive one uploaded document (PDF, scan, or smartphone camera capture), save it unchanged in Inbox under a server-generated `upload_id`, run image/text extraction + analysis, and suggest filename and folder. **Does not move anything into the archive yet.**
 
 - **Request:** `multipart/form-data`, form field `file` (`.pdf`, `.png`, `.jpg`, `.jpeg`, `.webp`). On mobile web, triggered via `<input type="file" accept="image/*,.pdf" capture="environment">`.
-- PDFs with a text layer → `pypdf`; scans/photos → OpenCV deterministic quality check first, then vision model (`Qwen3-VL-4B-Instruct-GGUF`) or OCR + `Qwen3-4B-Instruct-2507-GGUF`.
+- **Pipeline phasing:** Phase 1 (core MVP) handles text PDFs via `pypdf` + `Qwen3-4B-Instruct-2507-GGUF`. Phase 2 adds photos/scans via `Qwen3-VL-4B-Instruct-GGUF` (with OpenCV image checks only as a post-MVP bonus).
+- **Agreed filename format:** `YYYY_MM_DD_Company_ShortSlug.ext` (e.g. `2025_03_14_MediaMarkt_WashingMachine.pdf`). Do **not** include `doc_type` in the filename because the folder encodes the category. Top-level folders are fixed (`Invoices`, `Contracts`, `Insurance`, `Bank`, `Taxes`, `Medical`, `Other`) and existing subfolders are passed to the LLM as context; the backend sanitizes filenames to be Windows-safe.
 
 `result` example:
 ```json
@@ -72,25 +73,28 @@ changes: only after agreement between frontend + backend, logged in decisions.md
   ],
   "summary": "Invoice from MediaMarkt for a Bosch washing machine, 549 EUR.",
   "language": "de",
-  "suggested_filename": "2025-03-14_MediaMarkt_Invoice_WashingMachine.pdf",
+  "suggested_filename": "2025_03_14_MediaMarkt_WashingMachine.pdf",
   "suggested_folder": "Invoices/Electronics",
   "reason": "Invoice for a household appliance; similar files are in Invoices/Electronics.",
   "confidence": 0.86,
   "quality": {
     "status": "green",
-    "image_checks": {"sharpness": 312.5, "corners_found": true, "exposure_ok": true, "effective_dpi": 240},
+    "image_checks": null,
     "missing_fields": [],
     "math_ok": true,
     "message": null
   }
 }
 ```
-- **`quality` (Should, photos/scans only):** traffic light so a bad photo is caught before the paper is thrown away.
-  - `red` = image checks failed (blurry, a corner cut off, over/under-exposed) → UI asks to **retake the photo**; nothing is filed.
-  - `yellow` = image is fine, but a mandatory field is missing/unreadable or net + VAT ≠ gross → UI shows the fields and the user confirms or edits them.
+- **`quality`:**
+  - **Text PDFs:** populated deterministically via `pypdf` extraction/readability checks (e.g., readable pages, non-empty text layer, missing mandatory fields, arithmetic cross-check; `image_checks` is `null`).
+  - **Photos/scans (when OpenCV checks are enabled):** traffic light so a bad photo is caught before the paper is thrown away (`image_checks` populated with `sharpness`, `corners_found`, `exposure_ok`, `effective_dpi`).
+  - `red` = unreadable PDF / image checks failed (blurry, a corner cut off, over/under-exposed) → UI asks to **retake/re-upload**; nothing is filed.
+  - `yellow` = readable, but a mandatory field is missing/unreadable or net + VAT ≠ gross → UI shows the fields and the user confirms or edits them.
   - `green` = all checks passed.
-  - Image checks are deterministic (OpenCV/NumPy), **not** done by the vision model: small VLMs often miss blur and invent values. Thresholds are heuristics and must be calibrated on our test photos. Build notes: [[image-quality|Image quality check]].
+  - Image checks (when enabled) are deterministic (OpenCV/NumPy), **not** done by the vision model: small VLMs often miss blur and invent values. Thresholds are heuristics and must be calibrated on our test photos. Build notes: [[image-quality|Image quality check]].
   - `missing_fields` uses the invoice fields of § 14(4) UStG (reduced list for invoices ≤ 250 € under § 33 UStDV): seller, date, invoice number, items, net amount, VAT rate and amount, gross amount.
+- **`deadlines`:** extracted by the LLM and persisted in SQLite (`ARCHIVE_DIR/.attic/index.db`). If a document has no concrete deadline (e.g. a monthly-cancellable contract), return `[]` and leave it empty.
 - `doc_type` (fixed list, to agree): `invoice`, `receipt`, `contract`, `terms`, `bank`, `insurance`, `tax`, `medical`, `letter`, `other`.
 - Unknown fields are `null`, never guessed. If `confidence < 0.6` the UI asks the user instead of filing automatically.
 
@@ -101,7 +105,7 @@ changes: only after agreement between frontend + backend, logged in decisions.md
 ```json
 {
   "upload_id": "upl_9f2c4a1b",
-  "filename": "2025-03-14_MediaMarkt_Invoice_WashingMachine.pdf",
+  "filename": "2025_03_14_MediaMarkt_WashingMachine.pdf",
   "folder": "Invoices/Electronics"
 }
 ```
@@ -110,7 +114,7 @@ changes: only after agreement between frontend + backend, logged in decisions.md
 ```json
 {
   "document_id": "doc_01JFQ9X2",
-  "stored_path": "archive/Invoices/Electronics/2025-03-14_MediaMarkt_Invoice_WashingMachine.pdf",
+  "stored_path": "archive/Invoices/Electronics/2025_03_14_MediaMarkt_WashingMachine.pdf",
   "folder_created": false,
   "indexed": true,
   "sha256": "9f2c..."
@@ -132,8 +136,8 @@ changes: only after agreement between frontend + backend, logged in decisions.md
   "sources": [
     {
       "document_id": "doc_01JFQ9X2",
-      "stored_path": "archive/Invoices/Electronics/2025-03-14_MediaMarkt_Invoice_WashingMachine.pdf",
-      "filename": "2025-03-14_MediaMarkt_Invoice_WashingMachine.pdf",
+      "stored_path": "archive/Invoices/Electronics/2025_03_14_MediaMarkt_WashingMachine.pdf",
+      "filename": "2025_03_14_MediaMarkt_WashingMachine.pdf",
       "folder": "Invoices/Electronics",
       "page": 1,
       "snippet": "Bosch WGG14400 … 549,00 EUR … Garantie 24 Monate",
@@ -142,6 +146,7 @@ changes: only after agreement between frontend + backend, logged in decisions.md
   ]
 }
 ```
+- Retrieval uses a fixed 2-step flow: (1) short LLM call extracts DE/EN keywords and optional folder/date filters → SQLite FTS5 + metadata search (with summary fallback), (2) LLM answers strictly from retrieved passages.
 - Sources are attached deterministically by the backend, not left to the model.
 - No match → `answer` says so and `sources` is empty (not an error).
 
@@ -158,6 +163,7 @@ changes: only after agreement between frontend + backend, logged in decisions.md
     {"name": "Insurance", "count": 6},
     {"name": "Bank", "count": 12},
     {"name": "Taxes", "count": 9},
+    {"name": "Medical", "count": 0},
     {"name": "Other", "count": 3}
   ]
 }
@@ -172,7 +178,7 @@ changes: only after agreement between frontend + backend, logged in decisions.md
   "documents": [
     {
       "document_id": "doc_01JFQ9X2",
-      "filename": "2025-03-14_MediaMarkt_Invoice_WashingMachine.pdf",
+      "filename": "2025_03_14_MediaMarkt_WashingMachine.pdf",
       "folder": "Invoices/Electronics",
       "doc_type": "invoice",
       "date": "2025-03-14",
@@ -188,8 +194,8 @@ changes: only after agreement between frontend + backend, logged in decisions.md
 ```
 - **`GET /api/documents/{document_id}/file`**: streams the archived/staged file bytes (`.pdf`, `.png`, `.jpg`) resolved server-side from `document_id`. Never accepts raw filesystem paths from the client.
 
-## 7. (Could) `GET /api/deadlines?within_days=90` (`list_deadlines(within_days: int = 90) -> Response[list[Deadline]]`)
-**Purpose:** Deadline radar for upcoming warranty ends, cancellation periods, and due dates on Home.
+## 7. `GET /api/deadlines?within_days=90` (`list_deadlines(within_days: int = 90) -> Response[DeadlineList]`)
+**Purpose:** Deadline radar for upcoming warranty ends, cancellation periods, and due dates on Home, served from SQLite (`ARCHIVE_DIR/.attic/index.db`). Documents without a concrete deadline (e.g. monthly-cancellable contracts) have no deadline entries.
 
 `result` example:
 ```json
