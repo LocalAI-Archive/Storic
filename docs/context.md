@@ -32,6 +32,8 @@ updated: 2026-12-08
 | Post-demo | Native Android access to the owner's archive over authorized Tailscale HTTPS |
 | Longer-term vision | Always-on hosting and an open interface for the owner's tools |
 
+> **Figma UI placeholders:** The Figma mockups (`Page 4 - Fragments`) show the full visual target including secondary elements (Settings controls, model/runtime toggles, Tailscale phone card, microphone button, sort/filter pills, deadline & warranty badges). Unless remaining build-window time allows wiring them, implement and leave those as visual/read-only **UI placeholders** — see [app/README.md](../app/README.md#figma-screens--placeholder-features-important-for-all-agents).
+
 **Not building:** folder watching, cloud sync, user accounts, own OCR, fine-tuning.
 
 ### Demo model and document pipeline
@@ -94,5 +96,5 @@ updated: 2026-12-08
 - Agree on the FastAPI HTTP endpoints (`backend/api.py`) and underlying Python service functions (`analyze_document`, `file_document`, `ask_archive`, `list_folders`, `list_documents`, `get_health`) in [[interface|interface]]. The frontend starts with matching mock responses (`VITE_USE_MOCK=true` via `app/src/mocks/fakeApi.ts`) while the backend connects Lemonade. Agree on interface changes together.
 - Merge an early upload → preview → confirmed filing flow into `main`, then merge small working changes roughly hourly during the build window. Keep `main` runnable for Windows checks while search is in progress.
 - On the Windows demo laptop, pull `main` with `git pull --ff-only` and launch with `.\start.ps1 -Offline` once the app entry points are in place. Rehearse the full flow with Wi-Fi off, then tag the verified commit `demo-ready` for the pitch.
-- Two agents per person (Claude, Antigravity): fixed areas or separate worktrees, never in the same file at the same time. Before every task, agents read `AGENTS.md`, `docs/context.md`, `docs/interface.md`, and their area README (`app/README.md` or `backend/README.md`).
+- Two agents per person (Claude, Antigravity): fixed areas or separate worktrees, never in the same file at the same time. Tentative frontend split: **Antigravity** starts on the Desktop app (`app/` desktop UI), while **Claude** starts on the Mobile app (`app/` mobile UI), both sharing `docs/interface.md`. Before every task, agents read `AGENTS.md`, `docs/context.md`, `docs/interface.md`, and their area README (`app/README.md` or `backend/README.md`).
 - Every change on 11 Dec is logged with a timestamp in [[hackathon-log|hackathon log]].

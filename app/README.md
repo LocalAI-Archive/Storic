@@ -41,15 +41,40 @@ React + TypeScript + Vite web frontend for **Attic**. Branch `frontend`. **No ma
    - Clicking a folder lists its archived documents (`GET /api/documents?folder=...`) with inline image/PDF preview (`GET /api/documents/{document_id}/file`).
 4. **3-Phase 3D Galaxy Zoom Transition (`GalaxyBackground.tsx`)**
    - Implement as an isolated Canvas/WebGL background + Framer Motion view transition:
-     - Resting state: dense diagonal band of sparkling cosmic dust + tiny shard stars (outer areas nearly black); 7 tiny (`~2–3 px`) scattered shard stars blend unobtrusively inside the band.
-     - On opening **Folders**: **(1)** UI content fades out (`0–150 ms`) → **(2)** 3D camera zooms and rotates with differential parallax across depth layers while the 7 tiny folder shards emerge from the diagonal band and align smoothly into the 7 `40×40 px` glass shard icons (`120–750 ms`) → **(3)** Folders titles, counts, and rows fade in (`650–850 ms`). Reverse smoothly on leaving **Folders**.
+     - Resting state: dense diagonal band of sparkling cosmic dust + tiny shard stars (outer areas nearly black); tiny (`~2–3 px`) scattered shard stars blend unobtrusively inside the band.
+     - **Mobile two-stage zoom:** `Home/Search/Settings → Folders` zooms/rotates across depth layers to align the folder shards; clicking a folder (`Folders → Invoices`) triggers a second 3D zoom revealing the document shards inside that folder.
+     - **Desktop zoom:** clicking a folder shard row in the sidebar (`Home/Search/Settings → Invoices`) zooms/rotates the diagonal galaxy background while bringing the folder's document shards forward into the list view.
+     - Timing (code implementation): **(1)** UI content fades out (`0–150 ms`) → **(2)** 3D camera zooms and rotates with differential parallax across depth layers while the hidden shards emerge (`120–750 ms`) → **(3)** target titles/rows fade in (`650–850 ms`). Reverse smoothly on navigating back.
+
+## Figma screens & placeholder features (important for all agents)
+
+The Figma file (`Page 4 - Fragments`) shows the complete target visual design across all 9 frames (`Desktop – Home`, `Desktop – Search`, `Desktop – Settings`, `Desktop – Folder / Invoices`, `Mobile – Home`, `Mobile – Search`, `Mobile – Folders`, `Mobile – Folder / Invoices`, `Mobile – Settings`).
+
+Because build time on 11 Dec is **6 hours**, several controls drawn in Figma are **UI placeholders first** — depending on remaining time, they are either wired up later or stay purely visual / read-only non-functional elements. **Do not block the core demo or ask the backend team for extra endpoints just to power placeholders.**
+
+- **Build & wire first (core live demo):**
+  - PDF upload / dropzone (`POST /api/documents/analyze`) + `Needs review` card + **Confirm & file** / **Edit** (`POST /api/documents/file`)
+  - Natural-language **Search / Ask** (`POST /api/ask`) with cited document, snippet, and page number
+  - **Folders** & folder document list + inline PDF/image preview (`GET /api/folders`, `GET /api/documents`, `GET /api/documents/{id}/file`)
+  - Live local AI status pill / badge backed by `GET /api/health`
+- **UI placeholders unless time remains (render visually or read-only; no fake success states):**
+  - **Settings screen (`SettingsPage.tsx`):** model switcher (`Qwen3.5-9B-GGUF`), runtime backend selector (`CUDA / Vulkan / CPU`), local server URL input, `Test connection` / `Run offline check` action buttons, filing rule toggles (`Always ask before moving files`, `Photo quality traffic light`, `Keep original bytes (SHA-256)`, `Deadline radar`), filename template & folder-structure switcher, `Open folder` / `Rebuild search index` / `Export audit log`, `Phone & Remote Access` (`Tailscale` paired card & mobile-upload toggle), UI/document language switchers, and 3D zoom toggle. *(Read-only display of `GET /api/health` values inside Settings is fine.)*
+  - **Other optional/post-demo controls in Home/Folders/Invoices:** microphone / voice button, `Sort: Newest` & secondary filter pills (unless trivially handled client-side), `Upcoming deadlines` & `Warranty` badges (unless returned by backend), and camera photo quality traffic light (`red`/`yellow`/`green`, post-demo unless vision/OCR is active).
+- **Honesty rule for placeholders:** Never fake destructive file operations or pretend an unimplemented network/hardware check succeeded — leave unbacked buttons/toggles visually styled as read-only, inert, or labeled `"Coming soon"`.
 
 ## Modular layout for multi-agent work
-To let parallel agents (Antigravity / Claude Code) build without merge conflicts or editing the same file simultaneously:
+
+### Planned agent split (tentative)
+- **Antigravity** is initially planned to build the **Desktop app** (desktop React UI, sidebar with shard icons, desktop folder zoom & preview layout).
+- **Claude** (Claude Code) is initially planned to build the **Mobile app** (mobile layout, bottom dock navigation, touch interactions, two-stage folder zoom).
+- Both agents share the single HTTP contract in [`../docs/interface.md`](../docs/interface.md) and **must work in separate files/folders or git worktrees**, never editing the same file at the same time.
+
+To let parallel agents build without merge conflicts:
 - `app/src/api/client.ts` & `app/src/api/types.ts` — shared HTTP client + TypeScript types from `docs/interface.md`
 - `app/src/mocks/fakeApi.ts` — realistic mock responses when `VITE_USE_MOCK=true`
-- `app/src/components/GalaxyBackground.tsx` — diagonal 3D particle/shard canvas + zoom state controller
-- `app/src/components/GlassShardIcon.tsx` — SVG faceted glass shard icons (`Invoices`, `Contracts`, `Insurance`, `Bank`, `Taxes`, `Medical`, `Other`)
-- `app/src/pages/HomePage.tsx` — Home screen, camera/file upload, `Needs review` + `quality` traffic light, deadlines carousel
-- `app/src/pages/SearchPage.tsx` — Ask/search conversation and source cards
-- `app/src/pages/FoldersPage.tsx` — Folders shard list + document list/preview modal
+- `app/src/components/GalaxyBackground.tsx` — diagonal 3D particle/shard canvas + multi-level zoom controller
+- `app/src/components/GlassShardIcon.tsx` — SVG faceted glass shard icons (folder & document variants)
+- `app/src/pages/HomePage.tsx` — Home screen, upload, `Needs review` card, status badge
+- `app/src/pages/SearchPage.tsx` — Ask/search conversation and cited source cards
+- `app/src/pages/FoldersPage.tsx` — Folders shard list + folder detail document list/preview
+- `app/src/pages/SettingsPage.tsx` — Settings view (placeholder controls first, optional read-only `GET /api/health` info)
