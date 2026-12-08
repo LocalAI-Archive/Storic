@@ -38,8 +38,8 @@ Use only synthetic files in the demo archive. Git ignores the default `archive/`
 ## Architecture
 
 ```
-React + Vite :5173 → FastAPI :8000 → Lemonade :13305
-                          └─ Local archive + SQLite FTS5
+Electron Desktop App (React + Vite :5173) → FastAPI :8000 → Lemonade :13305
+                                               └─ Local archive + SQLite FTS5
 ```
 
 All three services stay on loopback for the desktop demo.
@@ -50,7 +50,7 @@ All three services stay on loopback for the desktop demo.
 | Project scaffold, `docs/`, `AGENTS.md`, `start.ps1`, frontend manifests, Figma UI | prepared | before 11 Dec | no main app logic |
 | _[main feature …]_ | **built today** | 11 Dec, _[time]_ | from `docs/hackathon-log.md` |
 
-Libraries used: React, TypeScript, Vite, fastapi, uvicorn, python-multipart, openai 3.65.0 (only as a client for the local server), pypdf 7.2.0, numpy 2.5.5, pydantic 2.14.4, pytest 9.2.0.
+Libraries used: Electron, React, TypeScript, Vite, fastapi, uvicorn, python-multipart, openai 3.65.0 (only as a client for the local server), pypdf 7.2.0, numpy 2.5.5, pydantic 2.14.4, pytest 9.2.0.
 _[List any templates adopted on the day, as logged in `docs/hackathon-log.md`.]_
 
 ## Team

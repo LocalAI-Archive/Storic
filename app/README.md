@@ -1,13 +1,13 @@
-# app/ – Frontend (Julius)
+# app/ – Desktop Frontend (Julius)
 
-React + TypeScript + Vite web frontend for **Attic**. Branch `frontend`. **No main feature code yet** (built from the start of the build phase on 11 Dec 2026, 12:00–18:00).
+Native Windows Desktop app for **Attic** built with **Electron** + React + TypeScript + Vite. Branch `frontend`. **No main feature code yet** (built from the start of the build phase on 11 Dec 2026, 12:00–18:00).
 
 ## Stack & runtime rules
-- **Framework:** React + TypeScript + Vite + Tailwind CSS + Framer Motion + HTML5 Canvas (3D galaxy particle field & glass shards).
+- **Framework:** **Electron** (standalone Windows desktop window, not a browser tab) wrapping React + TypeScript + Vite + Tailwind CSS + Framer Motion + HTML5 Canvas (3D galaxy particle field & glass shards).
 - **Node.js:** Node 24 installed locally. On Windows PowerShell, use `npm.cmd` (execution policy blocks `npm.ps1`).
-- **Offline rule:** All npm dependencies, fonts, and icons must be bundled locally (`node_modules/` cached offline before 11 Dec). **Zero CDN fonts, zero runtime downloads, zero cloud APIs.**
-- **Packages:** `app/package.json` pins React, React DOM, Framer Motion 15.0.2, Vite, TypeScript, the React plugin, and Tailwind CSS 4.3.5 with `@tailwindcss/vite`. An offline `npm.cmd ci` and a Tailwind + Framer Motion smoke build passed on the Windows demo laptop on 8 Dec.
-- **Entry point (built on 11 Dec):** `app/package.json` (launched by `.\start.ps1`, or `.\start.ps1 -Offline` for the demo; Vite binds to `127.0.0.1:5173`).
+- **Offline rule:** All npm dependencies (including Electron binaries), fonts, and icons must be bundled locally (`node_modules/` cached offline before 11 Dec). **Zero CDN fonts, zero runtime downloads, zero cloud APIs.**
+- **Packages:** `app/package.json` pins Electron, React, React DOM, Framer Motion 15.0.2, Vite, TypeScript, the React plugin, and Tailwind CSS 4.3.5 with `@tailwindcss/vite`. An offline `npm.cmd ci` and a Tailwind + Framer Motion smoke build passed on the Windows demo laptop on 8 Dec.
+- **Entry point (built on 11 Dec):** `app/package.json` + `app/electron/main.cjs` (launched by `.\start.ps1`, or `.\start.ps1 -Offline` for the demo; Vite serves `127.0.0.1:5173` inside the Electron desktop window).
 
 ## Backend connection & mock mode
 - Talks exclusively to the FastAPI HTTP API (`backend/api.py`, default `http://127.0.0.1:8000/api`) defined in [`../docs/interface.md`](../docs/interface.md).
