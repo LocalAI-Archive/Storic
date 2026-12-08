@@ -1,5 +1,15 @@
 # Decisions
 
+## Current decisions (2026-12-08)
+
+- Run the native Windows demo with one local chat model via Lemonade. Support text PDFs, explicit filing, and SQLite FTS5 search with cited pages. Follow [project context](context.md) for scope and [schedule](schedule.md) for milestones.
+- Treat the [API contract](interface.md) as the current implementation plan. Only name and folder are editable. Receipt checks signal plausibility. Unreadable PDFs return HTTP 422. Search broadens an empty query and requires page evidence for factual answers.
+- Keep the desktop launcher on loopback, use tested offline package caches, and keep the demo archive and generated artifacts out of Git. Use synthetic data for all public material. Apply [remote access rules](../backend/README.md#native-android-and-remote-access-rules) for the later Android deployment.
+
+## Decision history
+
+The entries below record earlier choices. The current section supersedes earlier decisions on demo scope, dependencies, packaging, security, and API behavior.
+
 | Date | Decision | Reason | Who |
 |---|---|---|---|
 | 2026-12-06 | Python 3.12 (`py -3.12`), project in `C:\dev\localhack-team` | Streamlit ≥ 1.66 needs Python ≥ 3.11; OneDrive paths cause file locks | Julius |
@@ -27,3 +37,5 @@
 | 2026-12-08 | Text-PDF `quality` is computed deterministically via `pypdf` extraction/readability checks; `GET /api/deadlines` is served from SQLite (`{"deadlines": [...]}`) populated by the LLM during analysis and left empty when no concrete deadline exists (e.g. monthly-cancellable contracts) | Keeps text-PDF quality useful without OpenCV and avoids hallucinated or noisy deadlines | Backend + Julius |
 | 2026-12-08 | Backend config driven by `.env` (`BACKEND_HOST`, `BACKEND_PORT`, `CORS_ORIGINS`, `LEMONADE_BASE_URL`, `ARCHIVE_DIR`) with no auth overhead during the hackathon | Keeps backend Tailscale- and Docker-ready from day 1 without adding extra complexity before the native Windows demo passes | Backend |
 | 2026-12-08 | Pin FastAPI backend stack to latest versions as of 2026-12-08 14:54 CET (`fastapi==0.165.2`, `uvicorn==0.56.0`, `python-multipart==0.0.34`, `python-dotenv==1.2.4`, `httpx==0.29.0`) | Aligns Linux dev environment and Windows demo laptop on one exact set of current versions | Backend + Julius |
+| 2026-12-08 | Proposed contract clarification: unreadable PDFs return HTTP 422 / `invalid_input`. Partially readable PDFs warn about skipped pages and keep original page numbers. | Gives the UI one recovery path for unreadable PDFs and keeps citations aligned with the original. | Pending frontend and backend review |
+| 2026-12-08 | Proposed search clarification: approximate dates and inferred folders affect ranking. Empty results get one broader pass, and answers require verified references to retrieved pages. | Reduces missed results and distinguishes a failed search from a valid response with no supporting pages. | Pending frontend and backend review |

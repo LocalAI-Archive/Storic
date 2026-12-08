@@ -11,9 +11,9 @@
 - Product name + one sentence "what, not how"
 - Large annotated screenshot: messy file → preview (name, folder, reason) → answer with source
 
-## Slide 3 – Local on AMD
-- Mini architecture: app → Lemonade `localhost:13305` → [model] on [iGPU/NPU], **no internet arrow**
-- 3 numbers: model/size/quantisation · tok/s or seconds per document · €0 per request
+## Slide 3 – Local inference
+- Mini architecture: web UI → loopback FastAPI → Lemonade → [model] on [verified device], **no internet arrow**
+- 3 numbers: model/size/quantisation · tok/s or seconds per document · no paid cloud inference calls
 - Optional: Task Manager screenshot under load
 
 ## Slide 4 – Built today vs. used
