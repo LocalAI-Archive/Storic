@@ -52,9 +52,9 @@ _[List any templates adopted on the day, as logged in `docs/hackathon-log.md`.]_
 | Name | Role |
 |---|---|
 | Julius | Frontend, pitch, slides |
-| _[…]_ | Backend, Lemonade integration |
+| Robin | Backend, Lemonade integration |
 | _[…]_ | Backend generalist / prompts & quality |
-| _[…]_ | Pitch & demo |
+| Nodir | Pitch & demo |
 
 ## Model licences
 | Model | Licence |
