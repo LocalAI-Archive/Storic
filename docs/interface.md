@@ -54,7 +54,7 @@ changes: only after agreement between frontend + backend, logged in decisions.md
 
 - **Request:** `multipart/form-data`, form field `file` (`.pdf`, `.png`, `.jpg`, `.jpeg`, `.webp`). On mobile web, triggered via `<input type="file" accept="image/*,.pdf" capture="environment">`.
 - **Pipeline phasing:** Phase 1 (core MVP) handles text PDFs via `pypdf` + `Qwen3-4B-Instruct-2507-GGUF`. Phase 2 adds photos/scans via `Qwen3-VL-4B-Instruct-GGUF` (with OpenCV image checks only as a post-MVP bonus).
-- **Agreed filename format:** `YYYY_MM_DD_Company_ShortSlug.ext` (e.g. `2025_03_14_MediaMarkt_WashingMachine.pdf`). Do **not** include `doc_type` in the filename because the folder encodes the category. Top-level folders are fixed (`Invoices`, `Contracts`, `Insurance`, `Bank`, `Taxes`, `Medical`, `Other`) and existing subfolders are passed to the LLM as context; the backend sanitizes filenames to be Windows-safe.
+- **Agreed filename format:** `YYYY_MM_DD_Company_ShortSlug.ext` (e.g. `2025_03_14_MediaMarkt_WashingMachine.pdf`). Do **not** include `doc_type` in the filename because the folder encodes the category. Folders are a **single, flat level** (no subfolders): `Invoices`, `Contracts`, `Insurance`, `Bank`, `Taxes`, `Medical`, `Other`. The LLM picks exactly one of these names (`suggested_folder`); anything else is rejected and mapped to `Other`; the backend sanitizes filenames to be Windows-safe.
 
 `result` example:
 ```json
@@ -74,8 +74,8 @@ changes: only after agreement between frontend + backend, logged in decisions.md
   "summary": "Invoice from MediaMarkt for a Bosch washing machine, 549 EUR.",
   "language": "de",
   "suggested_filename": "2025_03_14_MediaMarkt_WashingMachine.pdf",
-  "suggested_folder": "Invoices/Electronics",
-  "reason": "Invoice for a household appliance; similar files are in Invoices/Electronics.",
+  "suggested_folder": "Invoices",
+  "reason": "Invoice for a household appliance; similar files are in Invoices.",
   "confidence": 0.86,
   "quality": {
     "status": "green",
@@ -106,7 +106,7 @@ changes: only after agreement between frontend + backend, logged in decisions.md
 {
   "upload_id": "upl_9f2c4a1b",
   "filename": "2025_03_14_MediaMarkt_WashingMachine.pdf",
-  "folder": "Invoices/Electronics"
+  "folder": "Invoices"
 }
 ```
 
@@ -114,7 +114,7 @@ changes: only after agreement between frontend + backend, logged in decisions.md
 ```json
 {
   "document_id": "doc_01JFQ9X2",
-  "stored_path": "archive/Invoices/Electronics/2025_03_14_MediaMarkt_WashingMachine.pdf",
+  "stored_path": "archive/Invoices/2025_03_14_MediaMarkt_WashingMachine.pdf",
   "folder_created": false,
   "indexed": true,
   "sha256": "9f2c..."
@@ -122,7 +122,7 @@ changes: only after agreement between frontend + backend, logged in decisions.md
 ```
 - The original file is stored **byte-for-byte unchanged** (colour, no re-compression); its SHA-256 is recorded so later changes are detectable. Derived files (e.g. a straightened image) are stored next to it, never instead of it.
 - Never overwrites: on a name clash append `_2`, `_3`, …
-- `folder` and `filename` must resolve strictly inside `ARCHIVE_DIR` (reject `..` or absolute paths).
+- `folder` must be exactly one of the fixed folder names (no `/`, no subfolders); `filename` must resolve strictly inside that folder (reject `..`, `/` or absolute paths).
 
 ## 4. `POST /api/ask` (`ask_archive(question: str) -> Response[SearchAnswer]`)
 **Purpose:** Answer a natural-language question about the archive and point to the source documents.
@@ -136,9 +136,9 @@ changes: only after agreement between frontend + backend, logged in decisions.md
   "sources": [
     {
       "document_id": "doc_01JFQ9X2",
-      "stored_path": "archive/Invoices/Electronics/2025_03_14_MediaMarkt_WashingMachine.pdf",
+      "stored_path": "archive/Invoices/2025_03_14_MediaMarkt_WashingMachine.pdf",
       "filename": "2025_03_14_MediaMarkt_WashingMachine.pdf",
-      "folder": "Invoices/Electronics",
+      "folder": "Invoices",
       "page": 1,
       "snippet": "Bosch WGG14400 … 549,00 EUR … Garantie 24 Monate",
       "score": 0.91
@@ -151,7 +151,7 @@ changes: only after agreement between frontend + backend, logged in decisions.md
 - No match → `answer` says so and `sources` is empty (not an error).
 
 ## 5. `GET /api/folders` (`list_folders() -> Response[FolderOverview]`)
-**Purpose:** Return top-level folder counts for the Home grid and Folders shard screen (plus optional nested subfolder counts).
+**Purpose:** Return the document count per folder for the Home grid and Folders shard screen. There is only one folder level, so no nested counts.
 
 `result` example:
 ```json
@@ -179,7 +179,7 @@ changes: only after agreement between frontend + backend, logged in decisions.md
     {
       "document_id": "doc_01JFQ9X2",
       "filename": "2025_03_14_MediaMarkt_WashingMachine.pdf",
-      "folder": "Invoices/Electronics",
+      "folder": "Invoices",
       "doc_type": "invoice",
       "date": "2025-03-14",
       "sender": "MediaMarkt",
@@ -208,7 +208,7 @@ changes: only after agreement between frontend + backend, logged in decisions.md
       "date": "2027-03-14",
       "days_left": 90,
       "note": "3 months left · 14 Mar 2027",
-      "folder": "Invoices/Electronics"
+      "folder": "Invoices"
     }
   ]
 }
