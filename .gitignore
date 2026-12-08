@@ -9,7 +9,15 @@ wheelhouse/
 .env
 .claude/settings.local.json
 
-# Search index (rebuilt at runtime)
+# Private archive, Inbox, and SQLite index
+/archive/
+
+# Frontend dependencies and build output
+/app/node_modules/
+/app/dist/
+/app/.vite/
+
+# Local search artifacts
 *.npy
 index/
 

@@ -1,5 +1,15 @@
 # Decisions
 
+## Current decisions (2026-12-08)
+
+- Run the native Windows demo with one local chat model via Lemonade. Support text PDFs, explicit filing, and SQLite FTS5 search with cited pages. Follow [project context](context.md) for scope and [schedule](schedule.md) for milestones.
+- Treat the [API contract](interface.md) as the current implementation plan. Only name and folder are editable. Receipt checks signal plausibility. Unreadable PDFs return HTTP 422. Search broadens an empty query and requires page evidence for factual answers.
+- Keep the desktop launcher on loopback, use tested offline package caches, and keep the demo archive and generated artifacts out of Git. Use synthetic data for all public material. Apply [remote access rules](../backend/README.md#native-android-and-remote-access-rules) for the later Android deployment.
+
+## Decision history
+
+The entries below record earlier choices. The current section supersedes earlier decisions on demo scope, dependencies, packaging, security, and API behavior.
+
 | Date | Decision | Reason | Who |
 |---|---|---|---|
 | 2026-12-06 | Python 3.12 (`py -3.12`), project in `C:\dev\localhack-team` | Streamlit ≥ 1.66 needs Python ≥ 3.11; OneDrive paths cause file locks | Julius |
