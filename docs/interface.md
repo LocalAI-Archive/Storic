@@ -50,10 +50,12 @@ changes: only after agreement between frontend + backend, logged in decisions.md
 ```
 
 ## 2. `POST /api/documents/analyze` (`analyze_document(path: Path) -> Response[DocumentAnalysis]`)
-**Purpose:** Receive one uploaded document (PDF, scan, or smartphone camera capture), save it unchanged in Inbox under a server-generated `upload_id`, run image/text extraction + analysis, and suggest filename and folder. **Does not move anything into the archive yet.**
+**Purpose:** Receive one uploaded document (PDF, scan, or smartphone camera capture), run extraction and analysis, and stage successful uploads unchanged in Inbox under a server-generated `upload_id`. Return a suggested filename and folder for review.
 
 - **Request:** `multipart/form-data`, form field `file` (`.pdf`, `.png`, `.jpg`, `.jpeg`, `.webp`). On mobile web, triggered via `<input type="file" accept="image/*,.pdf" capture="environment">`.
 - **Pipeline phasing:** Phase 1 (core MVP) handles text PDFs via `pypdf` + `Qwen3-4B-Instruct-2507-GGUF`. Phase 2 adds photos/scans via `Qwen3-VL-4B-Instruct-GGUF` (with OpenCV image checks only as a post-MVP bonus).
+- **Unreadable PDF:** If the file cannot be opened (e.g. corrupt or password-protected), or the enabled extraction pipeline yields no usable text on any page, return HTTP 422 with `ok: false`, `result: null`, and `error.code: "invalid_input"`. In Phase 1 this includes image-only PDFs. Discard any temporary copy. The failed upload has no fileable Inbox entry and contributes nothing to the search index. The UI shows the error and lets the user choose another PDF.
+- **Partially readable PDF:** If some pages yield usable text, analyze those pages and keep their original 1-based page numbers when indexing them after filing. Return a warning identifying the skipped pages and show it in the preview before the user confirms filing.
 - **Agreed filename format:** `YYYY_MM_DD_Company_ShortSlug.ext` (e.g. `2025_03_14_MediaMarkt_WashingMachine.pdf`). Do **not** include `doc_type` in the filename because the folder encodes the category. Top-level folders are fixed (`Invoices`, `Contracts`, `Insurance`, `Bank`, `Taxes`, `Medical`, `Other`) and existing subfolders are passed to the LLM as context; the backend sanitizes filenames to be Windows-safe.
 
 `result` example:
@@ -87,9 +89,9 @@ changes: only after agreement between frontend + backend, logged in decisions.md
 }
 ```
 - **`quality`:**
-  - **Text PDFs:** populated deterministically via `pypdf` extraction/readability checks (e.g., readable pages, non-empty text layer, missing mandatory fields, arithmetic cross-check; `image_checks` is `null`).
+  - **Text PDFs:** `image_checks` is `null`. `pypdf` extracts page text. Field and arithmetic checks use the values extracted during analysis.
   - **Photos/scans (when OpenCV checks are enabled):** traffic light so a bad photo is caught before the paper is thrown away (`image_checks` populated with `sharpness`, `corners_found`, `exposure_ok`, `effective_dpi`).
-  - `red` = unreadable PDF / image checks failed (blurry, a corner cut off, over/under-exposed) → UI asks to **retake/re-upload**; nothing is filed.
+  - `red` = enabled image quality checks failed (blurry, a corner cut off, over/under-exposed) → UI asks the user to **retake the photo or rescan** and disables filing.
   - `yellow` = readable, but a mandatory field is missing/unreadable or net + VAT ≠ gross → UI shows the fields and the user confirms or edits them.
   - `green` = all checks passed.
   - Image checks (when enabled) are deterministic (OpenCV/NumPy), **not** done by the vision model: small VLMs often miss blur and invent values. Thresholds are heuristics and must be calibrated on our test photos. Build notes: [[image-quality|Image quality check]].
@@ -132,7 +134,7 @@ changes: only after agreement between frontend + backend, logged in decisions.md
 `result` example:
 ```json
 {
-  "answer": "Here is the invoice for your washing machine from 14 March 2025. The warranty is valid until 14 March 2027.",
+  "answer": "I found the MediaMarkt invoice for the Bosch washing machine dated 14 March 2025.",
   "sources": [
     {
       "document_id": "doc_01JFQ9X2",
@@ -146,9 +148,11 @@ changes: only after agreement between frontend + backend, logged in decisions.md
   ]
 }
 ```
-- Retrieval uses a fixed 2-step flow: (1) short LLM call extracts DE/EN keywords and optional folder/date filters → SQLite FTS5 + metadata search (with summary fallback), (2) LLM answers strictly from retrieved passages.
-- Sources are attached deterministically by the backend, not left to the model.
-- No match → `answer` says so and `sources` is empty (not an error).
+1. **Retrieve candidates.** Ask the model for German and English keyword variants and optional folder/date hints. Validate the response and keep names and model numbers from the question. If the keyword response is malformed or empty, use terms from the original question. Build the FTS5 query from quoted terms joined with OR and search filed page text plus metadata. Use summaries to find additional candidate documents when page matches are sparse, then retrieve their actual pages as evidence.
+   - Use approximate dates (e.g. "about a year ago", relative to the server's current date) and inferred folders to boost ranking. Apply a hard date range or folder filter only when explicitly required by the question. If retrieval is empty, make one broader pass by adding original-question terms and splitting multiword phrases, while keeping any explicit constraints.
+2. **Answer from evidence.** Give the model the top-ranked page passages with backend-assigned reference IDs. Populate `sources` from the original page records for reference IDs cited by the model and validated against the passages it received. If multiple documents fit and the evidence cannot distinguish them, ask for a detail such as the seller or purchase date. If evidence is insufficient or a factual answer lacks valid references, report that there is insufficient evidence. Return `sources: []` for clarification and insufficient-evidence responses. Summaries alone do not count as page evidence.
+
+- If retrieval finds no match, return `ok: true`, a no-match message, and `sources: []`. A failed index query returns an error, and an unavailable or timed-out model uses the corresponding server or timeout error.
 
 ## 5. `GET /api/folders` (`list_folders() -> Response[FolderOverview]`)
 **Purpose:** Return top-level folder counts for the Home grid and Folders shard screen (plus optional nested subfolder counts).
@@ -219,10 +223,12 @@ changes: only after agreement between frontend + backend, logged in decisions.md
 |---|---|---|---|
 | Lemonade not reachable | false | `server_offline` | "Local AI server not reachable. Is Lemonade running?" |
 | Model not loaded / wrong name | false | `model_not_found` | "Model missing: …" |
-| Invalid input (format, empty, unreadable) | false | `invalid_input` | "This file type can't be read: …" |
+| Invalid input (unsupported format or empty upload) | false | `invalid_input` | "Choose a supported, non-empty file." |
+| Unreadable PDF (HTTP 422) | false | `invalid_input` | "Attic couldn't read this PDF. Try another copy." In Phase 1, prompt for an unlocked PDF with selectable text. |
 | Model returns no valid JSON (after retry) | false | `invalid_response` | "Unclear answer, please try again." |
 | Timeout | false | `timeout` | "This is taking too long …" |
 | File operation failed (locked, outside archive) | false | `file_error` | "Could not move the file: …" |
+| Search index query failed (HTTP 500) | false | `search_error` | "Attic couldn't search the archive. Try again." |
 
 ## Target timings (measure on the demo laptop)
 | Step | Target | Measured |
