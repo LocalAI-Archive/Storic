@@ -36,19 +36,19 @@ React + TypeScript + Vite web frontend for **Attic**. Branch `frontend`. **No ma
 2. **Search / Ask**
    - Natural-language question input, loading state, answer card, and clickable cited source passages (`POST /api/ask`) linking to document + page preview (`GET /api/documents/{document_id}/file`).
 3. **Folders & Document View**
-   - 6 faceted reflective glass shard icons (`Invoices`, `Contracts`, `Insurance`, `Bank`, `Taxes`, `Other`) with document counts.
+   - 7 faceted reflective glass shard icons (`Invoices`, `Contracts`, `Insurance`, `Bank`, `Taxes`, `Medical`, `Other`) with document counts.
    - Clicking a folder lists its archived documents (`GET /api/documents?folder=...`) with inline image/PDF preview (`GET /api/documents/{document_id}/file`).
 4. **3-Phase 3D Galaxy Zoom Transition (`GalaxyBackground.tsx`)**
    - Implement as an isolated Canvas/WebGL background + Framer Motion view transition:
-     - Resting state: dense diagonal band of sparkling cosmic dust + tiny shard stars (outer areas nearly black); 6 tiny (`~2–3 px`) scattered shard stars blend unobtrusively inside the band.
-     - On opening **Folders**: **(1)** UI content fades out (`0–150 ms`) → **(2)** 3D camera zooms and rotates with differential parallax across depth layers while the 6 tiny folder shards emerge from the diagonal band and align smoothly into the 6 `40×40 px` glass shard icons (`120–750 ms`) → **(3)** Folders titles, counts, and rows fade in (`650–850 ms`). Reverse smoothly on leaving **Folders**.
+     - Resting state: dense diagonal band of sparkling cosmic dust + tiny shard stars (outer areas nearly black); 7 tiny (`~2–3 px`) scattered shard stars blend unobtrusively inside the band.
+     - On opening **Folders**: **(1)** UI content fades out (`0–150 ms`) → **(2)** 3D camera zooms and rotates with differential parallax across depth layers while the 7 tiny folder shards emerge from the diagonal band and align smoothly into the 7 `40×40 px` glass shard icons (`120–750 ms`) → **(3)** Folders titles, counts, and rows fade in (`650–850 ms`). Reverse smoothly on leaving **Folders**.
 
 ## Modular layout for multi-agent work
 To let parallel agents (Antigravity / Claude Code) build without merge conflicts or editing the same file simultaneously:
 - `app/src/api/client.ts` & `app/src/api/types.ts` — shared HTTP client + TypeScript types from `docs/interface.md`
 - `app/src/mocks/fakeApi.ts` — realistic mock responses when `VITE_USE_MOCK=true`
 - `app/src/components/GalaxyBackground.tsx` — diagonal 3D particle/shard canvas + zoom state controller
-- `app/src/components/GlassShardIcon.tsx` — SVG faceted glass shard icons (`Invoices`, `Contracts`, `Insurance`, `Bank`, `Taxes`, `Other`)
+- `app/src/components/GlassShardIcon.tsx` — SVG faceted glass shard icons (`Invoices`, `Contracts`, `Insurance`, `Bank`, `Taxes`, `Medical`, `Other`)
 - `app/src/pages/HomePage.tsx` — Home screen, camera/file upload, `Needs review` + `quality` traffic light, deadlines carousel
 - `app/src/pages/SearchPage.tsx` — Ask/search conversation and source cards
 - `app/src/pages/FoldersPage.tsx` — Folders shard list + document list/preview modal
