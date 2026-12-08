@@ -1,5 +1,4 @@
-# Rules for all agents (Claude Code, Antigravity)
-
+# Rules for all agents 
 This file is the single source of rules. Claude Code reads it via `CLAUDE.md`; Antigravity reads `AGENTS.md` in the workspace root automatically.
 
 1. **Language:** Answer the user in the language they write in (German or English). Write everything that goes into the repo in **English**: code, comments, docs, commit messages, UI text and prompts.
