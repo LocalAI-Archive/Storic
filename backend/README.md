@@ -17,13 +17,20 @@ Branch `backend`. **No main feature yet** (built from the start of the build pha
 ## Agreed architecture & hackathon phasing (2026-12-08)
 
 - **Phasing:**
-  - **Phase 1 (until T+1:30):** Text PDFs via `pypdf` + `Qwen3-4B-Instruct-2507-GGUF` (upload → analyze → preview → confirm/file → ask with sources + `health`, `folders`, `documents`, `file` streaming, `deadlines`). Text-PDF `quality` is computed deterministically via `pypdf` checks (`image_checks: null`).
+  - **Phase 1 (until T+1:30):** Text PDFs via `pypdf` + `Qwen3-4B-Instruct-2507-GGUF` (upload → analyze → preview → confirm/file → ask with sources + `health`, `folders`, `documents`, `file` streaming, `deadlines`). Reject unreadable PDFs before analysis with HTTP 422 / `invalid_input`. Keep original page numbers and warn about skipped pages when extraction partially succeeds.
   - **Phase 2 (after core MVP works):** Photos/scans via `Qwen3-VL-4B-Instruct-GGUF` (avoids Windows Tesseract/OpenCV setup risk on the critical path).
   - **Post-demo bonus:** OpenCV photo quality checks (`docs/image-quality.md`), Tailscale/Android acceptance, Docker trial, model selector.
 - **Persistence & search (`ARCHIVE_DIR/.attic/index.db`):** Single local SQLite database storing Inbox uploads, filed document metadata, SHA-256 hashes, extracted page text in an **FTS5** full-text table, and LLM-extracted deadlines (empty when no concrete deadline exists, e.g. monthly-cancellable contracts).
 - **Naming & folders:** Fixed top-level folders (`Invoices`, `Contracts`, `Insurance`, `Bank`, `Taxes`, `Medical`, `Other`) with existing subfolders passed as prompt context. Filenames follow `YYYY_MM_DD_Company_ShortSlug.ext` (no `doc_type` in filename), sanitized by the backend for Windows safety with `_2`, `_3` deduplication.
-- **2-step retrieval (`ask_archive`):** (1) Short LLM call extracts DE/EN search keywords + optional folder/date filters → SQLite FTS5 + metadata search (with summary fallback), (2) LLM answers strictly from retrieved passages while the backend attaches `sources` deterministically.
+- **2-step retrieval (`ask_archive`):** Use bilingual keyword variants, original-question fallback terms, and SQLite FTS5 plus metadata. Approximate dates and inferred folders influence ranking. Retry an empty retrieval with broader terms while keeping explicit constraints. The answer uses retrieved pages and the backend resolves their citation IDs. See the [API contract](../docs/interface.md).
 - **Remote & Docker readiness:** Keep `BACKEND_HOST`, `BACKEND_PORT`, `CORS_ORIGINS`, `LEMONADE_BASE_URL`, and `ARCHIVE_DIR` configurable via `.env` (no auth overhead during the hackathon).
+
+### Acceptance checks
+
+- Upload a corrupt PDF and an image-only PDF in Phase 1. Both return HTTP 422 / `invalid_input` and leave no fileable Inbox entry or indexed pages. A PDF with text on page 2 and a blank first page succeeds with a warning and is cited as page 2.
+- File two similar invoices and one unrelated PDF. Ask in English for the German invoice using an approximate date that misses the actual date. Verify the right document and page are returned. With an explicit date range that excludes both invoices, verify that search respects it. Verify the original-question fallback with an empty keyword response.
+- Use a fixture where a multiword phrase yields zero hits but a component term finds the intended PDF. Verify that the broader pass recovers it. Ask a question that fits both invoices and verify that the answer asks for a distinguishing detail.
+- Ask for an absent document and for a fact the retrieved pages do not support. Verify empty sources in both cases. Simulate an index failure and verify `search_error`.
 
 ## Native Android and remote access rules
 

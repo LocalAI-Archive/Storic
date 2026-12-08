@@ -1,6 +1,6 @@
 ---
 type: project-context
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 # Project context
@@ -38,8 +38,8 @@ updated: 2026-12-07
 ### Demo model and document pipeline
 
 - **Start with one chat model.** `Qwen3-4B-Instruct-2507-GGUF` through local Lemonade extracts structured fields, suggests a filing category, and answers questions from retrieved passages. The backend builds safe paths, waits for confirmation before moving files, and attaches the page and source text.
-- **Extract text by page before calling the chat model.** Use `pypdf` for pages with a usable text layer. For image-only pages, render the pages to images and pass them to local OCR such as Tesseract if that path is ready for the demo. Photo uploads can use the same OCR step. Preserve page numbers in both paths and show a clear message if a file cannot be read. Rehearse with a text PDF first. [pypdf extraction guide](https://pypdf.readthedocs.io/en/7.0.0/user/extract-text.html) · [Tesseract input formats](https://tesseract-ocr.github.io/tessdoc/InputFormats.html)
-- **Start with local text and metadata search.** Retrieve a few relevant page passages and give those to the chat model. Keep the optional embedding model and reranker for cases where the demo questions reveal a retrieval gap.
+- **Extract text by page before calling the chat model.** Phase 1 uses `pypdf` and rejects PDFs with no usable text. Preserve original page numbers and warn about skipped pages when extraction partially succeeds. Photo and scan support follows in Phase 2. See [[interface|API contract]] for error handling.
+- **Start with local text and metadata search.** SQLite FTS5 retrieves page passages from bilingual and original-question search terms. Approximate dates influence ranking, and an empty search gets one broader pass. Answers cite the pages that support them. See [[interface|API contract]] for fallback and citation rules.
 - **Windows demo on Julius's RTX 5070 laptop.** Rehearse with the 4B model first. Try `Qwen3.5-9B-GGUF` only if time permits and use it on stage only if the offline demo is reliable and responsive on that exact machine. Try Lemonade's CUDA backend, with Vulkan as a fallback. Model fit, speed, and device are unverified until measured on the demo laptop. [Lemonade catalog](https://lemonade-server.ai/docs/models.html) · [Lemonade backend options](https://lemonade-server.ai/docs/guide/configuration/llamacpp/)
 - **Demo packaging.** Rehearse the full flow natively on Windows first. If it passes and time remains before the feature freeze, try one app container with native Lemonade and compare setup effort and performance on the same laptop. [Backend rehearsal and Docker plan](../backend/README.md#demo-rehearsal-and-docker-trial)
 - **Stretch goal: one-click model selection.** After the end-to-end Windows flow works, give the frontend a simple selector for supported chat models already downloaded locally. Keep model IDs and the default (`MODEL_CHAT`) in backend configuration. The backend validates the selection, routes the next request, and reports the active model and device after a successful response. If loading fails, keep the previous selection available. The chat model can change while the archive and search index stay usable. Agree on any frontend/backend interface change before implementing the selector.
@@ -89,7 +89,7 @@ updated: 2026-12-07
 - **Frontend (`app/`, port `5173`):** React + TypeScript + Vite + Tailwind CSS + Framer Motion + HTML5 Canvas (3D galaxy particle background & glass folder shards), strictly offline-capable (no CDN fonts/scripts). UI design reference: [Figma (`Page 4 - Fragments`)](https://www.figma.com/design/0DOf2E16cA3EQqdtXSNO4v/Hackathon-%E2%80%93-App-UI-Entwurf?node-id=52-504) and [app/README.md](../app/README.md).
 - **Backend & HTTP API (`backend/api.py`, port `8000`):** FastAPI + Uvicorn + `python-multipart` wrapping the Python services (`openai 3.65.0`, `pypdf 7.2.0`, `numpy 2.5.5`, `pydantic 2.14.4`, `pytest 9.2.0`, plus `opencv-python-headless` for photo quality checks). Both the React web UI and the native Android app use this same HTTP API.
 - Lemonade `http://localhost:13305/api/v1` (backup Ollama `http://localhost:11434/v1`).
-- Thinking off: `extra_body={"enable_thinking": False}`. Agent without a framework (max. 5 steps). NumPy instead of a vector DB.
+- Thinking off: `extra_body={"enable_thinking": False}`. Search uses SQLite FTS5 and metadata, with model calls for search terms and evidence-based answers.
 - NPU: whispercpp-NPU, FLM and ryzenai-llm are mutually exclusive.
 - PDF and image ingestion follows the demo pipeline above. Local extraction tools preserve page numbers for citations.
 
