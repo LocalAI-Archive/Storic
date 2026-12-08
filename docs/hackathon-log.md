@@ -1,6 +1,14 @@
 # Hackathon log
 
-> **Only work from Fri 11 Dec 2026, from the start of the build phase.** Everything before (scaffold, docs) counts as "prepared" and is listed in the README. The README section "Built today vs. prepared" is generated from this table. One row per change with a timestamp; note explicitly when code is adopted from a template.
+## Preparation
+
+| Date | What was prepared |
+|---|---|
+| 8 Dec 2026 | Clarified the text-PDF and archive search plans. Aligned the API, demo scope, offline setup, and privacy rules. Prepared loopback-only launch settings, Git ignores, and frontend dependency manifests. |
+
+## Event build log
+
+Start logging event work at the organizer's build start on Fri 11 Dec 2026. Record one timestamped row per change and note any adopted template. Use this table for the README's “built today” section. Preparation counts separately.
 
 | Time | Person | What was built | Files |
 |---|---|---|---|
