@@ -1,29 +1,16 @@
-# Offline test (Wi-Fi off)
+# Offline test on the Windows demo laptop
 
-> Run once at home, repeat on the event morning and after the feature freeze. Record results in [[setup/tested-setups|tested setups]].
+Use synthetic PDFs only. Record the exact commit, model, runtime device, and observed timings in [tested setups](tested-setups.md).
 
-## Preparation (still online)
-- [ ] All models pulled, every model type run once (backends cached), see [[setup/laptop-checklist|laptop checklist]]
-- [ ] Python packages installed or wheelhouse available
-- [ ] Set offline switches:
-```powershell
-lemonade config set offline=true no_fetch_executables=true auto_check_model_updates=false
-```
-- [ ] Values visible in `%USERPROFILE%\.config\lemonade\config.json`
-- [ ] No cloud providers configured in Lemonade or GAIA
+## Before the event
 
-## Test
-1. [ ] **Wi-Fi off** (Win+A → Wi-Fi tile), unplug LAN
-2. [ ] Quit Lemonade via the tray and restart it
-3. [ ] `curl.exe http://localhost:13305/api/v1/health` returns `status`
-4. [ ] `lemonade list --downloaded` shows all required models
-5. [ ] Load and pin the main model: `lemonade load Qwen3-4B-Instruct-2507-GGUF --ctx-size 8192 --pinned` ⚠️ (check `--pinned` in the docs)
-6. [ ] `/api/v1/health` shows the expected `device` (iGPU/NPU), Task Manager shows load
-7. [ ] `.\start.ps1` starts the app, full demo flow works (upload → preview → file → ask). **Time it:** ___ s
-8. [ ] Browser console/network: no missing CDN fonts or scripts
-9. [ ] Badge shows "offline ✓"
-10. [ ] Ollama backup: `ollama run qwen3:4b-instruct-2507-q4_K_M "Say hello"`
-11. [ ] Note numbers: tok/s from `curl.exe http://localhost:13305/api/v1/stats`, seconds per document, errors
+Use the [laptop checklist](laptop-checklist.md) to verify three offline components independently: local Lemonade chat, a clean Python installation from the wheelhouse, and a clean npm installation and build of the blank frontend starter. The end-to-end Attic test starts once both app entry points exist.
 
-## Afterwards
-- [ ] Back online for updates: `lemonade config set offline=false no_fetch_executables=false` ⚠️ (only after the event)
+## After frontend and backend integration
+
+1. On the demo laptop, update `main` before disconnecting. Use the prepared `wheelhouse/` and the npm cache for the committed lockfile. Configure the local model in `.env` and set `VITE_USE_MOCK=false`.
+2. Turn Wi-Fi off, unplug Ethernet, and restart Lemonade. Confirm the local chat model loads and responds.
+3. From the repo root, launch `.\start.ps1 -Offline`. It installs Python wheels from `wheelhouse/` and runs npm in offline mode against `app/package-lock.json`. Wait for both services and open the printed frontend address.
+4. Upload a text PDF, inspect the preview, confirm filing, and ask the prepared question. Open the source and verify the cited page. Check that the model and device in the badge match the running setup.
+5. Verify the API and frontend are listening on `127.0.0.1` only. Confirm that the default archive and npm output are ignored by Git. Check the browser network panel for missing assets or requests to non-loopback hosts.
+6. Time startup and both model interactions. Rehearse after the freeze with the same commit, model, and fixture. Record a backup video from an actual successful run.
