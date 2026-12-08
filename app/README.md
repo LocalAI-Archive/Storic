@@ -29,7 +29,7 @@ React + TypeScript + Vite web frontend for **Attic**. Branch `frontend`. **No ma
      ```
    - `Needs review` card populated by `POST /api/documents/analyze`:
      - Show **photo quality traffic light** (`quality.status`: `red` = ask to retake photo before filing; `yellow` = confirm/edit missing fields or net + VAT mismatch; `green` = ready).
-     - Show suggested filename (`YYYY-MM-DD_Sender_Type_Subject.ext`), folder (`Invoices/Electronics`), extracted summary/chips, confidence, and reason.
+     - Show suggested filename (`YYYY_MM_DD_Company_ShortSlug.ext`), folder (`Invoices`), extracted summary/chips, confidence, and reason.
      - Actions: **Confirm** (`POST /api/documents/file` with `upload_id`) and **Edit** (rename/change folder before confirming).
    - `Upcoming deadlines` horizontal carousel (`GET /api/deadlines`) with transparent left/right edge fade masks on Mobile.
    - `Folders` grid with document counts (`GET /api/folders`) and soft bottom scroll fade + progressive blur above the dock.
