@@ -10,9 +10,20 @@ Branch `backend`. **No main feature yet** (built from the start of the build pha
 
 ## HTTP API (`backend/api.py`, FastAPI)
 
-- Expose the Python backend services over FastAPI (`backend/api.py`, default port `8000` via `BACKEND_PORT` in `.env`, launched by `start.ps1` via `py -3.12 -m uvicorn backend.api:app --host 0.0.0.0 --port 8000`).
+- Expose the Python backend services over FastAPI (`backend/api.py`, default host/port via `BACKEND_HOST` / `BACKEND_PORT=8000` in `.env`, launched by `start.ps1` via `py -3.12 -m uvicorn backend.api:app --host 0.0.0.0 --port 8000`).
 - **One unified API for all clients:** Both the React web frontend (`app/`, `http://localhost:5173`) and the native Android app (over Tailscale) talk to this same FastAPI server, calling the same underlying Python service functions so `pytest` tests can still test logic directly.
-- Implement exact endpoints, `ok`/`result`/`warnings`/`meta`/`error` envelope, `upload_id`/`document_id` server-side path resolution (no client-supplied paths), `quality` traffic light checks (`docs/image-quality.md`), and CORS (`CORS_ORIGINS` in `.env`) as specified in `docs/interface.md`.
+- Implement exact endpoints, `ok`/`result`/`warnings`/`meta`/`error` envelope, `upload_id`/`document_id` server-side path resolution (no client-supplied paths), and CORS (`CORS_ORIGINS` in `.env`) as specified in `docs/interface.md`.
+
+## Agreed architecture & hackathon phasing (2026-12-08)
+
+- **Phasing:**
+  - **Phase 1 (until T+1:30):** Text PDFs via `pypdf` + `Qwen3-4B-Instruct-2507-GGUF` (upload → analyze → preview → confirm/file → ask with sources + `health`, `folders`, `documents`, `file` streaming, `deadlines`). Text-PDF `quality` is computed deterministically via `pypdf` checks (`image_checks: null`).
+  - **Phase 2 (after core MVP works):** Photos/scans via `Qwen3-VL-4B-Instruct-GGUF` (avoids Windows Tesseract/OpenCV setup risk on the critical path).
+  - **Post-demo bonus:** OpenCV photo quality checks (`docs/image-quality.md`), Tailscale/Android acceptance, Docker trial, model selector.
+- **Persistence & search (`ARCHIVE_DIR/.attic/index.db`):** Single local SQLite database storing Inbox uploads, filed document metadata, SHA-256 hashes, extracted page text in an **FTS5** full-text table, and LLM-extracted deadlines (empty when no concrete deadline exists, e.g. monthly-cancellable contracts).
+- **Naming & folders:** Fixed top-level folders (`Invoices`, `Contracts`, `Insurance`, `Bank`, `Taxes`, `Medical`, `Other`) with existing subfolders passed as prompt context. Filenames follow `YYYY_MM_DD_Company_ShortSlug.ext` (no `doc_type` in filename), sanitized by the backend for Windows safety with `_2`, `_3` deduplication.
+- **2-step retrieval (`ask_archive`):** (1) Short LLM call extracts DE/EN search keywords + optional folder/date filters → SQLite FTS5 + metadata search (with summary fallback), (2) LLM answers strictly from retrieved passages while the backend attaches `sources` deterministically.
+- **Remote & Docker readiness:** Keep `BACKEND_HOST`, `BACKEND_PORT`, `CORS_ORIGINS`, `LEMONADE_BASE_URL`, and `ARCHIVE_DIR` configurable via `.env` (no auth overhead during the hackathon).
 
 ## Native Android and remote access rules
 
