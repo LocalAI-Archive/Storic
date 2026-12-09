@@ -1,6 +1,6 @@
 ---
 type: project-context
-updated: 2026-12-08
+updated: 2026-12-09
 ---
 
 # Project context
@@ -18,14 +18,14 @@ updated: 2026-12-08
 
 ### Core flow (demo)
 1. **Upload** a PDF with selectable text.
-2. **Analyse:** the local model extracts structured facts (type, date, sender, amount, product) and suggests a file name and folder. The UI shows a **preview** with a short reason; the user confirms.
+2. **Analyse & auto-file (optimistic UX):** the local model extracts structured facts (type, date, sender, amount, product), picks a generated filename and folder, and automatically files confident uploads (`confidence >= 0.6` and passing quality checks) via `POST /api/documents/analyze` → `POST /api/documents/file`. The Home screen highlights the green **`Auto-filed`** result with its reason (`Open PDF` / **`Edit`** to fix name or folder anytime) and lists the latest uploads under **`Recently added`** (Mobile, replacing the redundant Home folders grid) / **`Recently filed`** (Desktop). It only pauses to flag `Needs review` if `confidence < 0.6` or a post-demo photo quality check fails.
 3. **File:** the file is renamed (e.g. `2025_03_14_MediaMarkt_WashingMachine.pdf`) and moved into the folder; missing folders are created.
 4. **Ask:** *"I bought a washing machine about a year ago and it broke. Find the invoice."* → the assistant returns the document with the relevant passage and page.
 
 ### Scope
 | Priority | Feature |
 |---|---|
-| Demo | Text PDF upload, extracted fields, suggested name and folder, preview, and explicit confirmation |
+| Demo | Text PDF upload, extracted fields, automatic naming & optimistic auto-filing (`Auto-filed` highlight + `Recently added` / `Edit`, flagging only low confidence `< 0.6`) |
 | Demo | Natural-language search with document and page, folder navigation, and local model status |
 | Post-demo | Photos and scans with the local vision model and deterministic image checks |
 | Post-demo | Deadline radar, model selector, and optional Windows Docker comparison |
@@ -38,7 +38,7 @@ updated: 2026-12-08
 
 ### Demo model and document pipeline
 
-- **Start with one chat model.** `Qwen3-4B-Instruct-2507-GGUF` through local Lemonade extracts structured fields, suggests a filing category, and answers questions from retrieved passages. The backend builds safe paths, waits for confirmation before moving files, and attaches the page and source text.
+- **Start with one chat model.** `Qwen3-4B-Instruct-2507-GGUF` through local Lemonade extracts structured fields, suggests a filing category, and answers questions from retrieved passages. The backend still exposes separate analyze and file endpoints (for auditability and low-confidence review when `confidence < 0.6`), builds safe paths, and attaches the page and source text, while the frontend auto-files confident uploads without manual confirmation and keeps `Edit` one tap away.
 - **Extract text by page before calling the chat model.** Phase 1 uses `pypdf` and rejects PDFs with no usable text. Preserve original page numbers and warn about skipped pages when extraction partially succeeds. Photo and scan support follows after the event. See [[interface|API contract]] for error handling.
 - **Start with local text and metadata search.** SQLite FTS5 retrieves page passages from bilingual and original-question search terms. Approximate dates influence ranking, and an empty search gets one broader pass. Answers cite the pages that support them. See [[interface|API contract]] for fallback and citation rules.
 - **Windows demo on Julius's RTX 5070 laptop.** Use the 4B chat model for rehearsal and the stage. Prepare CUDA first and Vulkan as fallback. Verify the actual model, runtime device, and timings on that laptop.
@@ -94,7 +94,7 @@ updated: 2026-12-08
 - Julius owns `frontend` and `app/`. The backend owner works on `backend` and `backend/` from Linux and integrates into `main`.
 - Start each workstream from the latest shared `main`. Fast-forward pre-created branches that still point at the old scaffold before writing new work.
 - Agree on the FastAPI HTTP endpoints (`backend/api.py`) and underlying Python service functions (`analyze_document`, `file_document`, `ask_archive`, `list_folders`, `list_documents`, `get_health`) in [[interface|interface]]. The frontend starts with matching mock responses (`VITE_USE_MOCK=true` via `app/src/mocks/fakeApi.ts`) while the backend connects Lemonade. Agree on interface changes together.
-- Merge an early upload → preview → confirmed filing flow into `main`, then merge small working changes roughly hourly during the build window. Keep `main` runnable for Windows checks while search is in progress.
+- Merge an early upload → optimistic auto-filing (with `Edit` override) into `main`, then merge small working changes roughly hourly during the build window. Keep `main` runnable for Windows checks while search is in progress.
 - On the Windows demo laptop, pull `main` with `git pull --ff-only` and launch with `.\start.ps1 -Offline` once the app entry points are in place. Rehearse the full flow with Wi-Fi off, then tag the verified commit `demo-ready` for the pitch.
 - Two agents per person (Claude, Antigravity): fixed areas or separate worktrees, never in the same file at the same time. Tentative frontend split: **Antigravity** starts on the Desktop app (`app/` desktop UI), while **Claude** starts on the Mobile app (`app/` mobile UI), both sharing `docs/interface.md`. Before every task, agents read `AGENTS.md`, `docs/context.md`, `docs/interface.md`, and their area README (`app/README.md` or `backend/README.md`).
 - Every change on 11 Dec is logged with a timestamp in [[hackathon-log|hackathon log]].

@@ -18,7 +18,7 @@ Native Windows Desktop app for **Attic** built with **Electron** + React + TypeS
 
 ## Design reference (Figma)
 - Figma file: [Hackathon – App UI Entwurf (`Page 4 - Fragments`)](https://www.figma.com/design/0DOf2E16cA3EQqdtXSNO4v/Hackathon-%E2%80%93-App-UI-Entwurf?node-id=52-504)
-- **Visual style:** Deep dark charcoal (`#0A0A0C` / `#121315`) background with a dense diagonal sparkling dust + shard band running from bottom-left to top-right, keeping outer corners nearly pure black. Translucent dark glass cards (`Needs review`, `Upcoming deadlines`, `Folders`), bottom tab bar (Mobile) / left sidebar (Desktop), soft edge scroll fades with progressive blur.
+- **Visual style:** Deep dark charcoal (`#0A0A0C` / `#121315`) background with a dense diagonal sparkling dust + shard band running from bottom-left to top-right, keeping outer corners nearly pure black. Translucent dark glass cards (`Auto-filed` highlight, `Upcoming deadlines`, `Recently added` / `Recently filed`), bottom tab bar (Mobile) / left sidebar (Desktop), soft edge scroll fades with progressive blur.
 
 ## Screens & features to build on 11 Dec
 1. **Home (Desktop + Mobile)**
@@ -28,12 +28,11 @@ Native Windows Desktop app for **Attic** built with **Electron** + React + TypeS
      ```html
      <input type="file" accept="image/*,.pdf" capture="environment" />
      ```
-   - `Needs review` card populated by `POST /api/documents/analyze`:
-     - Show **photo quality traffic light** (`quality.status`: `red` = ask to retake photo before filing; `yellow` = confirm/edit missing fields or net + VAT mismatch; `green` = ready).
-     - Show suggested filename (`YYYY_MM_DD_Company_ShortSlug.ext`), folder (`Invoices`), extracted summary/chips, confidence, and reason.
-     - Actions: **Confirm** (`POST /api/documents/file` with `upload_id`) and **Edit** (rename/change folder before confirming).
+   - **Optimistic auto-filing (`Auto-filed` card):** After `POST /api/documents/analyze`, automatically trigger `POST /api/documents/file` with `upload_id` whenever `confidence >= 0.6` and `quality.status !== "red"`, showing the green `Auto-filed` highlight card with generated filename (`YYYY_MM_DD_Company_ShortSlug.ext`), target folder (`Invoices`, `Contracts`, `Insurance`, `Bank`, `Taxes`, `Medical`, `Other` — flat folders in backend), extracted summary/chips, confidence, and reason.
+     - Actions: **Open PDF** + **Edit** on Desktop; confidence note (`Saved automatically · 94 %`) + **Edit** on Mobile (allowing rename/folder correction after filing).
+     - Only surface a blocking review/warning prompt (`Needs review` / retake prompt) if `confidence < 0.6` or a post-demo photo quality check returns `red` (`quality.status === "red"`).
    - `Upcoming deadlines` horizontal carousel (`GET /api/deadlines`) with transparent left/right edge fade masks on Mobile.
-   - `Folders` grid with document counts (`GET /api/folders`) and soft bottom scroll fade + progressive blur above the dock.
+   - `Recently added` card (below `Upcoming deadlines` on Mobile, pairing with Desktop's `Recently filed` card) showing the latest auto-filed documents (`GET /api/documents`) with soft bottom scroll fade + progressive blur above the dock. The redundant `Folders` grid is removed from `Mobile – Home` because folders live on their dedicated `Folders` screen.
 2. **Search / Ask**
    - Natural-language question input, loading state, answer card, and clickable cited source passages (`POST /api/ask`) linking to document + page preview (`GET /api/documents/{document_id}/file`).
 3. **Folders & Document View**
@@ -53,7 +52,7 @@ The Figma file (`Page 4 - Fragments`) shows the complete target visual design ac
 Because build time on 11 Dec is **6 hours**, several controls drawn in Figma are **UI placeholders first** — depending on remaining time, they are either wired up later or stay purely visual / read-only non-functional elements. **Do not block the core demo or ask the backend team for extra endpoints just to power placeholders.**
 
 - **Build & wire first (core live demo):**
-  - PDF upload / dropzone (`POST /api/documents/analyze`) + `Needs review` card + **Confirm & file** / **Edit** (`POST /api/documents/file`)
+  - PDF upload / dropzone (`POST /api/documents/analyze`) + optimistic **Auto-filed** flow (`POST /api/documents/file` automatically for `confidence >= 0.6`) with **Edit** / **Open PDF** and **Recently added / Recently filed** list
   - Natural-language **Search / Ask** (`POST /api/ask`) with cited document, snippet, and page number
   - **Folders** & folder document list + inline PDF/image preview (`GET /api/folders`, `GET /api/documents`, `GET /api/documents/{id}/file`)
   - Live local AI status pill / badge backed by `GET /api/health`
@@ -74,7 +73,7 @@ To let parallel agents build without merge conflicts:
 - `app/src/mocks/fakeApi.ts` — realistic mock responses when `VITE_USE_MOCK=true`
 - `app/src/components/GalaxyBackground.tsx` — diagonal 3D particle/shard canvas + multi-level zoom controller
 - `app/src/components/GlassShardIcon.tsx` — SVG faceted glass shard icons (folder & document variants)
-- `app/src/pages/HomePage.tsx` — Home screen, upload, `Needs review` card, status badge
+- `app/src/pages/HomePage.tsx` — Home screen, upload, `Auto-filed` highlight & `Recently added` list, status badge
 - `app/src/pages/SearchPage.tsx` — Ask/search conversation and cited source cards
 - `app/src/pages/FoldersPage.tsx` — Folders shard list + folder detail document list/preview
 - `app/src/pages/SettingsPage.tsx` — Settings view (placeholder controls first, optional read-only `GET /api/health` info)
