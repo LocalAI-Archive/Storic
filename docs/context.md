@@ -1,6 +1,6 @@
 ---
 type: project-context
-updated: 2026-12-09
+updated: 2026-12-10
 ---
 
 # Project context
@@ -38,8 +38,8 @@ updated: 2026-12-09
 
 ### Demo model and document pipeline
 
-- **Start with one chat model.** `Qwen3-4B-Instruct-2507-GGUF` through local Lemonade extracts structured fields, suggests a filing category, and answers questions from retrieved passages. The backend still exposes separate analyze and file endpoints (for auditability and low-confidence review when `confidence < 0.6`), builds safe paths, and attaches the page and source text, while the frontend auto-files confident uploads without manual confirmation and keeps `Edit` one tap away.
-- **Extract text by page before calling the chat model.** Phase 1 uses `pypdf` and rejects PDFs with no usable text. Preserve original page numbers and warn about skipped pages when extraction partially succeeds. Photo and scan support follows after the event. See [[interface|API contract]] for error handling.
+- **Run one single backend model (`Qwen3-VL-4B-Instruct-GGUF`).** For performance reasons, the backend runs only `Qwen3-VL-4B-Instruct-GGUF` through local Lemonade to extract structured fields, suggest a filing category, and answer questions from retrieved passages. The backend still exposes separate analyze and file endpoints (for auditability and low-confidence review when `confidence < 0.6`), builds safe paths, and attaches the page and source text, while the frontend auto-files confident uploads without manual confirmation and keeps `Edit` one tap away.
+- **Convert PDFs with `pypdf` before calling the model.** PDF files are converted/extracted to text by page using `pypdf`, rejecting PDFs with no usable text. Preserve original page numbers and warn about skipped pages when extraction partially succeeds. Photo and scan support follows after the event. See [[interface|API contract]] for error handling.
 - **Start with local text and metadata search.** SQLite FTS5 retrieves page passages from bilingual and original-question search terms. Approximate dates influence ranking, and an empty search gets one broader pass. Answers cite the pages that support them. See [[interface|API contract]] for fallback and citation rules.
 - **Windows demo on Julius's RTX 5070 laptop.** Use the 4B chat model for rehearsal and the stage. Prepare CUDA first and Vulkan as fallback. Verify the actual model, runtime device, and timings on that laptop.
 - **Demo packaging.** Rehearse the native Windows setup with `.\start.ps1 -Offline`. Docker evaluation and model selection follow after the event.
