@@ -445,3 +445,32 @@ def test_pdf_evidence_overrides_high_model_certainty(client, total, expected):
     assert quality["status"] == ("green" if expected else "yellow")
     if not expected:
         assert "amount" in quality["message"]
+
+
+def test_follow_up_only_uses_cited_document_and_fresh_pages(client, archive):
+    local_ai.chat_json.side_effect = [({"follow_up": True, "keywords": ["unmatched"]}, META),
+                                     (ANSWER, META)]
+    body = {"question": "What model was it?", "previous_question": "Find my washer",
+            "previous_document_ids": [archive["document_id"]]}
+    reply = result(client.post("/api/ask", json=body))
+    assert [s["document_id"] for s in reply["sources"]] == body["previous_document_ids"]
+    prompt = json.loads(local_ai.chat_json.call_args.args[1])
+    assert prompt["previous_question"] == body["previous_question"]
+    assert [p["filename"] for p in prompt["passages"]] == ["first.pdf"]
+
+
+def test_new_topic_ignores_previous_document(client, archive):
+    local_ai.chat_json.side_effect = [({"follow_up": False, "keywords": ["Mietvertrag"]}, META),
+                                     (ANSWER, META)]
+    body = {"question": "Find the lease", "previous_question": "Washer?",
+            "previous_document_ids": [archive["document_id"]]}
+    reply = result(client.post("/api/ask", json=body))
+    assert reply["sources"][0]["filename"] == "lease.pdf"
+    assert "previous_question" not in json.loads(local_ai.chat_json.call_args.args[1])
+
+
+def test_explicit_document_respects_filters_and_context_limit(client, archive):
+    local_ai.chat_json.return_value = ({"keywords": ["Waschmaschine"], "explicit_folder": "Contracts"}, META)
+    body = {"question": "Only in Contracts", "document_id": archive["document_id"]}
+    assert not result(client.post("/api/ask", json=body))["sources"]
+    assert client.post("/api/ask", json=body | {"previous_question": "x"*601}).status_code == 422
