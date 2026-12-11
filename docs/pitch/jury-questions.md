@@ -8,7 +8,7 @@
 | 2 | Which model, how big, which quantisation, which hardware, how fast? | "[Model], [size] GB, Q4_K_M, via Lemonade on the [verified device], about [X] tok/s, [Y] s per document." Say honestly if it's not the NPU. | Tech lead |
 | 3 | What did you build today, what existed before? | "Used: Lemonade, the model, React, Vite, FastAPI, [libraries/templates]. Built today: [analysis, filing, search, UI, badge]. [N] commits since [time]." See README. | Tech lead |
 | 4 | Why AI, couldn't rules do this? | The demo model extracts facts from text PDFs and interprets questions like "the washing machine from last year". We use rules where they are safer (file names, dates, moving files in Python). | _…_ |
-| 5 | How accurate is it, what happens on errors? | "Tested on [N] documents, [X] of [N] filed correctly. The review flags missing or uncertain fields, and every move needs confirmation." | _…_ |
+| 5 | How accurate is it, what happens on errors? | "Tested on [N] documents, [X] of [N] filed correctly. The review flags missing or uncertain fields, and every move needs confirmation." Take the numbers from the [[quality-report\|quality report]]. | Almir |
 | 6 | Does it really run offline? Does Lemonade phone home? | Show networking disabled and the tested local flow completing. Report the telemetry setting only if verified on the installed version. | Operator shows, backend explains |
 | 7 | Why not the NPU? / What does the NPU bring? | Name the actual device from the rehearsal and explain why it was chosen. Discuss other runtimes only from tested results. | Backend |
 | 8 | Who pays for it, who are the competitors? | One bottom-up sentence (customers × price) + one competitor and the difference ("can do it too, but only with an upload"). | _…_ |

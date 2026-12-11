@@ -119,10 +119,10 @@ See the [team merge plan](CONTRIBUTING.md) for branch assignments, pull requests
 
 | Name | Role |
 |---|---|
-| Julius | Frontend, pitch, slides |
-| Robin | Backend, Lemonade integration |
-| _[…]_ | Backend generalist / prompts & quality |
-| Nodir | Pitch & demo |
+| Robin | Backend, Lemonade integration, merges into `main`, platform submission |
+| Julius | Frontend, Windows demo laptop, pitch, slides |
+| Almir | Prompts & quality gates, test data, quality report |
+| Nodir | Pitch & demo, timekeeper, final demo video and pitch deck |
 
 ## Model licences
 | Model | Licence |

@@ -4,9 +4,9 @@
 
 ## Ownership and setup
 
-- **Quality teammate** — implement the page checker, synthetic fixtures, calibration notes and tests. Coordinate with the backend owner to reserve `backend/image_quality.py` and `tests/test_image_quality.py` for this task in a separate worktree. Keep fixtures and calibration results in `testdata/image_quality/`. Follow [repository rules](../AGENTS.md) for branch ownership and logging.
-- **Backend owner** — handle upload limits, decoding, orientation, PDF rendering, model calls, document checks, storage and filing. Import the checker only in the photo/scan path. A missing image dependency must leave text PDFs usable.
-- **Frontend owner** — handle grouping, page order, preview and replacement. Agree on any HTTP changes with the backend owner before enabling image uploads. The Python result below is internal.
+- **Quality teammate (Almir)** — implement the page checker, synthetic fixtures, calibration notes and tests. Coordinate with the backend owner to reserve `backend/image_quality.py` and `tests/test_image_quality.py` for this task in a separate worktree. Keep fixtures and calibration results in `testdata/image_quality/`. Follow [repository rules](../AGENTS.md) for branch ownership and logging.
+- **Backend owner (Robin)** — handle upload limits, decoding, orientation, PDF rendering, model calls, document checks, storage and filing. Import the checker only in the photo/scan path. A missing image dependency must leave text PDFs usable.
+- **Frontend owner (Julius)** — handle grouping, page order, preview and replacement. Agree on any HTTP changes with the backend owner before enabling image uploads. The Python result below is internal.
 - **Dependency handoff** — NumPy is already pinned. Propose an exact OpenCV package and version to the backend owner. Obtain approval before changing shared requirements. Verify a clean offline install on Windows 11 with Python 3.12. Record the version and test result, including anything still unverified.
 
 ## Python contract
