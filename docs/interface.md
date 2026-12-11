@@ -13,7 +13,7 @@ changes: only after agreement between frontend + backend, logged in decisions.md
 - **Internal Python layer:** Keep underlying business logic as pure Python functions returning **Pydantic models** (`Response[T]`) inside `backend/` modules so `pytest` tests and the FastAPI router share one schema.
 - **Same envelope for every JSON endpoint:** `ok`, `result`, `warnings`, `meta`, `error`.
 - **Errors:** Return the JSON envelope with `ok: false`, `result: null`, a stable `error.code`, a displayable `error.message`, and the appropriate HTTP error status. Translate framework validation errors into the same envelope. Omit internal paths and tracebacks.
-- **Storage:** Use `ARCHIVE_DIR` (default `./archive`, ignored by Git) and its `_inbox` subdirectory. File lookups use opaque IDs. A client may supply a logical folder and basename when confirming a move. Resolve paths on the server and keep internal paths, including absolute paths to the archive, out of API responses.
+- **Storage:** Use `ARCHIVE_DIR` (default `./archive`, ignored by Git) and its `_inbox` subdirectory. File lookups use opaque IDs. A client may supply a logical folder and basename when filing or editing a document destination. Resolve paths on the server and keep internal paths, including absolute paths to the archive, out of API responses.
 - **Desktop network boundary:** Bind FastAPI and Vite to `127.0.0.1`. Accept the configured loopback Host only. Permit the configured Vite origin in CORS (default `http://127.0.0.1:5173`) and reject browser writes from a missing or different Origin. The desktop launcher derives `VITE_API_BASE_URL` and the allowed origin from the configured ports. Apply the separate [remote access rules](../backend/README.md#native-android-and-remote-access-rules) before exposing any endpoint to Android.
 
 ## Envelope
@@ -23,7 +23,7 @@ changes: only after agreement between frontend + backend, logged in decisions.md
   "result": { },
   "warnings": ["unsure: date could not be read"],
   "meta": {
-    "model": "Qwen3-4B-Instruct-2507-GGUF",
+    "model": "Qwen3-VL-4B-Instruct-GGUF",
     "device": "GPU",
     "duration_s": 4.2,
     "tokens_per_s": 30.5
@@ -41,7 +41,7 @@ changes: only after agreement between frontend + backend, logged in decisions.md
   "status": "online",
   "host_label": "Julius-PC · local",
   "lemonade_reachable": true,
-  "active_model": "Qwen3-4B-Instruct-2507-GGUF",
+  "active_model": "Qwen3-VL-4B-Instruct-GGUF",
   "device": "GPU",
   "tokens_per_s": 30.5,
   "telemetry": false
@@ -49,11 +49,11 @@ changes: only after agreement between frontend + backend, logged in decisions.md
 ```
 
 ## 2. `POST /api/documents/analyze` (`analyze_document(path: Path) -> Response[DocumentAnalysis]`)
-**Purpose:** Receive one uploaded document (PDF, scan, or smartphone camera capture), run extraction and analysis, and stage successful uploads unchanged in Inbox under a server-generated `upload_id`. Return a suggested filename and folder for review.
+**Purpose:** Receive one uploaded document (PDF, scan, or smartphone camera capture), run extraction and analysis, and stage successful uploads unchanged in Inbox under a server-generated `upload_id`. Return a suggested filename and folder so the frontend can immediately auto-file confident uploads or flag low-confidence uploads for review.
 
 - **Request:** `multipart/form-data`, form field `file`. The desktop demo accepts `.pdf` only. Validate the file server-side before parsing and bound upload size and processing time. Use `pypdf` plus the local chat model. Post-demo photo and scan support extends this contract once its local extraction and quality checks are ready.
 - **Unreadable PDF:** If the file cannot be opened (e.g. corrupt or password-protected), or the extraction pipeline yields no usable text on any page (including image-only PDFs in the demo), return HTTP 422 with `ok: false`, `result: null`, and `error.code: "invalid_input"`. Discard any temporary copy. The failed upload has no fileable Inbox entry and contributes nothing to the search index. The UI shows the error and lets the user choose another PDF.
-- **Partially readable PDF:** If some pages yield usable text, analyze those pages and keep their original 1-based page numbers when indexing them after filing. Return a warning identifying the skipped pages and show it in the preview before the user confirms filing.
+- **Partially readable PDF:** If some pages yield usable text, analyze those pages and keep their original 1-based page numbers when indexing them after filing. Return a warning identifying the skipped pages and surface it on the `Auto-filed` or `Needs review` card.
 - **Agreed filename format:** `YYYY_MM_DD_Company_ShortSlug.ext` (e.g. `2025_03_14_MediaMarkt_WashingMachine.pdf`). Do **not** include `doc_type` in the filename because the folder encodes the category. Folders are a **single, flat level** (no subfolders): `Invoices`, `Contracts`, `Insurance`, `Bank`, `Taxes`, `Medical`, `Other`. The LLM picks exactly one of these names (`suggested_folder`); anything else is rejected and mapped to `Other`; the backend sanitizes filenames to be Windows-safe.
 
 `result` example:
@@ -88,10 +88,10 @@ changes: only after agreement between frontend + backend, logged in decisions.md
   - `green` = the checks actually run produced no warnings. Unreadable PDFs follow the HTTP 422 rule above.
   - `red` is reserved for post-demo image checks. A failed image check must also block filing on the server. See [[image-quality|Image quality check]].
 - `doc_type` is one of `invoice`, `receipt`, `contract`, `terms`, `bank`, `insurance`, `tax`, `medical`, `letter`, `other`. The top-level mapping is `invoice/receipt → Invoices`, `contract/terms → Contracts`, `bank → Bank`, `insurance → Insurance`, `tax → Taxes`, `medical → Medical`, and `letter/other → Other`.
-- Represent unknown extracted fields with `null`. If `confidence < 0.6`, show a prominent warning in the preview. Require an explicit confirm action for every upload, regardless of confidence or quality.
+- Represent unknown extracted fields with `null`. If `confidence >= 0.6` and `quality.status !== "red"`, the frontend auto-files the upload immediately by calling `POST /api/documents/file` without requiring user confirmation, showing the `Auto-filed` card with an `Edit` option. Only pause for manual review (`Needs review`) if `confidence < 0.6` or a post-demo photo quality check returns `red`.
 
 ## 3. `POST /api/documents/file` (`file_document(upload_id: str, filename: str, folder: str) -> Response[FiledDocument]`)
-**Purpose:** The frontend calls this only when the user explicitly confirms a staged upload. The user can edit the filename and target folder in the preview. Extracted fields are display-only. The backend accepts only eligible Inbox uploads, ensures the target folder exists, and adds the filed document to the search index.
+**Purpose:** The frontend calls this automatically right after `POST /api/documents/analyze` for confident uploads (`confidence >= 0.6` and `quality.status !== "red"`) without manual user confirmation, or after user review/edit for `Needs review` uploads. Keeping `analyze` and `file` separate preserves auditability, safe path validation, and idempotency. Extracted fields are display-only. The backend accepts only eligible Inbox uploads, ensures the target folder exists, and adds the filed document to the search index.
 
 - **Request (`application/json`):**
 ```json
@@ -114,7 +114,7 @@ changes: only after agreement between frontend + backend, logged in decisions.md
 }
 ```
 - The original file is stored **byte-for-byte unchanged** (colour, no re-compression); its SHA-256 is recorded so later changes are detectable. Derived files (e.g. a straightened image) are stored next to it, never instead of it.
-- Preserve the file type and never overwrite on name collision. Assign `_2`, `_3`, and so on, and return the final filename. Reconfirming an already filed upload returns the existing result rather than creating another copy.
+- Preserve the file type and never overwrite on name collision. Assign `_2`, `_3`, and so on, and return the final filename. Repeating `POST /api/documents/file` for an already filed upload returns the existing result rather than creating another copy.
 - Validate `folder` as exactly one of the seven fixed flat categories (no `/`, no subfolders). Validate `filename` as one Windows-safe basename. Reject absolute paths, traversal, reserved file names, and paths through symlinks or junctions that leave the authorized folder. Keep Inbox and index paths outside allowed destinations.
 - Treat filing as complete only once both the original and its index are available. If indexing fails after the move, restore the staged file or retain recoverable state for retry. Keep an incomplete filing out of search and filed listings.
 
@@ -187,11 +187,11 @@ changes: only after agreement between frontend + backend, logged in decisions.md
   ]
 }
 ```
-- **`GET /api/documents/{document_id}/file`** streams a filed PDF by `document_id` as `application/pdf`. Source cards use this route and the cited page number. The Inbox uses `upload_id` to confirm filing and has no download route in the demo.
+- **`GET /api/documents/{document_id}/file`** streams a filed PDF by `document_id` as `application/pdf`. Source cards use this route and the cited page number. The Inbox uses `upload_id` for filing and has no download route in the demo.
 
 ## Post-demo extensions
 
-Agree on separate contract additions for image uploads, the Android Inbox, and a deadline radar before implementation. Deadline extraction needs evidence for the concrete date and its meaning. Omit entries when a deadline cannot be supported.
+Agree on separate contract additions for image uploads, the Android Inbox, and a deadline radar before implementation. Deadline extraction needs evidence for the concrete date and its meaning. Omit entries when a deadline cannot be supported. Post-filing rename/move (`Edit` after auto-filing) can be backed by an optional `PATCH /api/documents/{document_id}` endpoint if agreed later; during the demo, `Edit` in `Needs review` submits edited `{ filename, folder }` to `POST /api/documents/file`.
 
 ## Error cases
 | Case | `ok` | `error.code` | UI text |
