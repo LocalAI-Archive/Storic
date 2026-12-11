@@ -22,7 +22,6 @@ interface StagedMockUpload {
   analysis: DocumentAnalysis;
   fileUrl: string;
   pages: number;
-  warrantyUntil?: string | null;
   filedResult?: FiledDocument;
 }
 
@@ -82,18 +81,6 @@ function createSyntheticPdfBlobUrl(docId: string, heading: string, lines: string
   pdfBlobCache.set(docId, url);
   return url;
 }
-
-const initialFolderCounts: Record<FolderName, number> = {
-  Invoices: 24,
-  Contracts: 8,
-  Insurance: 6,
-  Bank: 12,
-  Taxes: 9,
-  Medical: 4,
-  Other: 3,
-};
-
-const folderCounts: Record<FolderName, number> = { ...initialFolderCounts };
 
 const documentsStore: DocumentListItem[] = [
   {
@@ -490,10 +477,10 @@ function inferMetadataFromFilename(filename: string): {
   };
 }
 
-function makeUniqueFilename(desired: string, folder: FolderName): string {
+function makeUniqueFilename(desired: string, folder: FolderName, excludeDocId?: string): string {
   const existing = new Set(
     documentsStore
-      .filter((doc) => doc.folder === folder)
+      .filter((doc) => doc.folder === folder && doc.document_id !== excludeDocId)
       .map((doc) => doc.filename.toLowerCase())
   );
   if (!existing.has(desired.toLowerCase())) return desired;
@@ -517,8 +504,19 @@ function fakeSha256(seed: string): string {
   return `${hex}a91c4e08b32f7d19046c2a8b551e93f0`;
 }
 
+function revokeUnfiledUploads(): void {
+  for (const [id, entry] of stagedUploads.entries()) {
+    if (!entry.filedResult) {
+      if (entry.fileUrl.startsWith('blob:') && typeof URL.revokeObjectURL === 'function') {
+        URL.revokeObjectURL(entry.fileUrl);
+      }
+      stagedUploads.delete(id);
+    }
+  }
+}
+
 export async function mockGetHealth(): Promise<ApiEnvelope<HealthStatus>> {
-  await delay(120);
+  await delay(80);
   return {
     ok: true,
     result: {
@@ -537,7 +535,7 @@ export async function mockGetHealth(): Promise<ApiEnvelope<HealthStatus>> {
 }
 
 export async function mockAnalyzeDocument(file: File): Promise<ApiEnvelope<DocumentAnalysis>> {
-  await delay(550);
+  await delay(320);
   const lower = file.name.toLowerCase();
   if (file.size === 0 || lower.includes('corrupt') || lower.includes('unreadable') || lower.includes('empty')) {
     return {
@@ -547,10 +545,12 @@ export async function mockAnalyzeDocument(file: File): Promise<ApiEnvelope<Docum
       meta: makeMeta(0.4),
       error: {
         code: 'invalid_input',
-        message: "Attic couldn't read this PDF. Upload an unlocked PDF with selectable text.",
+        message: "Storic couldn't read this PDF. Upload an unlocked PDF with selectable text.",
       },
     };
   }
+
+  revokeUnfiledUploads();
 
   const uploadId = `upl_${Math.random().toString(36).slice(2, 10)}`;
   const fileUrl = URL.createObjectURL(file);
@@ -613,7 +613,7 @@ export async function mockAnalyzeDocument(file: File): Promise<ApiEnvelope<Docum
 }
 
 export async function mockFileDocument(payload: FileDocumentRequest): Promise<ApiEnvelope<FiledDocument>> {
-  await delay(260);
+  await delay(160);
   const staged = stagedUploads.get(payload.upload_id);
   if (!staged) {
     return {
@@ -656,7 +656,6 @@ export async function mockFileDocument(payload: FileDocumentRequest): Promise<Ap
 
   staged.filedResult = filed;
   documentFileUrls.set(docId, staged.fileUrl);
-  folderCounts[targetFolder] = (folderCounts[targetFolder] ?? 0) + 1;
 
   documentsStore.unshift({
     document_id: docId,
@@ -691,7 +690,7 @@ export async function mockUpdateDocument(
   filename: string,
   folder: FolderName
 ): Promise<ApiEnvelope<DocumentListItem>> {
-  await delay(180);
+  await delay(120);
   const target = documentsStore.find((doc) => doc.document_id === documentId);
   if (!target) {
     return {
@@ -702,13 +701,22 @@ export async function mockUpdateDocument(
       error: { code: 'file_error', message: 'Document could not be found in the archive.' },
     };
   }
-  const previousFolder = target.folder;
-  if (previousFolder !== folder) {
-    folderCounts[previousFolder] = Math.max(0, (folderCounts[previousFolder] ?? 1) - 1);
-    folderCounts[folder] = (folderCounts[folder] ?? 0) + 1;
+
+  const nextFolder: FolderName = (FLAT_FOLDERS as readonly string[]).includes(folder)
+    ? folder
+    : target.folder;
+  const desiredName = filename.trim() || target.filename;
+  target.folder = nextFolder;
+  target.filename = makeUniqueFilename(desiredName, nextFolder, documentId);
+
+  const cachedBlobUrl = pdfBlobCache.get(documentId);
+  if (cachedBlobUrl) {
+    if (cachedBlobUrl.startsWith('blob:') && typeof URL.revokeObjectURL === 'function') {
+      URL.revokeObjectURL(cachedBlobUrl);
+    }
+    pdfBlobCache.delete(documentId);
   }
-  target.filename = filename.trim() || target.filename;
-  target.folder = folder;
+
   return {
     ok: true,
     result: { ...target },
@@ -719,7 +727,7 @@ export async function mockUpdateDocument(
 }
 
 export async function mockAskArchive(question: string): Promise<ApiEnvelope<SearchAnswer>> {
-  await delay(650);
+  await delay(360);
   const q = question.trim().toLowerCase();
   if (!q) {
     return {
@@ -818,15 +826,19 @@ export async function mockAskArchive(question: string): Promise<ApiEnvelope<Sear
 }
 
 export async function mockListFolders(): Promise<ApiEnvelope<FolderOverview>> {
-  await delay(90);
+  await delay(60);
+  const counts = new Map<FolderName, number>();
+  for (const name of FLAT_FOLDERS) counts.set(name, 0);
+  for (const doc of documentsStore) {
+    counts.set(doc.folder, (counts.get(doc.folder) ?? 0) + 1);
+  }
   const folders = FLAT_FOLDERS.map((name) => ({
     name,
-    count: folderCounts[name] ?? 0,
+    count: counts.get(name) ?? 0,
   }));
-  const total_documents = folders.reduce((sum, item) => sum + item.count, 0);
   return {
     ok: true,
-    result: { total_documents, folders },
+    result: { total_documents: documentsStore.length, folders },
     warnings: [],
     meta: makeMeta(0.05),
     error: null,
@@ -834,7 +846,7 @@ export async function mockListFolders(): Promise<ApiEnvelope<FolderOverview>> {
 }
 
 export async function mockListDocuments(folder?: FolderName): Promise<ApiEnvelope<DocumentListResult>> {
-  await delay(90);
+  await delay(60);
   const list = folder
     ? documentsStore.filter((doc) => doc.folder === folder)
     : [...documentsStore];

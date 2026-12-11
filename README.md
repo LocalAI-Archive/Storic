@@ -39,6 +39,7 @@ $py = '.\.venv\Scripts\python.exe'
 & $py -m pytest -v
 npm.cmd --prefix app ci --no-audit --no-fund
 npm.cmd --prefix app run build
+npm.cmd --prefix app run electron -- --version
 ```
 
 Stop on any failed command. The offline suite uses synthetic documents and mocked inference. Check that the local `.env` has `VITE_USE_MOCK=false`, `BACKEND_HOST=127.0.0.1`, `BACKEND_PORT=8000`, `FRONTEND_PORT=5173`, `LEMONADE_BASE_URL=http://127.0.0.1:13305/api/v1` and `MODEL_CHAT=Qwen3-VL-4B-Instruct-GGUF`. Use the default `./archive` only for synthetic files. Staging a new document clears unfiled drafts older than 24 hours.
@@ -53,6 +54,8 @@ Invoke-RestMethod http://127.0.0.1:13305/api/v1/health
 ### 2. Start offline
 
 Disconnect networking, restart Lemonade and run `.\start.ps1 -Offline`. Leave this terminal open. The launcher uses the wheelhouse and npm cache to start Uvicorn and Vite. Open `http://127.0.0.1:5173` in the browser. Use this exact origin for uploads. Use Ctrl+C to stop it.
+
+For the optional Electron window, leave the launcher running and run `npm.cmd --prefix app run electron` from the repository root in a second PowerShell terminal. The launcher already runs Vite. The separate `desktop` script would try to start another Vite server on the same port. Verify the Electron binary while online and rehearse the offline launch before the demo.
 
 ### 3. Verify storage and live inference
 

@@ -1,4 +1,4 @@
-import type { HealthStatus } from '../api/types';
+import { AUTO_FILE_CONFIDENCE_THRESHOLD, type HealthStatus } from '../api/types';
 import { API_BASE_URL, USE_MOCK } from '../api/client';
 import { SmartphoneIcon } from '../components/Icons';
 
@@ -40,9 +40,11 @@ export function SettingsPage({
   onToggleGalaxyZoom,
   onRefreshHealth,
 }: SettingsPageProps) {
+  const isConnecting = health === null && !healthOffline;
   const isOnline = Boolean(health?.lemonade_reachable) && !healthOffline;
   const activeModel = health?.active_model || 'Qwen3-VL-4B-Instruct-GGUF';
   const deviceLabel = health?.device || 'GPU';
+  const confidencePct = Math.round(AUTO_FILE_CONFIDENCE_THRESHOLD * 100);
 
   return (
     <div className="mx-auto flex w-full max-w-[1148px] flex-col gap-5 px-8 xl:px-12 pt-9 pb-20">
@@ -58,18 +60,20 @@ export function SettingsPage({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="flex items-center gap-2 rounded-full border border-[#F2F0EC]/[0.09] bg-[#111111]/78 px-3.5 py-2 text-[12px] font-medium text-[#F2F0EC]">
+          <div className="flex items-center gap-2 rounded-full border border-[#F2F0EC]/[0.09] bg-[#131315]/88 px-3.5 py-2 text-[12px] font-medium text-[#F2F0EC]">
             <span
               className={`h-2 w-2 rounded-full ${
-                isOnline ? 'bg-[#9CCFAE]' : 'bg-[#E57373]'
+                isConnecting ? 'bg-[#D6BE96]' : isOnline ? 'bg-[#9CCFAE]' : 'bg-[#E57373]'
               }`}
             />
             <span>
               {USE_MOCK
                 ? 'Mock API · local'
-                : isOnline
-                  ? `Backend · ${API_BASE_URL.replace(/^https?:\/\//, '')}`
-                  : 'Backend unreachable'}
+                : isConnecting
+                  ? 'Checking backend…'
+                  : isOnline
+                    ? `Backend · ${API_BASE_URL.replace(/^https?:\/\//, '')}`
+                    : 'Backend unreachable'}
             </span>
           </div>
           <button
@@ -90,7 +94,7 @@ export function SettingsPage({
         {/* Left column */}
         <div className="flex flex-col gap-5">
           {/* Local AI & Models */}
-          <section className="rounded-[28px] border border-[#F2F0EC]/[0.09] bg-[#111111]/78 p-6 backdrop-blur-md flex flex-col gap-3.5">
+          <section className="rounded-[28px] border border-[#F2F0EC]/[0.09] bg-[#131315]/86 p-6 flex flex-col gap-3.5">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-[16px] font-semibold text-[#F2F0EC]">Local AI &amp; Models</h2>
               <span className="rounded-full border border-[#D6BE96]/30 bg-[#D6BE96]/15 px-2.5 py-1 text-[11px] font-semibold text-[#D6BE96]">
@@ -111,13 +115,21 @@ export function SettingsPage({
                   <p className="truncate text-[13px] font-semibold text-[#F2F0EC]">{activeModel}</p>
                   <p className="truncate text-[12px] text-[#BDB9B3]">
                     {deviceLabel}
-                    {health?.tokens_per_s ? ` · ~${health.tokens_per_s.toFixed(1)} tok/s` : ''} ·
-                    Demo active
+                    {health?.tokens_per_s != null ? ` · ~${health.tokens_per_s.toFixed(1)} tok/s` : ''} ·{' '}
+                    {isConnecting ? 'Checking runtime' : isOnline ? 'Demo active' : 'Offline'}
                   </p>
                 </div>
               </div>
-              <span className="shrink-0 rounded-full border border-[#9CCFAE]/30 bg-[#9CCFAE]/15 px-2.5 py-1 text-[11px] font-semibold text-[#9CCFAE]">
-                Active
+              <span
+                className={`shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
+                  isOnline
+                    ? 'border-[#9CCFAE]/30 bg-[#9CCFAE]/15 text-[#9CCFAE]'
+                    : isConnecting
+                      ? 'border-[#D6BE96]/30 bg-[#D6BE96]/15 text-[#D6BE96]'
+                      : 'border-[#E57373]/30 bg-[#E57373]/15 text-[#F6B8B8]'
+                }`}
+              >
+                {isOnline ? 'Active' : isConnecting ? 'Checking' : 'Offline'}
               </span>
             </div>
 
@@ -176,7 +188,7 @@ export function SettingsPage({
           </section>
 
           {/* Filing & Review Rules */}
-          <section className="rounded-[28px] border border-[#F2F0EC]/[0.09] bg-[#111111]/78 p-6 backdrop-blur-md flex flex-col gap-3.5">
+          <section className="rounded-[28px] border border-[#F2F0EC]/[0.09] bg-[#131315]/86 p-6 flex flex-col gap-3.5">
             <h2 className="text-[16px] font-semibold text-[#F2F0EC]">
               Filing &amp; Review Rules
             </h2>
@@ -187,7 +199,7 @@ export function SettingsPage({
                   Auto-file confident uploads
                 </p>
                 <p className="text-[12px] text-[#BDB9B3]">
-                  Immediately files uploads when confidence is at least 60 % (Edit anytime)
+                  Immediately files uploads when confidence is at least {confidencePct} % (Edit anytime)
                 </p>
               </div>
               <ReadOnlySwitch checked />
@@ -243,7 +255,7 @@ export function SettingsPage({
           </section>
 
           {/* Archive & Storage */}
-          <section className="rounded-[28px] border border-[#F2F0EC]/[0.09] bg-[#111111]/78 p-6 backdrop-blur-md flex flex-col gap-3.5">
+          <section className="rounded-[28px] border border-[#F2F0EC]/[0.09] bg-[#131315]/86 p-6 flex flex-col gap-3.5">
             <h2 className="text-[16px] font-semibold text-[#F2F0EC]">Archive &amp; Storage</h2>
             <div className="flex items-center justify-between text-[12px]">
               <span className="font-medium text-[#F2F0EC]">{totalDocuments} filed documents</span>
@@ -273,10 +285,12 @@ export function SettingsPage({
         {/* Right column */}
         <div className="flex flex-col gap-5">
           {/* Privacy & Offline Proof */}
-          <section className="rounded-[28px] border border-[#F2F0EC]/[0.09] bg-[#111111]/78 p-6 backdrop-blur-md flex flex-col gap-3">
+          <section className="rounded-[28px] border border-[#F2F0EC]/[0.09] bg-[#131315]/86 p-6 flex flex-col gap-3">
             <div className="flex items-center gap-2">
               <span
-                className={`h-2 w-2 rounded-full ${isOnline ? 'bg-[#9CCFAE]' : 'bg-[#E57373]'}`}
+                className={`h-2 w-2 rounded-full ${
+                  isConnecting ? 'bg-[#D6BE96]' : isOnline ? 'bg-[#9CCFAE]' : 'bg-[#E57373]'
+                }`}
               />
               <h2 className="text-[16px] font-semibold text-[#F2F0EC]">
                 Zero cloud connections
@@ -300,13 +314,13 @@ export function SettingsPage({
               <div className="flex items-center justify-between py-1.5">
                 <span className="text-[#BDB9B3]">Active hardware</span>
                 <span className="font-medium text-[#F2F0EC]">
-                  {health ? `${health.device} · ${health.host_label}` : 'Unknown'}
+                  {health ? `${health.device} · ${health.host_label}` : isConnecting ? 'Checking…' : 'Unknown'}
                 </span>
               </div>
               <div className="flex items-center justify-between py-1.5">
                 <span className="text-[#BDB9B3]">Last health check</span>
                 <span className="font-medium text-[#D6BE96]">
-                  {lastHealthCheckAt || 'Just now'}
+                  {lastHealthCheckAt || 'Pending…'}
                 </span>
               </div>
             </div>
@@ -324,7 +338,7 @@ export function SettingsPage({
           </section>
 
           {/* Phone & Remote Access (Post-demo) */}
-          <section className="rounded-[28px] border border-[#F2F0EC]/[0.09] bg-[#111111]/78 p-6 backdrop-blur-md flex flex-col gap-3">
+          <section className="rounded-[28px] border border-[#F2F0EC]/[0.09] bg-[#131315]/86 p-6 flex flex-col gap-3">
             <div className="flex items-center justify-between">
               <h2 className="text-[16px] font-semibold text-[#F2F0EC]">
                 Phone &amp; Remote Access
@@ -353,7 +367,7 @@ export function SettingsPage({
           </section>
 
           {/* Appearance & Language */}
-          <section className="rounded-[28px] border border-[#F2F0EC]/[0.09] bg-[#111111]/78 p-6 backdrop-blur-md flex flex-col gap-3">
+          <section className="rounded-[28px] border border-[#F2F0EC]/[0.09] bg-[#131315]/86 p-6 flex flex-col gap-3">
             <h2 className="text-[16px] font-semibold text-[#F2F0EC]">
               Appearance &amp; Language
             </h2>
@@ -391,7 +405,7 @@ export function SettingsPage({
               </button>
             </div>
             <div className="h-px w-full bg-[#F2F0EC]/[0.07]" />
-            <p className="text-[11px] text-[#8F8B86]">Attic v0.1 · Local Hackathon Build</p>
+            <p className="text-[11px] text-[#8F8B86]">Storic v0.1 · Local Hackathon Build</p>
           </section>
         </div>
       </div>

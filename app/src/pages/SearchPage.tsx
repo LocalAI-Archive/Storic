@@ -71,7 +71,7 @@ export function SearchPage({
           </header>
 
           {turns.length === 0 && !isAsking && (
-            <div className="mt-2 flex flex-col gap-3 rounded-[24px] border border-[#F2F0EC]/[0.09] bg-[#111111]/70 p-6 backdrop-blur-md">
+            <div className="mt-2 flex flex-col gap-3 rounded-[24px] border border-[#F2F0EC]/[0.09] bg-[#131315]/86 p-6">
               <p className="text-[13px] font-semibold tracking-[0.4px] text-[#8F8B86]">
                 TRY ASKING YOUR LOCAL ARCHIVE
               </p>
@@ -80,10 +80,11 @@ export function SearchPage({
                   <button
                     key={sample}
                     type="button"
+                    disabled={isAsking}
                     onClick={() => {
                       void onAsk(sample);
                     }}
-                    className="rounded-[14px] border border-[#F2F0EC]/15 bg-[#F2F0EC]/[0.07] px-3.5 py-2 text-left text-[13px] text-[#F2F0EC] transition-colors hover:border-[#D6BE96]/50 hover:bg-[#F2F0EC]/[0.12] cursor-pointer"
+                    className="rounded-[14px] border border-[#F2F0EC]/15 bg-[#F2F0EC]/[0.07] px-3.5 py-2 text-left text-[13px] text-[#F2F0EC] transition-colors hover:border-[#D6BE96]/50 hover:bg-[#F2F0EC]/[0.12] disabled:opacity-50 cursor-pointer"
                   >
                     {sample}
                   </button>
@@ -96,6 +97,7 @@ export function SearchPage({
             {turns.map((turn) => {
               const primarySource = turn.sources[0];
               const otherSources = turn.sources.slice(1);
+              const isTurnPending = turn.answer === null && !turn.error;
 
               return (
                 <div key={turn.id} className="flex flex-col gap-5">
@@ -109,7 +111,11 @@ export function SearchPage({
                   {/* Answer block */}
                   <div className="flex items-start gap-3">
                     <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F2F0EC]/[0.14] text-[#F2F0EC]">
-                      <SparkIcon className="h-4 w-4" />
+                      {isTurnPending ? (
+                        <div className="h-4 w-4 animate-spin rounded-full border-2 border-[#F2F0EC]/30 border-t-[#D6BE96]" />
+                      ) : (
+                        <SparkIcon className="h-4 w-4" />
+                      )}
                     </div>
 
                     <div className="flex min-w-0 max-w-[780px] flex-1 flex-col gap-3.5">
@@ -118,12 +124,16 @@ export function SearchPage({
                           <AlertIcon className="mt-0.5 h-4 w-4 shrink-0" />
                           <span>{turn.error}</span>
                         </div>
+                      ) : isTurnPending ? (
+                        <p className="pt-1 text-[14px] text-[#BDB9B3]">
+                          Searching archive passages locally…
+                        </p>
                       ) : (
                         <>
                           {turn.answer && (
                             <p className="text-[15px] leading-[1.45] text-[#F2F0EC]">
                               {turn.answer}
-                              {turn.durationS ? (
+                              {turn.durationS != null ? (
                                 <span className="ml-2 text-[12px] text-[#8F8B86]">
                                   ({turn.durationS.toFixed(1)} s)
                                 </span>
@@ -132,7 +142,7 @@ export function SearchPage({
                           )}
 
                           {primarySource && (
-                            <div className="flex flex-col sm:flex-row items-start gap-4 rounded-[28px] border border-[#F2F0EC]/[0.09] bg-[#111111]/78 p-4 backdrop-blur-md">
+                            <div className="flex flex-col sm:flex-row items-start gap-4 rounded-[28px] border border-[#F2F0EC]/[0.09] bg-[#131315]/88 p-4">
                               <button
                                 type="button"
                                 onClick={() =>
@@ -204,9 +214,9 @@ export function SearchPage({
                                 Other matches
                               </p>
                               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                                {otherSources.map((src) => (
+                                {otherSources.map((src, idx) => (
                                   <button
-                                    key={`${src.document_id}-${src.page}`}
+                                    key={`${src.document_id}-${src.page}-${idx}`}
                                     type="button"
                                     onClick={() =>
                                       onOpenPdf({
@@ -216,7 +226,7 @@ export function SearchPage({
                                         page: src.page,
                                       })
                                     }
-                                    className="flex items-center gap-2.5 rounded-[12px] border border-[#F2F0EC]/[0.09] bg-[#111111]/78 p-3 text-left transition-colors hover:border-[#F2F0EC]/25 cursor-pointer"
+                                    className="flex items-center gap-2.5 rounded-[12px] border border-[#F2F0EC]/[0.09] bg-[#131315]/88 p-3 text-left transition-colors hover:border-[#F2F0EC]/25 cursor-pointer"
                                   >
                                     <FileIcon className="h-[18px] w-[18px] shrink-0 text-[#BDB9B3]" />
                                     <div className="min-w-0 flex-1">
@@ -239,15 +249,6 @@ export function SearchPage({
                 </div>
               );
             })}
-
-            {isAsking && (
-              <div className="flex items-center gap-3 text-[14px] text-[#BDB9B3]">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F2F0EC]/[0.14]">
-                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-[#F2F0EC]/30 border-t-[#D6BE96]" />
-                </div>
-                <span>Searching archive passages locally…</span>
-              </div>
-            )}
 
             <div ref={bottomAnchorRef} />
           </div>
