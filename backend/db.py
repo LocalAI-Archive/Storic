@@ -62,7 +62,7 @@ def _connect(*, searching=False):
 
 def stage(data: bytes, analysis: DocumentAnalysis, warnings: list[str], pages: dict[int, str]):
     with _connect() as conn:
-        path = storage.staged_path(analysis.upload_id)
+        path = storage.staged_path(analysis.upload_id, Path(analysis.suggested_filename).suffix)
         with storage.write_new(path, data) as digest, conn:
             conn.execute("""
                 INSERT INTO uploads (upload_id,original_filename,staged_relpath,sha256,
@@ -103,10 +103,14 @@ def file_document(upload_id: str, filename: str, folder: str) -> FiledDocument:
             return _filed(conn, upload_id)
         if not row or row["status"] != "staged":
             raise NotFileableError()
-        source = storage.staged_path(upload_id)
+        source = storage.staged_path(upload_id, Path(row["staged_relpath"]).suffix)
         if not source.is_file():
             raise NotFileableError()
         fields = json.loads(row["analysis_json"])
+        checks = fields["quality"].get("image_checks")
+        if source.suffix in {".png", ".jpg", ".jpeg", ".zip"}:
+            if not checks or any(c["status"] not in {"green", "yellow"} for c in checks):
+                raise NotFileableError()
         document_id = "doc_" + uuid4().hex
         # Commit before removing the Inbox copy. Any failure removes the new copy.
         with storage.publish(source, folder, filename, row["sha256"]) as (name, created), conn:
@@ -150,6 +154,16 @@ def get_document_file(document_id: str) -> tuple[Path, str]:
         if not path.is_file():
             raise FileError()
         return path, row["filename"]
+
+
+def get_document_analysis(document_id: str) -> DocumentAnalysis:
+    with _connect() as conn:
+        row = conn.execute("""
+            SELECT analysis_json FROM uploads WHERE document_id = ? AND status = 'filed'
+        """, (document_id,)).fetchone()
+        if not row:
+            raise FileError()
+        return DocumentAnalysis.model_validate_json(row["analysis_json"])
 
 
 def _date(value) -> date | None:
