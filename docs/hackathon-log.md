@@ -53,3 +53,4 @@ Start logging event work at the organizer's build start on Fri 11 Dec 2026. Reco
 | 15:27 | Julius | Count printed shipping, fees and discounts (other_charges) in the net + VAT = gross check, so such invoices are no longer flagged. 143 tests passed. | backend/, tests/ |
 | 15:48 | Julius | The invoice test set showed the strict PDF text check stopping correct invoices (US dates, "$" instead of USD, spaced thousands). Field matches stay visible but no longer block filing; the check now also knows month names, currency symbols and spaced thousands. Testing paused after 100 of 113 digital PDFs. 149 tests passed. | backend/, tests/, testdata/ |
 | 16:10 | Julius | Added a results table with only the tested rows to testcase.md and removed results of files that got no answer after the test instance was stopped. | testdata/ |
+| 16:15 | Julius | Results tables in testcase.md now show batch 1 (40 digital PDFs, 28 matched, 70 %). | testdata/ |
