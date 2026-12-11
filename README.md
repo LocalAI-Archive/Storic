@@ -39,7 +39,7 @@ $py = '.\.venv\Scripts\python.exe'
 & $py -m pytest -v
 npm.cmd --prefix app ci --no-audit --no-fund
 npm.cmd --prefix app run build
-npm.cmd --prefix app run electron -- --version
+.\app\node_modules\.bin\electron.cmd --version
 ```
 
 Stop on any failed command. The offline suite uses synthetic documents and mocked inference. Check that the local `.env` has `VITE_USE_MOCK=false`, `BACKEND_HOST=127.0.0.1`, `BACKEND_PORT=8000`, `FRONTEND_PORT=5173`, `LEMONADE_BASE_URL=http://127.0.0.1:13305/api/v1` and `MODEL_CHAT=Qwen3-VL-4B-Instruct-GGUF`. Use the default `./archive` only for synthetic files. Staging a new document clears unfiled drafts older than 24 hours.
