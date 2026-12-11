@@ -1,0 +1,21 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="388" height="117" viewBox="0 0 388 117" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect id="Fade mask" width="388" height="117" fill="url(#paint0_linear_0_20)"/>
+<defs>
+<linearGradient id="paint0_linear_0_20" x1="0" y1="58.5" x2="388" y2="58.5" gradientUnits="userSpaceOnUse">
+<stop/>
+<stop offset="0.0206186"/>
+<stop offset="0.0268041" stop-color="#141414"/>
+<stop offset="0.0329897" stop-color="#424242"/>
+<stop offset="0.0391753" stop-color="#8C8C8C"/>
+<stop offset="0.0453608" stop-color="#D6D6D6"/>
+<stop offset="0.0515464" stop-color="white"/>
+<stop offset="0.876289" stop-color="white"/>
+<stop offset="0.894845" stop-color="#EBEBEB"/>
+<stop offset="0.913402" stop-color="#BDBDBD"/>
+<stop offset="0.931959" stop-color="#737373"/>
+<stop offset="0.950515" stop-color="#292929"/>
+<stop offset="0.969072"/>
+<stop offset="1"/>
+</linearGradient>
+</defs>
+</svg>

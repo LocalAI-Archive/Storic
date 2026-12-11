@@ -1,0 +1,32 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="51.553" height="53.9111" viewBox="0 0 51.553 53.9111" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Shard / Contracts">
+<g id="Base" filter="url(#filter0_d_0_51)">
+<path d="M12.1406 10.5715L28.1406 12.9715L29.7406 22.5715L40.9406 25.7715L36.1406 43.3715L20.1406 41.7715L21.7406 28.9715L10.5406 24.9715L12.1406 10.5715Z" fill="url(#paint0_linear_0_51)" stroke="white" stroke-opacity="0.48"/>
+</g>
+<path id="Highlight" d="M12.1406 10.5715L28.1406 12.9715L29.7406 22.5715L21.7406 28.9715L10.5406 24.9715L12.1406 10.5715Z" fill="url(#paint1_linear_0_51)"/>
+<path id="Facet" d="M29.7406 22.5715L40.9406 25.7715L36.1406 43.3715L20.1406 41.7715L21.7406 28.9715L29.7406 22.5715Z" fill="url(#paint2_linear_0_51)"/>
+</g>
+<defs>
+<filter id="filter0_d_0_51" x="0" y="0" width="51.553" height="53.9111" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset/>
+<feGaussianBlur stdDeviation="5"/>
+<feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.22 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_51"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_51" result="shape"/>
+</filter>
+<linearGradient id="paint0_linear_0_51" x1="10.5406" y1="10.5715" x2="36.161" y2="28.3808" gradientUnits="userSpaceOnUse">
+<stop stop-color="white" stop-opacity="0.28"/>
+<stop offset="1" stop-color="#DCE0E8" stop-opacity="0.07"/>
+</linearGradient>
+<linearGradient id="paint1_linear_0_51" x1="10.5406" y1="10.5715" x2="23.6716" y2="24.2734" gradientUnits="userSpaceOnUse">
+<stop stop-color="white" stop-opacity="0.62"/>
+<stop offset="1" stop-color="white" stop-opacity="0.04"/>
+</linearGradient>
+<linearGradient id="paint2_linear_0_51" x1="30.5406" y1="22.5715" x2="30.5406" y2="43.3715" gradientUnits="userSpaceOnUse">
+<stop stop-color="white" stop-opacity="0.14"/>
+<stop offset="1" stop-color="white" stop-opacity="0"/>
+</linearGradient>
+</defs>
+</svg>
