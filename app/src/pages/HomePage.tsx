@@ -37,7 +37,6 @@ export type UploadCardState =
       filed: FiledDocument;
       warnings: string[];
       durationS: number | null;
-      isShowcase?: boolean;
       warrantyUntil?: string | null;
     }
   | {
@@ -45,6 +44,7 @@ export type UploadCardState =
       analysis: DocumentAnalysis;
       warnings: string[];
       durationS: number | null;
+      fileError?: string | null;
     }
   | {
       kind: 'error';
@@ -95,6 +95,14 @@ export function HomePage({
   const [reviewFolder, setReviewFolder] = useState<FolderName>('Other');
   const [isFilingReview, setIsFilingReview] = useState(false);
 
+  const isAnalyzing = uploadState.kind === 'analyzing';
+  const stateEntityKey =
+    uploadState.kind === 'auto-filed'
+      ? `auto-filed:${uploadState.filed.document_id}`
+      : uploadState.kind === 'needs-review'
+        ? `needs-review:${uploadState.analysis.upload_id}`
+        : uploadState.kind;
+
   useEffect(() => {
     setIsEditing(false);
     setEditNotice(null);
@@ -105,7 +113,9 @@ export function HomePage({
       setReviewFilename(uploadState.analysis.suggested_filename);
       setReviewFolder(uploadState.analysis.suggested_folder);
     }
-  }, [uploadState]);
+    // Only reset drawers when switching to a distinct document or card kind, not after in-place saves.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stateEntityKey]);
 
   const handleQuickSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -115,7 +125,7 @@ export function HomePage({
   };
 
   const handleSelectedFile = (file: File | undefined) => {
-    if (!file) return;
+    if (!file || isAnalyzing) return;
     setDropHint(null);
     if (!isPdfFile(file)) {
       setDropHint('Desktop demo accepts .pdf files only.');
@@ -127,6 +137,7 @@ export function HomePage({
   const handleDrop = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     setIsDragging(false);
+    if (isAnalyzing) return;
     const file = e.dataTransfer.files?.[0];
     handleSelectedFile(file);
   };
@@ -165,6 +176,8 @@ export function HomePage({
     setIsFilingReview(false);
   };
 
+  const showDeadlinesCard = USE_MOCK || deadlines.length > 0;
+
   return (
     <div className="mx-auto flex w-full max-w-[1148px] flex-col gap-6 px-8 xl:px-12 py-9 pb-20">
       {/* Header */}
@@ -182,7 +195,7 @@ export function HomePage({
       {/* Quick search pill */}
       <form
         onSubmit={handleQuickSubmit}
-        className="flex w-full items-center gap-3 rounded-[29px] border border-[#F2F0EC]/[0.09] bg-[#111111]/78 pl-[18px] pr-2 py-2 backdrop-blur-md transition-colors focus-within:border-[#F2F0EC]/25"
+        className="flex w-full items-center gap-3 rounded-[29px] border border-[#F2F0EC]/[0.09] bg-[#131315]/88 pl-[18px] pr-2 py-2 transition-colors focus-within:border-[#F2F0EC]/25"
       >
         <SearchIcon className="h-5 w-5 shrink-0 text-[#8F8B86]" />
         <input
@@ -205,30 +218,40 @@ export function HomePage({
       {/* Dropzone */}
       <div
         role="button"
-        tabIndex={0}
-        onClick={() => fileInputRef.current?.click()}
+        tabIndex={isAnalyzing ? -1 : 0}
+        aria-disabled={isAnalyzing}
+        onClick={() => {
+          if (!isAnalyzing) fileInputRef.current?.click();
+        }}
         onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
+          if (!isAnalyzing && (e.key === 'Enter' || e.key === ' ')) {
             e.preventDefault();
             fileInputRef.current?.click();
           }
         }}
         onDragOver={(e) => {
           e.preventDefault();
-          setIsDragging(true);
+          if (!isAnalyzing) setIsDragging(true);
         }}
-        onDragLeave={() => setIsDragging(false)}
+        onDragLeave={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+            setIsDragging(false);
+          }
+        }}
         onDrop={handleDrop}
-        className={`flex w-full flex-col items-center justify-center gap-2 rounded-[28px] border border-dashed p-7 text-center backdrop-blur-md transition-colors cursor-pointer ${
-          isDragging
-            ? 'border-[#D6BE96]/70 bg-[#D6BE96]/[0.08]'
-            : 'border-[#F2F0EC]/[0.14] bg-[#111111]/78 hover:border-[#F2F0EC]/30'
+        className={`flex w-full flex-col items-center justify-center gap-2 rounded-[28px] border border-dashed p-7 text-center transition-colors ${
+          isAnalyzing
+            ? 'border-[#F2F0EC]/[0.10] bg-[#131315]/75 opacity-70 cursor-wait'
+            : isDragging
+              ? 'border-[#D6BE96]/70 bg-[#D6BE96]/[0.08] cursor-pointer'
+              : 'border-[#F2F0EC]/[0.14] bg-[#131315]/86 hover:border-[#F2F0EC]/30 cursor-pointer'
         }`}
       >
         <input
           ref={fileInputRef}
           type="file"
           accept=".pdf,application/pdf"
+          disabled={isAnalyzing}
           className="hidden"
           onChange={(e) => {
             handleSelectedFile(e.target.files?.[0]);
@@ -239,7 +262,7 @@ export function HomePage({
           <UploadIcon className="h-[22px] w-[22px]" />
         </div>
         <p className="text-[16px] font-semibold leading-[1.4] text-[#F2F0EC]">
-          Drop documents here
+          {isAnalyzing ? 'Processing PDF locally…' : 'Drop documents here'}
         </p>
         <p className="text-[13px] font-normal leading-[1.4] text-[#BDB9B3]">
           Text PDF files · analysed and auto-filed locally, nothing leaves this computer
@@ -250,7 +273,7 @@ export function HomePage({
       {/* Content row: Auto-filed highlight + side cards */}
       <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
         {/* Left: Auto-filed / Needs review highlight card */}
-        <section className="rounded-[28px] border border-[#F2F0EC]/[0.09] bg-[#111111]/78 p-[18px] backdrop-blur-md">
+        <section className="rounded-[28px] border border-[#F2F0EC]/[0.09] bg-[#131315]/86 p-[18px]">
           {uploadState.kind === 'idle' && (
             <div className="flex flex-col items-start gap-3 py-4 px-2">
               <div className="inline-flex items-center gap-1.5 rounded-[14px] border border-[#F2F0EC]/20 bg-[#F2F0EC]/[0.08] px-2.5 py-1 text-[12px] font-semibold text-[#BDB9B3]">
@@ -260,7 +283,7 @@ export function HomePage({
                 Drop a PDF above to auto-file it locally
               </p>
               <p className="text-[13px] leading-[1.45] text-[#BDB9B3]">
-                Attic extracts vendor, date, and amount with your local model, chooses a clean filename and one of the 7 folders, and files confident uploads automatically without confirmation prompts.
+                Storic extracts vendor, date, and amount with your local model, chooses a clean filename and one of the 7 folders, and files confident uploads automatically without confirmation prompts.
               </p>
             </div>
           )}
@@ -312,20 +335,18 @@ export function HomePage({
                   Auto-filed
                 </span>
                 <span className="text-[13px] text-[#BDB9B3]">
-                  {uploadState.isShowcase
-                    ? '1 new document · filed automatically in 3.2 s'
-                    : `1 new document · filed automatically${
-                        uploadState.durationS ? ` in ${uploadState.durationS.toFixed(1)} s` : ''
-                      }`}
+                  {`1 new document · filed automatically${
+                    uploadState.durationS != null ? ` in ${uploadState.durationS.toFixed(1)} s` : ''
+                  }`}
                 </span>
               </div>
 
               {/* Partial page / quality warnings if present */}
-              {(uploadState.warnings.length > 0 || uploadState.analysis.quality.status === 'yellow') && (
+              {(uploadState.warnings.length > 0 || uploadState.analysis.quality?.status === 'yellow') && (
                 <div className="rounded-[12px] border border-[#D6BE96]/35 bg-[#D6BE96]/10 px-3 py-2 text-[12px] text-[#D6BE96]">
                   {uploadState.warnings[0] ||
-                    uploadState.analysis.quality.message ||
-                    `Check extracted fields (missing: ${uploadState.analysis.quality.missing_fields.join(', ')}).`}
+                    uploadState.analysis.quality?.message ||
+                    `Check extracted fields (missing: ${(uploadState.analysis.quality?.missing_fields ?? []).join(', ')}).`}
                 </div>
               )}
 
@@ -511,7 +532,7 @@ export function HomePage({
               <div className="flex flex-wrap items-center gap-2.5">
                 <span
                   className={`inline-flex items-center gap-1.5 rounded-[14px] border px-2.5 py-1 text-[12px] font-semibold ${
-                    uploadState.analysis.quality.status === 'red'
+                    uploadState.analysis.quality?.status === 'red'
                       ? 'border-[#E57373]/40 bg-[#E57373]/15 text-[#F6B8B8]'
                       : 'border-[#D6BE96]/40 bg-[#D6BE96]/15 text-[#D6BE96]'
                   }`}
@@ -524,10 +545,16 @@ export function HomePage({
                 </span>
               </div>
 
+              {uploadState.fileError && (
+                <div className="rounded-[12px] border border-[#E57373]/40 bg-[#E57373]/15 px-3 py-2 text-[12.5px] text-[#F6B8B8]">
+                  {uploadState.fileError}
+                </div>
+              )}
+
               <p className="text-[13px] leading-[1.45] text-[#BDB9B3]">
-                {uploadState.analysis.quality.message ||
+                {uploadState.analysis.quality?.message ||
                   uploadState.warnings[0] ||
-                  'Attic paused auto-filing because confidence is low. Review the name and folder below.'}
+                  'Storic paused auto-filing because confidence is low. Review the name and folder below.'}
               </p>
 
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-[minmax(0,1fr)_160px]">
@@ -559,7 +586,7 @@ export function HomePage({
               <div className="flex items-center gap-2.5">
                 <button
                   type="submit"
-                  disabled={isFilingReview || uploadState.analysis.quality.status === 'red'}
+                  disabled={isFilingReview || uploadState.analysis.quality?.status === 'red'}
                   className="rounded-[10px] bg-[#F2F0EC] px-4 py-2.5 text-[14px] font-semibold text-[#121212] disabled:opacity-40 cursor-pointer"
                 >
                   {isFilingReview ? 'Filing…' : 'File document'}
@@ -576,9 +603,9 @@ export function HomePage({
           )}
         </section>
 
-        {/* Right column: Recently filed + Upcoming deadlines */}
+        {/* Right column: Recently filed + Upcoming deadlines (when populated or mock) */}
         <div className="flex flex-col gap-6">
-          <section className="rounded-[28px] border border-[#F2F0EC]/[0.09] bg-[#111111]/78 p-5 backdrop-blur-md flex flex-col gap-3">
+          <section className="rounded-[28px] border border-[#F2F0EC]/[0.09] bg-[#131315]/86 p-5 flex flex-col gap-3">
             <h2 className="text-[15px] font-semibold leading-[1.4] text-[#F2F0EC]">
               Recently filed
             </h2>
@@ -617,17 +644,19 @@ export function HomePage({
             )}
           </section>
 
-          <section className="rounded-[28px] border border-[#F2F0EC]/[0.09] bg-[#111111]/78 p-5 backdrop-blur-md flex flex-col gap-3">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-[15px] font-semibold leading-[1.4] text-[#F2F0EC]">
-                Upcoming deadlines
-              </h2>
-              <span className="rounded-full border border-[#F2F0EC]/15 bg-[#F2F0EC]/[0.06] px-2 py-0.5 text-[10px] font-semibold text-[#8F8B86]">
-                {USE_MOCK ? 'Sample' : 'Post-demo'}
-              </span>
-            </div>
+          {showDeadlinesCard && (
+            <section className="rounded-[28px] border border-[#F2F0EC]/[0.09] bg-[#131315]/86 p-5 flex flex-col gap-3">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-[15px] font-semibold leading-[1.4] text-[#F2F0EC]">
+                  Upcoming deadlines
+                </h2>
+                {USE_MOCK && (
+                  <span className="rounded-full border border-[#F2F0EC]/15 bg-[#F2F0EC]/[0.06] px-2 py-0.5 text-[10px] font-semibold text-[#8F8B86]">
+                    Sample
+                  </span>
+                )}
+              </div>
 
-            {deadlines.length > 0 ? (
               <div className="flex flex-col gap-3">
                 {deadlines.map((item) => (
                   <button
@@ -657,12 +686,8 @@ export function HomePage({
                   </button>
                 ))}
               </div>
-            ) : (
-              <p className="text-[12.5px] leading-[1.4] text-[#8F8B86]">
-                Deadline radar arrives post-demo once contract expiration dates are persisted.
-              </p>
-            )}
-          </section>
+            </section>
+          )}
         </div>
       </div>
     </div>

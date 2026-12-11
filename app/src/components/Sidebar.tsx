@@ -1,7 +1,8 @@
+import { memo } from 'react';
 import { FLAT_FOLDERS, type FolderCount, type FolderName, type HealthStatus } from '../api/types';
 import { USE_MOCK } from '../api/client';
 import { GlassShardIcon } from './GlassShardIcon';
-import { HomeIcon, LockIcon, SearchIcon, SlidersIcon } from './Icons';
+import { HomeIcon, SearchIcon, SlidersIcon } from './Icons';
 
 export type ActiveView =
   | { type: 'home' }
@@ -17,7 +18,7 @@ interface SidebarProps {
   onNavigate: (view: ActiveView) => void;
 }
 
-export function Sidebar({
+export const Sidebar = memo(function Sidebar({
   activeView,
   folders,
   health,
@@ -26,35 +27,49 @@ export function Sidebar({
 }: SidebarProps) {
   const countMap = new Map<FolderName, number>(folders.map((f) => [f.name, f.count]));
 
+  const isConnecting = health === null && !healthOffline;
   const isReachable = Boolean(health?.lemonade_reachable) && !healthOffline;
+  const hasModel = Boolean(health?.active_model);
+
   const statusDotClass = healthOffline
     ? 'bg-[#E57373]'
-    : isReachable
-      ? 'bg-[#9CCFAE]'
-      : 'bg-[#D6BE96]';
+    : isConnecting
+      ? 'bg-[#D6BE96]'
+      : isReachable && hasModel
+        ? 'bg-[#9CCFAE]'
+        : 'bg-[#D6BE96]';
 
   const statusHeadline = healthOffline
     ? 'Local AI · unreachable'
-    : isReachable
-      ? 'Local AI · offline'
-      : 'Local AI · model missing';
+    : isConnecting
+      ? 'Local AI · connecting…'
+      : isReachable && hasModel
+        ? 'Local AI · offline'
+        : 'Local AI · model missing';
 
   const modelDetail = health
-    ? `${health.active_model} · ${health.device}${health.tokens_per_s ? ` · ${health.tokens_per_s.toFixed(1)} tok/s` : ''}`
-    : 'Connecting to local runtime…';
+    ? `${health.active_model || 'No model loaded'} · ${health.device}${
+        health.tokens_per_s != null ? ` · ${health.tokens_per_s.toFixed(1)} tok/s` : ''
+      }`
+    : healthOffline
+      ? 'Backend API not reachable'
+      : 'Connecting to local runtime…';
 
   return (
-    <aside className="relative z-10 flex h-full w-[264px] xl:w-[280px] shrink-0 flex-col gap-6 rounded-[22px] border border-[#F2F0EC]/[0.09] bg-[#111111]/60 p-3 backdrop-blur-md">
+    <aside className="relative z-10 flex h-full w-[264px] xl:w-[280px] shrink-0 flex-col gap-6 rounded-[22px] border border-[#F2F0EC]/[0.09] bg-[#111111]/72 p-3 backdrop-blur-sm">
       {/* Brand header */}
       <button
         type="button"
         onClick={() => onNavigate({ type: 'home' })}
+        aria-label="Storic Home"
         className="flex items-center gap-2.5 px-3 pt-3 text-left transition-opacity hover:opacity-90 cursor-pointer"
       >
-        <div className="flex items-center justify-center rounded-[8px] bg-[#D6BE96] p-1.5 text-[#121212]">
-          <LockIcon className="h-4 w-4" />
-        </div>
-        <span className="text-[18px] font-bold leading-[1.4] text-[#F2F0EC]">Attic</span>
+        <img
+          src="/logo.png"
+          alt="Storic"
+          draggable={false}
+          className="h-7 w-auto max-w-[160px] object-contain select-none"
+        />
       </button>
 
       {/* Primary navigation */}
@@ -152,4 +167,4 @@ export function Sidebar({
       </div>
     </aside>
   );
-}
+});
