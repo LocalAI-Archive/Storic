@@ -27,7 +27,7 @@ For Julius’s agent, use a separate checkout outside OneDrive. This branch has 
 Use an unused destination. For an existing backend checkout, verify the branch and clean working tree before updating it with `git pull --ff-only`.
 
 ```powershell
-git clone --branch backend_mvp --single-branch https://github.com/LocalAI-Archive/Attic.git C:\dev\storic-backend
+git clone --branch backend_mvp --single-branch https://github.com/LocalAI-Archive/Storic.git C:\dev\storic-backend
 Set-Location C:\dev\storic-backend
 git rev-parse --short HEAD
 if (!(Test-Path .env)) { Copy-Item .env.example .env }
