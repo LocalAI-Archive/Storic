@@ -138,3 +138,87 @@ def test_live_metrics_shape_and_redirect_policy(monkeypatch):
     assert health.active_model == "test" and health.device == "cpu"
     _, meta = local_ai.chat_json("Test", "Question")
     assert meta.device == "cpu" and meta.tokens_per_s == 2.5
+
+
+@pytest.mark.parametrize(("configured", "expected"), [(120, 5), (2, 2)])
+def test_health_check_uses_short_timeout(monkeypatch, configured, expected):
+    health_timeouts = []
+
+    def respond(request):
+        if request.url.path.endswith("/health"):
+            health_timeouts.append(request.extensions["timeout"])
+            return httpx.Response(200, json={"model_loaded": "test"})
+        return httpx.Response(200, json={})
+
+    monkeypatch.setattr(config, "LOCAL_AI_TIMEOUT", configured)
+    monkeypatch.setattr(
+        local_ai,
+        "_client",
+        lambda: httpx.Client(transport=httpx.MockTransport(respond), timeout=config.LOCAL_AI_TIMEOUT),
+    )
+    assert local_ai.check_health().active_model == "test"
+    assert len(health_timeouts) == 1
+    assert all(value == expected and value <= 5 for value in health_timeouts[0].values())
+
+
+@pytest.mark.parametrize(("image_count", "expected_max_tokens"), [
+    (None, 1024),
+    (1, 2048),
+    (2, 2048),
+    (4, 4096),
+    (8, 8192),
+    (10, 8192),
+])
+def test_dynamic_max_tokens_for_text_and_vision(monkeypatch, image_count, expected_max_tokens):
+    payloads = []
+
+    def respond(request):
+        if request.url.path.endswith(("/stats", "/health")):
+            return httpx.Response(200, json={})
+        payloads.append(json.loads(request.content))
+        return httpx.Response(200, json={"choices": [{"message": {"content": '{"ok": true}'}}]})
+
+    monkeypatch.setattr(local_ai, "_client", lambda: httpx.Client(transport=httpx.MockTransport(respond)))
+    if image_count is None:
+        body, _ = local_ai.chat_json("Test", "Question")
+    else:
+        body, _ = local_ai.vision_json("Test", [b"\x89PNG" for _ in range(image_count)])
+    assert body == {"ok": True}
+    assert len(payloads) == 1
+    assert payloads[0]["max_tokens"] == expected_max_tokens
+
+
+@pytest.mark.parametrize("content", [
+    '```JSON\n{"ok": true}\n```',
+    '```\n{"ok": true}\n```',
+    'Here is the result:\n```json\n{"ok": true}\n```\nDone.',
+])
+def test_resilient_fenced_json_parses_without_retry(monkeypatch, content):
+    calls = []
+
+    def respond(request):
+        if request.url.path.endswith(("/stats", "/health")):
+            return httpx.Response(200, json={})
+        calls.append(json.loads(request.content))
+        return httpx.Response(200, json={"choices": [{"message": {"content": content}}]})
+
+    monkeypatch.setattr(local_ai, "_client", lambda: httpx.Client(transport=httpx.MockTransport(respond)))
+    body, _ = local_ai.chat_json("Test", "Question")
+    assert body == {"ok": True}
+    assert len(calls) == 1
+
+
+@pytest.mark.parametrize("content", ["[1, 2, 3]", "bad json"])
+def test_non_dict_or_invalid_json_retries_and_raises(monkeypatch, content):
+    calls = []
+
+    def respond(request):
+        if request.url.path.endswith(("/stats", "/health")):
+            return httpx.Response(200, json={})
+        calls.append(json.loads(request.content))
+        return httpx.Response(200, json={"choices": [{"message": {"content": content}}]})
+
+    monkeypatch.setattr(local_ai, "_client", lambda: httpx.Client(transport=httpx.MockTransport(respond)))
+    with pytest.raises(schemas.InvalidModelResponseError):
+        local_ai.chat_json("Test", "Question")
+    assert len(calls) == 2

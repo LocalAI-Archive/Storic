@@ -2,6 +2,7 @@
 import base64
 import json
 import math
+import re
 import socket
 from time import perf_counter
 
@@ -56,7 +57,8 @@ def _loaded(health: dict) -> dict:
 def check_health() -> HealthStatus:
     with _client() as client:
         try:
-            response = client.get(f"{config.LEMONADE_BASE_URL}/health")
+            response = client.get(f"{config.LEMONADE_BASE_URL}/health",
+                                  timeout=min(config.LOCAL_AI_TIMEOUT, 5))
             health = response.raise_for_status().json()
         except httpx.TimeoutException:
             raise ModelTimeoutError() from None
@@ -84,8 +86,30 @@ def vision_json(system_prompt: str, images: list[bytes]) -> tuple[dict, Response
     return chat_json(system_prompt, content)
 
 
+def _parse_json_object(content: str) -> dict:
+    text = content.strip()
+    candidate = text
+    if candidate.startswith("```") and candidate.endswith("```"):
+        candidate = re.sub(r"^[ \t]*[a-zA-Z0-9_-]+\s+", "", candidate[3:-3]).strip()
+    try:
+        result = json.loads(candidate)
+    except ValueError:
+        match = re.search(r"```(?:[a-zA-Z0-9_-]+)?\s*(\{.*?\})\s*```", text, re.S)
+        if not match:
+            raise ValueError("Invalid JSON object") from None
+        result = json.loads(match.group(1))
+    if not isinstance(result, dict):
+        raise ValueError("Expected JSON object")
+    return result
+
+
 def chat_json(system_prompt: str, user_prompt: str | list[dict]) -> tuple[dict, ResponseMeta]:
     started = perf_counter()
+    if isinstance(user_prompt, list):
+        images = sum(1 for part in user_prompt if isinstance(part, dict) and part.get("type") == "image_url")
+        max_tokens = min(8192, max(2048, images * 1024))
+    else:
+        max_tokens = 1024
     with _client() as client:
         ai = openai.OpenAI(
             base_url=config.LEMONADE_BASE_URL, api_key=config.LEMONADE_API_KEY,
@@ -99,21 +123,17 @@ def chat_json(system_prompt: str, user_prompt: str | list[dict]) -> tuple[dict, 
                         {"role": "system", "content": system_prompt},
                         {"role": "user", "content": user_prompt},
                     ],
-                    temperature=0, max_tokens=2048 if isinstance(user_prompt, list) else 1024,
+                    temperature=0, max_tokens=max_tokens,
                     extra_body={"enable_thinking": False},
                 )
-                content = reply.choices[0].message.content.strip()
-                if content.startswith("```") and content.endswith("```"):
-                    content = content[3:-3].removeprefix("json").strip()
-                result = json.loads(content)
-                if isinstance(result, dict):
-                    stats = _optional(client, "stats")
-                    if not stats.get("device"):
-                        stats["device"] = _loaded(_optional(client, "health")).get("device")
-                    return result, ResponseMeta(
-                        model=config.MODEL_CHAT, duration_s=round(perf_counter() - started, 3),
-                        **_metrics(stats),
-                    )
+                result = _parse_json_object(reply.choices[0].message.content)
+                stats = _optional(client, "stats")
+                if not stats.get("device"):
+                    stats["device"] = _loaded(_optional(client, "health")).get("device")
+                return result, ResponseMeta(
+                    model=config.MODEL_CHAT, duration_s=round(perf_counter() - started, 3),
+                    **_metrics(stats),
+                )
             except openai.APITimeoutError:
                 raise ModelTimeoutError() from None
             except openai.APIConnectionError:

@@ -1,6 +1,7 @@
 """Desktop operations shared by FastAPI and direct Python callers."""
 
 import json
+import re
 from datetime import date
 from decimal import Decimal, InvalidOperation
 from pathlib import Path, PureWindowsPath
@@ -69,6 +70,52 @@ def analyze_images(paths: list[Path], checks: list[dict]) -> Response[DocumentAn
     return _stage(*quality_checked.analyze(paths, checks))
 
 
+_FOLDER_BY_LOWER = {folder.lower(): folder for folder in ALLOWED_FOLDERS}
+
+
+def _normalize_date(value) -> str | None:
+    if not isinstance(value, str):
+        return None
+    text = value.strip()
+    if not text:
+        return None
+    try:
+        return date.fromisoformat(text).isoformat()
+    except ValueError:
+        pass
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}[T ].*", text):
+        try:
+            return date.fromisoformat(text[:10]).isoformat()
+        except ValueError:
+            return None
+    match = re.fullmatch(r"(\d{1,2})\.(\d{1,2})\.(\d{4})", text)
+    if match:
+        day, month, year = (int(part) for part in match.groups())
+        try:
+            return date(year, month, day).isoformat()
+        except ValueError:
+            return None
+    match = re.fullmatch(r"(\d{4})([-/.])(\d{1,2})\2(\d{1,2})", text)
+    if match:
+        year, _, month, day = match.groups()
+        try:
+            return date(int(year), int(month), int(day)).isoformat()
+        except ValueError:
+            return None
+    return None
+
+
+def _normalize_folder(value, doc_type: str) -> str:
+    if value is None:
+        return DOC_TYPE_TO_FOLDER[doc_type]
+    if isinstance(value, str):
+        cleaned = value.strip()
+        if not cleaned:
+            return DOC_TYPE_TO_FOLDER[doc_type]
+        return _FOLDER_BY_LOWER.get(cleaned.lower(), "Other")
+    return "Other"
+
+
 def _stage(data, name, pages, warnings, fields, meta=None, checks=None, *, text_pdf=False):
     suffix = Path(name).suffix.lower()
     fields = fields.copy()
@@ -77,8 +124,8 @@ def _stage(data, name, pages, warnings, fields, meta=None, checks=None, *, text_
     try:
         kind = str(fields.get("doc_type")).lower().strip()
         fields["doc_type"] = kind if kind in DOC_TYPE_TO_FOLDER else "other"
-        folder = fields.get("suggested_folder", DOC_TYPE_TO_FOLDER[fields["doc_type"]])
-        fields["suggested_folder"] = folder if folder in ALLOWED_FOLDERS else "Other"
+        fields["suggested_folder"] = _normalize_folder(fields.get("suggested_folder"), fields["doc_type"])
+        fields["date"] = _normalize_date(fields.get("date"))
         try:
             suggested = storage.sanitize_filename(fields.get("suggested_filename") or "", suffix)
         except InvalidInputError:

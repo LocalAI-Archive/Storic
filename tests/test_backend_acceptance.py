@@ -330,3 +330,89 @@ def test_unknown_category_and_unsafe_suggestion(client):
     assert draft["original_filename"] == "test.pdf"
     assert draft["doc_type"] == "other" and draft["suggested_folder"] == "Other"
     assert draft["suggested_filename"] == "Document.pdf"
+
+
+@pytest.mark.parametrize(("raw_date", "expected"), [
+    ("14.03.2025", "2025-03-14"),
+    ("2025/03/14", "2025-03-14"),
+    ("2025.3.4", "2025-03-04"),
+    ("2025-3-4", "2025-03-04"),
+    ("20250314", "2025-03-14"),
+    ("2025-03-14T12:30:00Z", "2025-03-14"),
+])
+def test_date_normalization(client, raw_date, expected):
+    local_ai.chat_json.return_value = (ANALYSIS | {"date": raw_date}, META)
+    draft = result(upload(client, pdf("Invoice March 2025")))
+    assert draft["date"] == expected
+    if raw_date == "14.03.2025":
+        filed = result(confirm(client, draft["upload_id"], "march.pdf", "Invoices"))
+        reply = ask(client, "Find Invoice from 2025-03-01 to 2025-03-31", {
+            "keywords": ["Invoice"],
+            "explicit_date_from": "2025-03-01",
+            "explicit_date_to": "2025-03-31",
+        })
+        [source] = reply["sources"]
+        assert source["document_id"] == filed["document_id"]
+
+
+@pytest.mark.parametrize("raw_date", ["March 2025", "2025-02-31", "unknown", 12345])
+def test_invalid_date_marks_invoice_yellow(client, raw_date):
+    local_ai.chat_json.return_value = (ANALYSIS | {"doc_type": "invoice", "date": raw_date}, META)
+    draft = result(upload(client, pdf("Invoice missing valid date")))
+    assert draft["date"] is None
+    assert "date" in draft["quality"]["missing_fields"]
+    assert draft["quality"]["status"] == "yellow"
+
+
+@pytest.mark.parametrize(("doc_type", "suggested_folder", "expected"), [
+    ("invoice", None, "Invoices"),
+    ("contract", "   ", "Contracts"),
+    ("invoice", " taxes ", "Taxes"),
+    ("invoice", "NonExistent", "Other"),
+])
+def test_suggested_folder_fallback_and_matching(client, doc_type, suggested_folder, expected):
+    local_ai.chat_json.return_value = (
+        ANALYSIS | {"doc_type": doc_type, "suggested_folder": suggested_folder},
+        META,
+    )
+    draft = result(upload(client, pdf("Folder test")))
+    assert draft["suggested_folder"] == expected
+
+
+def test_stale_inbox_cleanup_preserves_fresh_and_filed(client):
+    stale_id = preview(client, "Stale draft")
+    fresh_id = preview(client, "Fresh draft")
+    filed_id = preview(client, "Filed invoice")
+    filed = result(confirm(client, filed_id, "kept.pdf", "Invoices"))
+
+    stale_file = config.ARCHIVE_DIR / "_inbox" / f"{stale_id}.pdf"
+    fresh_file = config.ARCHIVE_DIR / "_inbox" / f"{fresh_id}.pdf"
+    filed_file = config.ARCHIVE_DIR / "Invoices" / filed["filename"]
+    assert stale_file.is_file() and fresh_file.is_file() and filed_file.is_file()
+
+    with index() as conn:
+        conn.execute(
+            "UPDATE uploads SET created_at = datetime('now', '-25 hours') WHERE upload_id = ?",
+            (stale_id,),
+        )
+        conn.execute(
+            "UPDATE uploads SET created_at = datetime('now', '-48 hours') WHERE upload_id = ?",
+            (filed_id,),
+        )
+        conn.commit()
+
+    trigger_id = preview(client, "Trigger cleanup")
+    assert (config.ARCHIVE_DIR / "_inbox" / f"{trigger_id}.pdf").is_file()
+
+    assert not stale_file.exists()
+    assert fresh_file.is_file()
+    assert filed_file.is_file()
+
+    with index() as conn:
+        assert conn.execute("SELECT 1 FROM uploads WHERE upload_id = ?", (stale_id,)).fetchone() is None
+        assert conn.execute("SELECT status FROM uploads WHERE upload_id = ?", (fresh_id,)).fetchone() == ("staged",)
+        assert conn.execute("SELECT status FROM uploads WHERE upload_id = ?", (filed_id,)).fetchone() == ("filed",)
+
+    [doc] = result(client.get("/api/documents"))["documents"]
+    assert doc["document_id"] == filed["document_id"]
+    assert result(confirm(client, filed_id, "kept.pdf", "Invoices")) == filed
