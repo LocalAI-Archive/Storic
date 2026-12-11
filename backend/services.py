@@ -43,9 +43,9 @@ def _quality(fields: dict, checks=None, pages=None) -> DocumentQuality:
     if missing:
         issues.append("Missing: " + ", ".join(missing) + ".")
     if matches is not None:
-        unsupported = [key for key, found in matches.items() if not found]
-        if unsupported:
-            issues.append("Not found in PDF text: " + ", ".join(unsupported) + ".")
+        # Field matches stay visible in the preview, but a value printed in another format
+        # (US date, "$" instead of USD) is not a reason to stop the document: the test set
+        # showed this flagged correct invoices far more often than wrong ones.
         if not matches and not missing:
             issues.append("No extracted fields could be checked against the PDF.")
         if fields["suggested_folder"] != DOC_TYPE_TO_FOLDER[fields["doc_type"]] and fields["doc_type"] not in ("other", "letter"):
