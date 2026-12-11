@@ -59,10 +59,10 @@ See the [team merge plan](CONTRIBUTING.md) for branch assignments, pull requests
 
 | Name | Role |
 |---|---|
-| Julius | Frontend, pitch, slides |
-| Robin | Backend, Lemonade integration |
-| _[…]_ | Backend generalist / prompts & quality |
-| Nodir | Pitch & demo |
+| Robin | Backend, Lemonade integration, merges into `main` |
+| Julius | Frontend, Windows demo laptop, pitch, slides |
+| Amir | Prompts & quality gates, test data, quality report |
+| Nodir | Pitch & demo, timekeeper, submission |
 
 ## Model licences
 | Model | Licence |
