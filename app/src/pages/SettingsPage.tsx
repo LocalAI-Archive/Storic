@@ -199,7 +199,7 @@ export function SettingsPage({
                   Auto-file confident uploads
                 </p>
                 <p className="text-[12px] text-[#BDB9B3]">
-                  Immediately files uploads when confidence is at least {confidencePct} % (Edit anytime)
+                  Auto-files when document checks pass and model confidence reaches {confidencePct} %
                 </p>
               </div>
               <ReadOnlySwitch checked />
