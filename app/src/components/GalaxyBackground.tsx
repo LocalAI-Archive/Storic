@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
-import { motion, type TargetAndTransition } from 'framer-motion';
+import { memo, useEffect, useRef, useState, type RefObject } from 'react';
 import type { FolderName } from '../api/types';
 import galaxyUltra from '../assets/figma/galaxy-ultra.svg';
 import galaxyDeep from '../assets/figma/galaxy-deep.svg';
@@ -30,32 +29,51 @@ export const DESKTOP_FRAME_H = 900;
 export const GALAXY_EASE = [0.22, 1, 0.36, 1] as const;
 export const GALAXY_DURATION = 0.75;
 
-type LayerPose = {
+const CSS_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+
+interface LayerPose {
   rotate: number;
   scale: number;
   opacity: number;
-} & TargetAndTransition;
+}
 
-const GALAXY_LAYERS: { src: string; rest: LayerPose; zoomed: LayerPose }[] = [
+interface GalaxyLayerSpec {
+  src: string;
+  width: number;
+  height: number;
+  rest: LayerPose;
+  zoomed: LayerPose;
+}
+
+// Cap galaxy-near scale at 2.6x as it fades out to prevent giant HiDPI tile thrash.
+const GALAXY_LAYERS: GalaxyLayerSpec[] = [
   {
     src: galaxyUltra,
+    width: 1440,
+    height: 960,
     rest: { rotate: 0, scale: 1, opacity: 1 },
     zoomed: { rotate: 4, scale: 1.22, opacity: 1 },
   },
   {
     src: galaxyDeep,
+    width: 1600,
+    height: 1066,
     rest: { rotate: 0, scale: 1, opacity: 1 },
     zoomed: { rotate: 9, scale: 1.45, opacity: 0.97 },
   },
   {
     src: galaxyMid,
+    width: 1920,
+    height: 1280,
     rest: { rotate: 0, scale: 1, opacity: 1 },
     zoomed: { rotate: 20, scale: 2.2, opacity: 0.71 },
   },
   {
     src: galaxyNear,
+    width: 1280,
+    height: 853,
     rest: { rotate: 0, scale: 1, opacity: 1 },
-    zoomed: { rotate: 40, scale: 4.0, opacity: 0 },
+    zoomed: { rotate: 40, scale: 2.6, opacity: 0 },
   },
 ];
 
@@ -90,16 +108,126 @@ const RESTING_SHARDS: GalaxyShardStart[] = [
   ...Object.values(FOLDER_SHARD_STARTS),
 ];
 
-// Offline inline SVG turbulence texture matching Figma's fine dust band inside the light beam.
-const FINE_DUST_DATA_URI =
-  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 18 -13.5 0 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E\")";
+function paintBeamAndDust(canvas: HTMLCanvasElement): void {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
 
-export function GalaxyBackground({
+  // Figma Light beam (144.6166deg linear gradient)
+  const rad = (144.6166 * Math.PI) / 180;
+  const sinA = Math.sin(rad);
+  const cosA = Math.cos(rad);
+  const gradLen = Math.abs(w * sinA) + Math.abs(h * cosA);
+  const half = gradLen / 2;
+  const x0 = w / 2 - half * sinA;
+  const y0 = h / 2 + half * cosA;
+  const x1 = w / 2 + half * sinA;
+  const y1 = h / 2 - half * cosA;
+
+  const grad = ctx.createLinearGradient(x0, y0, x1, y1);
+  grad.addColorStop(0.2624, 'rgba(255, 255, 255, 0)');
+  grad.addColorStop(0.4397, 'rgba(255, 255, 255, 0.13)');
+  grad.addColorStop(0.5036, 'rgba(255, 255, 255, 0.07)');
+  grad.addColorStop(0.6596, 'rgba(255, 255, 255, 0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+
+  // Deterministic fine sparkle dust inside the diagonal beam (replaces runtime feTurbulence)
+  let seed = 0x517cc1b7;
+  const rand = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 0x100000000;
+  };
+
+  for (let i = 0; i < 950; i += 1) {
+    const px = rand() * w;
+    const py = rand() * h;
+    const proj = ((px - x0) * (x1 - x0) + (py - y0) * (y1 - y0)) / (gradLen * gradLen);
+    if (proj < 0.24 || proj > 0.72) continue;
+
+    let band = 1;
+    if (proj < 0.45) {
+      band = (proj - 0.24) / (0.45 - 0.24);
+    } else if (proj > 0.54) {
+      band = (0.72 - proj) / (0.72 - 0.54);
+    }
+    const alpha = Math.max(0, Math.min(1, band)) * (0.06 + rand() * 0.26);
+    const size = rand() > 0.84 ? 1.6 : 1.0;
+    ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
+    ctx.fillRect(px, py, size, size);
+  }
+}
+
+function bakeSvgOnce(src: string, canvas: HTMLCanvasElement, cancelledRef: { cancelled: boolean }): void {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const img = new Image();
+  img.onload = () => {
+    if (cancelledRef.cancelled) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  };
+  img.src = src;
+}
+
+function bakeRestingShards(canvas: HTMLCanvasElement, cancelledRef: { cancelled: boolean }): void {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  for (const shard of RESTING_SHARDS) {
+    const img = new Image();
+    img.onload = () => {
+      if (cancelledRef.cancelled) return;
+      ctx.save();
+      ctx.translate(shard.x, shard.y);
+      ctx.rotate((shard.rotate * Math.PI) / 180);
+      ctx.drawImage(img, -2, -2, 4, 4);
+      ctx.restore();
+    };
+    img.src = shard.src;
+  }
+}
+
+function useBakedCanvasLayers(
+  layerRefs: RefObject<(HTMLCanvasElement | null)[]>,
+  beamRef: RefObject<HTMLCanvasElement | null>,
+  shardsRef: RefObject<HTMLCanvasElement | null>
+): void {
+  useEffect(() => {
+    const state = { cancelled: false };
+
+    GALAXY_LAYERS.forEach((layer, idx) => {
+      const canvas = layerRefs.current?.[idx];
+      if (canvas) {
+        bakeSvgOnce(layer.src, canvas, state);
+      }
+    });
+
+    if (beamRef.current) {
+      paintBeamAndDust(beamRef.current);
+    }
+    if (shardsRef.current) {
+      bakeRestingShards(shardsRef.current, state);
+    }
+
+    return () => {
+      state.cancelled = true;
+    };
+  }, [layerRefs, beamRef, shardsRef]);
+}
+
+export const GalaxyBackground = memo(function GalaxyBackground({
   zoomed,
   enabled,
-  transitionDelay = 0.16,
+  transitionDelay = 0.17,
 }: GalaxyBackgroundProps) {
   const [reducedMotion, setReducedMotion] = useState(false);
+  const layerRefs = useRef<(HTMLCanvasElement | null)[]>([]);
+  const beamRef = useRef<HTMLCanvasElement | null>(null);
+  const shardsRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
@@ -110,30 +238,13 @@ export function GalaxyBackground({
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
+  useBakedCanvasLayers(layerRefs, beamRef, shardsRef);
+
   const effectiveEnabled = enabled && !reducedMotion;
-  const isZoomed = zoomed && enabled;
-
-  // Promote large vector layers to GPU textures only while zooming so settled SVGs stay crisp.
-  const [moving, setMoving] = useState(false);
-  const prevZoomed = useRef(isZoomed);
-
-  useEffect(() => {
-    if (prevZoomed.current === isZoomed) return;
-    prevZoomed.current = isZoomed;
-    if (!effectiveEnabled) {
-      setMoving(false);
-      return;
-    }
-    setMoving(true);
-    const timer = window.setTimeout(() => setMoving(false), 960);
-    return () => window.clearTimeout(timer);
-  }, [isZoomed, effectiveEnabled]);
-
-  const transition = {
-    duration: effectiveEnabled ? GALAXY_DURATION : 0.01,
-    delay: effectiveEnabled ? transitionDelay : 0,
-    ease: GALAXY_EASE,
-  };
+  const isZoomed = zoomed && effectiveEnabled;
+  const durMs = effectiveEnabled ? Math.round(GALAXY_DURATION * 1000) : 1;
+  const delayMs = effectiveEnabled ? Math.round(transitionDelay * 1000) : 0;
+  const layerTransition = `transform ${durMs}ms ${CSS_EASE} ${delayMs}ms, opacity ${durMs}ms ${CSS_EASE} ${delayMs}ms`;
 
   return (
     <div
@@ -144,87 +255,58 @@ export function GalaxyBackground({
           'linear-gradient(140.1944deg, rgb(18, 18, 19) 7.1429%, rgb(38, 38, 40) 42.857%, rgb(14, 14, 15) 78.571%)',
       }}
     >
-      {/* Fine sparkle dust inside diagonal beam (Figma: Sparkles in light) */}
-      <motion.div
-        className="absolute inset-0 mix-blend-screen"
-        initial={false}
-        animate={isZoomed ? { rotate: 6, scale: 1.35 } : { rotate: 0, scale: 1 }}
-        transition={transition}
+      {/* Merged diagonal light beam + deterministic fine sparkle dust */}
+      <canvas
+        ref={beamRef}
+        width={DESKTOP_FRAME_W}
+        height={DESKTOP_FRAME_H}
+        className="absolute inset-0 h-full w-full will-change-transform"
         style={{
-          backgroundImage: FINE_DUST_DATA_URI,
-          backgroundRepeat: 'repeat',
-          opacity: 0.22,
-          WebkitMaskImage:
-            'linear-gradient(144.62deg, rgba(0,0,0,0) 24%, #000 45%, #000 54%, rgba(0,0,0,0) 72%)',
-          maskImage:
-            'linear-gradient(144.62deg, rgba(0,0,0,0) 24%, #000 45%, #000 54%, rgba(0,0,0,0) 72%)',
+          transform: isZoomed
+            ? 'translate3d(0, 0, 0) rotate(6deg) scale(1.35)'
+            : 'translate3d(0, 0, 0) rotate(0deg) scale(1)',
+          transition: `transform ${durMs}ms ${CSS_EASE} ${delayMs}ms`,
         }}
       />
 
-      {/* Diagonal light beam (Figma: Light beam) */}
-      <motion.div
-        className="absolute inset-0"
-        initial={false}
-        animate={isZoomed ? { rotate: 6, scale: 1.35 } : { rotate: 0, scale: 1 }}
-        transition={transition}
+      {/* 4 pre-baked cosmic depth layers moving solely on GPU compositor */}
+      {GALAXY_LAYERS.map((layer, idx) => {
+        const pose = isZoomed ? layer.zoomed : layer.rest;
+        return (
+          <canvas
+            key={layer.src}
+            ref={(el) => {
+              layerRefs.current[idx] = el;
+            }}
+            width={layer.width}
+            height={layer.height}
+            className="absolute max-w-none will-change-transform"
+            style={{
+              left: '-12.5%',
+              top: '-21.111%',
+              width: '133.333%',
+              height: '142.222%',
+              opacity: pose.opacity,
+              transform: `translate3d(0, 0, 0) rotate(${pose.rotate}deg) scale(${pose.scale})`,
+              transition: layerTransition,
+            }}
+          />
+        );
+      })}
+
+      {/* 13 resting galaxy star specks; FlyingShard takes over seamlessly on folder entry */}
+      <canvas
+        ref={shardsRef}
+        width={DESKTOP_FRAME_W}
+        height={DESKTOP_FRAME_H}
+        className="absolute inset-0 h-full w-full will-change-transform"
         style={{
-          backgroundImage:
-            'linear-gradient(144.6166deg, rgba(255, 255, 255, 0) 26.241%, rgba(255, 255, 255, 0.13) 43.972%, rgba(255, 255, 255, 0.07) 50.355%, rgba(255, 255, 255, 0) 65.957%)',
+          opacity: isZoomed ? 0 : 0.9,
+          transition: isZoomed
+            ? `opacity 0ms linear ${delayMs}ms`
+            : `opacity ${effectiveEnabled ? 240 : 1}ms ease-out ${effectiveEnabled ? 650 : 0}ms`,
         }}
       />
-
-      {/* 4 Figma Desktop SVG depth layers (1920x1280 centered over 1440x900) */}
-      {GALAXY_LAYERS.map((layer) => (
-        <motion.img
-          key={layer.src}
-          src={layer.src}
-          alt=""
-          draggable={false}
-          className={`absolute max-w-none ${moving ? 'will-change-transform' : ''}`}
-          style={{
-            left: '-12.5%',
-            top: '-21.111%',
-            width: '133.333%',
-            height: '142.222%',
-          }}
-          initial={false}
-          animate={isZoomed ? layer.zoomed : layer.rest}
-          transition={transition}
-        />
-      ))}
-
-      {/* Resting star-sized shards in the galaxy band; FlyingShard takes over on folder entry. */}
-      {RESTING_SHARDS.map((shard) => (
-        <motion.img
-          key={`${shard.src}-${shard.x}-${shard.y}`}
-          src={shard.src}
-          alt=""
-          draggable={false}
-          className="absolute max-w-none"
-          style={{
-            left: `${(shard.x / DESKTOP_FRAME_W) * 100}%`,
-            top: `${(shard.y / DESKTOP_FRAME_H) * 100}%`,
-            width: 38,
-            height: 38,
-            x: '-50%',
-            y: '-50%',
-          }}
-          initial={false}
-          animate={{
-            scale: 0.074,
-            rotate: shard.rotate,
-            opacity: isZoomed ? 0 : 0.9,
-          }}
-          transition={
-            isZoomed
-              ? { duration: 0, delay: effectiveEnabled ? transitionDelay : 0 }
-              : {
-                  duration: effectiveEnabled ? 0.24 : 0.01,
-                  delay: effectiveEnabled ? 0.65 : 0,
-                }
-          }
-        />
-      ))}
     </div>
   );
-}
+});
