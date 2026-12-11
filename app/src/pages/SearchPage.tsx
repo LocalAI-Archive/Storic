@@ -21,6 +21,7 @@ export interface SearchTurn {
 interface SearchPageProps {
   turns: SearchTurn[];
   isAsking: boolean;
+  onNewChat: () => void;
   onAsk: (question: string) => Promise<void>;
   onOpenPdf: (target: Omit<PdfViewerTarget, 'url'>) => void;
   onShowInFolder: (folder: FolderName, documentId: string) => void;
@@ -36,6 +37,7 @@ export function SearchPage({
   turns,
   isAsking,
   onAsk,
+  onNewChat,
   onOpenPdf,
   onShowInFolder,
 }: SearchPageProps) {
@@ -95,8 +97,6 @@ export function SearchPage({
 
           <div className="flex flex-col gap-6">
             {turns.map((turn) => {
-              const primarySource = turn.sources[0];
-              const otherSources = turn.sources.slice(1);
               const isTurnPending = turn.answer === null && !turn.error;
 
               return (
@@ -141,106 +141,35 @@ export function SearchPage({
                             </p>
                           )}
 
-                          {primarySource && (
-                            <div className="flex flex-col sm:flex-row items-start gap-4 rounded-[28px] border border-[#F2F0EC]/[0.09] bg-[#131315]/88 p-4">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  onOpenPdf({
-                                    documentId: primarySource.document_id,
-                                    filename: primarySource.filename,
-                                    folder: primarySource.folder,
-                                    page: primarySource.page,
-                                  })
-                                }
-                                aria-label={`Open ${primarySource.filename}`}
-                                className="flex h-[92px] w-[72px] shrink-0 items-center justify-center rounded-[12px] bg-[#F2F0EC]/[0.14] text-[#BDB9B3] transition-colors hover:bg-[#F2F0EC]/20 hover:text-[#F2F0EC] cursor-pointer"
-                              >
-                                <FileIcon className="h-6 w-6" />
-                              </button>
-
-                              <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                                <p className="text-[11px] font-semibold tracking-[0.88px] text-[#8F8B86]">
-                                  SOURCE
-                                </p>
-                                <p className="break-words text-[14px] font-semibold leading-[1.4] text-[#F2F0EC]">
-                                  {primarySource.filename}
-                                </p>
-                                <div className="flex items-center gap-1.5 text-[12px] text-[#BDB9B3]">
-                                  <FolderIcon className="h-3.5 w-3.5 shrink-0" />
-                                  <span>
-                                    {primarySource.folder} · page {primarySource.page}
-                                  </span>
+                          {turn.sources.length > 0 && (
+                            <details className="min-w-0 rounded-2xl border border-white/10 bg-[#18191B] text-[13px]">
+                              <summary className="cursor-pointer px-4 py-3 text-[#D6BE96] hover:text-white">
+                                {turn.sources.length === 1 ? '1 source' : turn.sources.length + ' sources'}
+                                <span className="ml-2 break-all text-[#BDB9B3]">
+                                  {turn.sources[0].filename} · p. {turn.sources[0].page}
+                                </span>
+                              </summary>
+                              {turn.sources.map(src => (
+                                <div key={src.document_id + ':' + src.page} className="border-t border-white/10 p-4">
+                                  <div className="flex flex-wrap items-center gap-3">
+                                    <button type="button" onClick={() => onOpenPdf({
+                                      documentId: src.document_id, filename: src.filename,
+                                      folder: src.folder, page: src.page,
+                                    })} className="flex min-w-0 items-center gap-2 text-left hover:underline">
+                                      <FileIcon className="h-4 w-4 shrink-0" />
+                                      <span className="break-all">{src.filename} · p. {src.page}</span>
+                                    </button>
+                                    <button type="button" onClick={() => onShowInFolder(src.folder, src.document_id)}
+                                      className="flex items-center gap-2 text-[#D6BE96] hover:underline">
+                                      <FolderIcon className="h-4 w-4" /> Show in folder
+                                    </button>
+                                  </div>
+                                  <blockquote className="mt-3 max-h-44 overflow-auto whitespace-pre-wrap break-words border-l-2 border-white/15 pl-3 text-[#BDB9B3]">
+                                    {src.snippet}
+                                  </blockquote>
                                 </div>
-
-                                <div className="rounded-[12px] bg-[#F2F0EC]/[0.14] px-2.5 py-2 text-[12px] leading-[1.4] text-[#F2F0EC]">
-                                  {primarySource.snippet}
-                                </div>
-
-                                <div className="mt-1 flex flex-wrap items-center gap-2">
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      onOpenPdf({
-                                        documentId: primarySource.document_id,
-                                        filename: primarySource.filename,
-                                        folder: primarySource.folder,
-                                        page: primarySource.page,
-                                      })
-                                    }
-                                    className="inline-flex items-center gap-2 rounded-[12px] bg-[#F2F0EC] px-3 py-[7px] text-[13px] font-semibold text-[#121212] transition-opacity hover:opacity-90 cursor-pointer"
-                                  >
-                                    <FileIcon className="h-4 w-4" />
-                                    <span>Open</span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      onShowInFolder(primarySource.folder, primarySource.document_id)
-                                    }
-                                    className="inline-flex items-center gap-2 rounded-[12px] border border-[#F2F0EC]/35 px-3 py-[7px] text-[13px] font-semibold text-[#F2F0EC] transition-colors hover:bg-[#F2F0EC]/10 cursor-pointer"
-                                  >
-                                    <FolderIcon className="h-4 w-4" />
-                                    <span>Show in folder</span>
-                                  </button>
-                                </div>
-                              </div>
-                            </div>
-                          )}
-
-                          {otherSources.length > 0 && (
-                            <div className="flex flex-col gap-2">
-                              <p className="text-[13px] font-semibold text-[#BDB9B3]">
-                                Other matches
-                              </p>
-                              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                                {otherSources.map((src, idx) => (
-                                  <button
-                                    key={`${src.document_id}-${src.page}-${idx}`}
-                                    type="button"
-                                    onClick={() =>
-                                      onOpenPdf({
-                                        documentId: src.document_id,
-                                        filename: src.filename,
-                                        folder: src.folder,
-                                        page: src.page,
-                                      })
-                                    }
-                                    className="flex items-center gap-2.5 rounded-[12px] border border-[#F2F0EC]/[0.09] bg-[#131315]/88 p-3 text-left transition-colors hover:border-[#F2F0EC]/25 cursor-pointer"
-                                  >
-                                    <FileIcon className="h-[18px] w-[18px] shrink-0 text-[#BDB9B3]" />
-                                    <div className="min-w-0 flex-1">
-                                      <p className="truncate text-[13px] font-medium text-[#F2F0EC]">
-                                        {src.filename}
-                                      </p>
-                                      <p className="truncate text-[12px] text-[#BDB9B3]">
-                                        {src.folder} · page {src.page} · {Math.round(src.score * 100)} % match
-                                      </p>
-                                    </div>
-                                  </button>
-                                ))}
-                              </div>
-                            </div>
+                              ))}
+                            </details>
                           )}
                         </>
                       )}
@@ -261,11 +190,16 @@ export function SearchPage({
           onSubmit={handleSubmit}
           className="pointer-events-auto mx-auto flex h-[58px] w-full max-w-[1052px] items-center gap-3 rounded-[29px] border border-[#F2F0EC]/[0.09] bg-[#111111]/90 pl-[18px] pr-2 py-2 shadow-2xl backdrop-blur-md transition-colors focus-within:border-[#F2F0EC]/25"
         >
+          <button type="button" onClick={() => { setInput(''); onNewChat(); }}
+            className="shrink-0 cursor-pointer rounded-full border border-white/20 bg-[#18191B] px-4 py-2 text-sm font-medium hover:border-[#D6BE96]">
+            + New chat
+          </button>
           <input
             type="text"
+            maxLength={4000}
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder='Ask a follow-up… e.g. "When does the warranty end?"'
+            placeholder={turns.length ? 'Ask a follow-up…' : 'Ask about your documents…'}
             aria-label="Ask a follow-up"
             disabled={isAsking}
             className="min-w-0 flex-1 bg-transparent text-[15px] text-[#F2F0EC] placeholder-[#8F8B86] focus:outline-none disabled:opacity-60"

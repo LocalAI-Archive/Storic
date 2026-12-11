@@ -93,7 +93,7 @@ def file_document(body: FileDocumentRequest):
 
 @app.post("/api/ask")
 def ask(body: AskRequest):
-    return services.ask_archive(body.question)
+    return services.ask_archive(**body.model_dump())
 
 
 @app.get("/api/documents/{document_id}/file")

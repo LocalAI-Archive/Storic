@@ -207,23 +207,32 @@ def get_document_file(document_id: str) -> tuple[Path, str]:
     return db.get_document_file(document_id)
 
 
-def ask_archive(question: str) -> Response[SearchAnswer]:
+def ask_archive(question: str, *, previous_question=None, previous_document_ids=None,
+                document_id=None) -> Response[SearchAnswer]:
     question = question.strip()
     if not question:
         raise InvalidInputError("Enter a question.")
-    query = json.dumps({"today": date.today().isoformat(), "question": question}, ensure_ascii=False)
+    query_data = {"today": date.today().isoformat(), "question": question}
+    if previous_question and not document_id:
+        query_data["previous_question"] = previous_question
+    query = json.dumps(query_data, ensure_ascii=False)
     try:
         hints, meta = local_ai.chat_json(prompts.KEYWORDS, query)
     except InvalidModelResponseError:
         hints, meta = {}, None
-    hits = db.search(question, hints)
+    follow_up = previous_question and not document_id and hints.get("follow_up") is True
+    scope = [document_id] if document_id else previous_document_ids if follow_up else None
+    hits = db.search(question, hints, scope)
     if not hits:
         return Response(result=SearchAnswer(answer="I couldn't find a matching document.",
                                             sources=[]), meta=meta)
     refs = {f"P{i}": hit for i, hit in enumerate(hits[:6], 1)}
     passages = [dict(ref_id=key, filename=hit.filename, page=hit.page, text=hit.snippet)
                 for key, hit in refs.items()]
-    prompt = json.dumps({"question": question, "passages": passages}, ensure_ascii=False)
+    payload = {"question": question, "passages": passages}
+    if follow_up:
+        payload["previous_question"] = previous_question
+    prompt = json.dumps(payload, ensure_ascii=False)
     result, meta = local_ai.chat_json(prompts.ANSWER, prompt)
     status, answer, cited = (result.get(k) for k in ("status", "answer", "cited_refs"))
     sources = []

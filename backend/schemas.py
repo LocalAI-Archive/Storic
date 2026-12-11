@@ -1,5 +1,5 @@
 """Public desktop API and safe, displayable errors."""
-from typing import Generic, Literal, TypeVar
+from typing import Annotated, Generic, Literal, TypeVar
 
 from pydantic import BaseModel, ConfigDict, Field, FiniteFloat
 
@@ -143,7 +143,13 @@ class FileDocumentRequest(BaseModel):
     folder: str
 
 
+DocumentId = Annotated[str, Field(pattern=r"^doc_[a-zA-Z0-9_-]{1,64}$")]
+
+
 class AskRequest(BaseModel):
+    previous_question: str | None = Field(default=None, max_length=600)
+    previous_document_ids: list[DocumentId] = Field(default_factory=list, max_length=6)
+    document_id: DocumentId | None = None
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
     question: str = Field(min_length=1, max_length=4000)
 
