@@ -1,8 +1,8 @@
 # Decisions
 
-## Current decisions (2026-12-10)
+## Current decisions (2026-12-11)
 
-- Run the native Windows demo with one single local model via Lemonade: **`Qwen3-VL-4B-Instruct-GGUF`** only, for performance reasons (no second model loaded or swapped). Convert PDF files to text with **`pypdf`**, support explicit filing, and use SQLite FTS5 search with cited pages. Follow [project context](context.md) for scope and [schedule](schedule.md) for milestones.
+- Run the native Windows demo with one single local model via Lemonade: **`Qwen3-VL-4B-Instruct-GGUF`** only, for performance reasons (no second model loaded or swapped). Convert PDF files to text with **`pypdf`**, use optimistic auto-filing (automatically calling `POST /api/documents/file` when `confidence >= 0.6` without manual confirmation, keeping `Edit` one click away and pausing only on low confidence `< 0.6` or red image checks), and use SQLite FTS5 search with cited pages. Follow [project context](context.md) for scope and [schedule](schedule.md) for milestones.
 - Treat the [API contract](interface.md) as the current implementation plan. Only name and folder are editable. Receipt checks signal plausibility. Unreadable PDFs return HTTP 422. Search broadens an empty query and requires page evidence for factual answers.
 - Keep the desktop launcher on loopback, use tested offline package caches, and keep the demo archive and generated artifacts out of Git. Use synthetic data for all public material. Apply [remote access rules](../backend/README.md#native-android-and-remote-access-rules) for the later Android deployment.
 
@@ -41,3 +41,4 @@ The entries below record earlier choices. The current section supersedes earlier
 | 2026-12-08 | Proposed search clarification: approximate dates and inferred folders affect ranking. Empty results get one broader pass, and answers require verified references to retrieved pages. | Reduces missed results and distinguishes a failed search from a valid response with no supporting pages. | Pending frontend and backend review |
 | 2026-12-08 | Wrap the React + Vite frontend (`app/`) in **Electron** so Attic runs as a standalone native Windows desktop application rather than a browser tab | Gives users a real desktop app window with its own icon and without browser chrome, while keeping 100% of the React + TypeScript + Tailwind + Canvas codebase | Julius |
 | 2026-12-10 | Backend single-model & PDF pipeline: run only `Qwen3-VL-4B-Instruct-GGUF` as the sole backend model; convert PDF files to text using `pypdf` | Performance reasons (avoids loading or swapping multiple models while keeping text-PDF extraction fast and deterministic via `pypdf`) | Robin (Backend) |
+| 2026-12-11 | Align `docs/interface.md`, `README.md`, `docs/schedule.md`, and `docs/tasks.md` on optimistic auto-filing and `Qwen3-VL-4B-Instruct-GGUF` | Remove stale manual confirmation gate for confident uploads (`confidence >= 0.6`) so Desktop and Mobile match `docs/context.md` and `app/README.md` | Julius |
