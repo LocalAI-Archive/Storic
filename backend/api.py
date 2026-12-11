@@ -9,7 +9,7 @@ from starlette.exceptions import HTTPException
 
 from . import config, pdf_extract, services, storage
 from .schemas import (
-    AskRequest, BackendError, ErrorDetail, FileDocumentRequest, FileError,
+    AskRequest, BackendError, EditDocumentRequest, ErrorDetail, FileDocumentRequest, FileError,
     InvalidInputError, Response,
 )
 
@@ -73,7 +73,7 @@ class DesktopBoundary:
 
 
 app.add_middleware(CORSMiddleware, allow_origins=config.CORS_ORIGINS,
-                   allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
+                   allow_methods=["GET", "POST", "PATCH"], allow_headers=["Content-Type"])
 app.add_middleware(DesktopBoundary)
 
 app.get("/api/health")(services.get_health)
@@ -89,6 +89,11 @@ def analyze(file: UploadFile):
 @app.post("/api/documents/file")
 def file_document(body: FileDocumentRequest):
     return services.file_document(body.upload_id, body.filename, body.folder)
+
+
+@app.patch("/api/documents/{document_id}")
+def edit_document(document_id: str, body: EditDocumentRequest):
+    return services.edit_document(document_id, body.filename, body.folder)
 
 
 @app.post("/api/ask")

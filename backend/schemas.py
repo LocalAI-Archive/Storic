@@ -136,11 +136,14 @@ class DocumentList(BaseModel):
     documents: list[DocumentItem]
 
 
-class FileDocumentRequest(BaseModel):
+class EditDocumentRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    upload_id: str
     filename: str
     folder: str
+
+
+class FileDocumentRequest(EditDocumentRequest):
+    upload_id: str
 
 
 DocumentId = Annotated[str, Field(pattern=r"^doc_[a-zA-Z0-9_-]{1,64}$")]
