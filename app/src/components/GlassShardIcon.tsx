@@ -1,61 +1,72 @@
-import { useId } from 'react';
 import type { FolderName } from '../api/types';
+import shardInvoices from '../assets/figma/shard-invoices.svg';
+import headerShardInvoices from '../assets/figma/header-shard-invoices.svg';
+import shardContracts from '../assets/figma/shard-contracts.svg';
+import shardInsurance from '../assets/figma/shard-insurance.svg';
+import shardBank from '../assets/figma/shard-bank.svg';
+import shardTaxes from '../assets/figma/shard-taxes.svg';
+import shardMedical from '../assets/figma/shard-medical.svg';
+import shardOther from '../assets/figma/shard-other.svg';
+import docShardMediaMarkt from '../assets/figma/doc-shard-mediamarkt.svg';
+import docShardVodafone from '../assets/figma/doc-shard-vodafone.svg';
+import docShardApple from '../assets/figma/doc-shard-apple.svg';
+import docShardIkea from '../assets/figma/doc-shard-ikea.svg';
+import docShardVattenfall from '../assets/figma/doc-shard-vattenfall.svg';
+import docShardAmazon from '../assets/figma/doc-shard-amazon.svg';
 
 export type ShardVariant = FolderName | 'document';
 
-interface ShardGeometry {
-  base: string;
-  highlight: string;
-  facet: string;
+interface ShardAssetSpec {
+  src: string;
+  // Percentages account for baked-in drop-shadow padding in Figma's exported SVGs.
+  insetClass: string;
 }
 
-const SHARD_GEOMETRIES: Record<ShardVariant, ShardGeometry> = {
+const FOLDER_SHARDS: Record<FolderName, ShardAssetSpec> = {
   Invoices: {
-    base: '18,2 34,9 37,26 24,38 7,33 3,15',
-    highlight: '18,2 34,9 21,17 9,12',
-    facet: '21,17 34,9 37,26 24,38',
+    src: shardInvoices,
+    insetClass: 'inset-[-51.6%_-45.6%_-51.56%_-47.91%]',
   },
   Contracts: {
-    base: '14,3 33,5 36,24 27,37 6,34 4,17',
-    highlight: '14,3 33,5 22,16 4,17',
-    facet: '22,16 33,5 36,24 27,37',
+    src: shardContracts,
+    insetClass: 'inset-[-49.62%_-47.77%_-47.5%_-43.51%]',
   },
   Insurance: {
-    base: '20,2 35,12 33,31 19,38 5,28 7,10',
-    highlight: '20,2 35,12 20,18 7,10',
-    facet: '20,18 35,12 33,31 19,38',
+    src: shardInsurance,
+    insetClass: 'inset-[-54.29%_-43.53%_-49.42%_-43.49%]',
   },
   Bank: {
-    base: '11,3 31,4 37,20 29,36 10,35 3,19',
-    highlight: '11,3 31,4 21,17 3,19',
-    facet: '21,17 37,20 29,36 10,35',
+    src: shardBank,
+    insetClass: 'inset-[-47.53%_-49.53%_-49.67%_-45.55%]',
   },
   Taxes: {
-    base: '21,2 36,14 31,34 15,37 4,25 8,8',
-    highlight: '21,2 36,14 19,17 8,8',
-    facet: '19,17 36,14 31,34 15,37',
+    src: shardTaxes,
+    insetClass: 'inset-[-49.56%_-50.14%_-45.41%_-43.37%]',
   },
   Medical: {
-    base: '17,2 33,8 36,27 21,38 6,31 4,13',
-    highlight: '17,2 33,8 19,18 4,13',
-    facet: '19,18 33,8 36,27 21,38',
+    src: shardMedical,
+    insetClass: 'inset-0',
   },
   Other: {
-    base: '16,3 32,7 36,25 23,37 8,33 4,16',
-    highlight: '16,3 32,7 20,17 4,16',
-    facet: '20,17 32,7 36,25 23,37',
-  },
-  document: {
-    base: '19,2 35,11 33,30 18,38 5,29 6,11',
-    highlight: '19,2 35,11 20,17 6,11',
-    facet: '20,17 35,11 33,30 18,38',
+    src: shardOther,
+    insetClass: 'inset-[-51.93%_-41.52%_-51.53%_-41.58%]',
   },
 };
+
+const DOC_SHARDS_DEFAULT = [
+  docShardVodafone,
+  docShardIkea,
+  docShardVattenfall,
+  docShardAmazon,
+];
+
+const DOC_SHARDS_SELECTED = [docShardMediaMarkt, docShardApple];
 
 interface GlassShardIconProps {
   variant: ShardVariant;
   size?: number;
   selected?: boolean;
+  docIndex?: number;
   className?: string;
 }
 
@@ -63,47 +74,39 @@ export function GlassShardIcon({
   variant,
   size = 18,
   selected = false,
+  docIndex = 0,
   className = '',
 }: GlassShardIconProps) {
-  const uid = useId().replace(/:/g, '');
-  const geom = SHARD_GEOMETRIES[variant] ?? SHARD_GEOMETRIES.Other;
+  let spec: ShardAssetSpec;
 
-  const baseId = `shard-base-${uid}`;
-  const highlightId = `shard-hi-${uid}`;
-  const facetId = `shard-fac-${uid}`;
-  const strokeColor = selected ? 'rgba(214, 190, 150, 0.72)' : 'rgba(255, 255, 255, 0.48)';
-  const shadow = selected
-    ? 'drop-shadow(0 0 10px rgba(214, 190, 150, 0.28))'
-    : 'drop-shadow(0 0 10px rgba(255, 255, 255, 0.22))';
+  if (variant === 'document') {
+    const src = selected
+      ? DOC_SHARDS_SELECTED[docIndex % DOC_SHARDS_SELECTED.length]
+      : DOC_SHARDS_DEFAULT[docIndex % DOC_SHARDS_DEFAULT.length];
+    spec = { src, insetClass: 'inset-0' };
+  } else if (variant === 'Invoices' && size >= 36) {
+    spec = {
+      src: headerShardInvoices,
+      insetClass: 'inset-[-19.16%_-13.16%_-19.13%_-15.36%]',
+    };
+  } else {
+    spec = FOLDER_SHARDS[variant];
+  }
 
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 40 40"
-      fill="none"
+    <div
       aria-hidden="true"
-      className={className}
-      style={{ filter: shadow, flexShrink: 0 }}
+      className={`relative shrink-0 ${className}`}
+      style={{ width: size, height: size }}
     >
-      <defs>
-        <linearGradient id={baseId} x1="4" y1="2" x2="36" y2="38" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor={selected ? '#F3DFC1' : '#FFFFFF'} stopOpacity={selected ? 0.3 : 0.28} />
-          <stop offset="100%" stopColor={selected ? '#B89B6E' : '#DCE0E8'} stopOpacity={0.07} />
-        </linearGradient>
-        <linearGradient id={highlightId} x1="8" y1="2" x2="26" y2="20" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor={selected ? '#D6BE96' : '#FFFFFF'} stopOpacity={selected ? 0.34 : 0.62} />
-          <stop offset="100%" stopColor={selected ? '#D6BE96' : '#FFFFFF'} stopOpacity={0.04} />
-        </linearGradient>
-        <linearGradient id={facetId} x1="18" y1="12" x2="36" y2="38" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FFFFFF" stopOpacity={0.14} />
-          <stop offset="100%" stopColor="#FFFFFF" stopOpacity={0} />
-        </linearGradient>
-      </defs>
-
-      <polygon points={geom.base} fill={`url(#${baseId})`} stroke={strokeColor} strokeWidth="1.2" strokeLinejoin="round" />
-      <polygon points={geom.highlight} fill={`url(#${highlightId})`} />
-      <polygon points={geom.facet} fill={`url(#${facetId})`} />
-    </svg>
+      <div className={`absolute ${spec.insetClass}`}>
+        <img
+          src={spec.src}
+          alt=""
+          draggable={false}
+          className="block h-full w-full max-w-none"
+        />
+      </div>
+    </div>
   );
 }

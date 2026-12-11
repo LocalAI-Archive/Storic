@@ -1,4 +1,4 @@
-import { FLAT_FOLDERS, type DocType, type FolderName } from '../api/types';
+import type { DocType } from '../api/types';
 
 const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -47,10 +47,6 @@ export function formatDocTypeLabel(docType: DocType | string): string {
 export function shortSha(sha256: string | null | undefined): string {
   if (!sha256) return 'Verified';
   return sha256.length > 10 ? `${sha256.slice(0, 8)}…` : sha256;
-}
-
-export function isValidFolderName(value: string): value is FolderName {
-  return (FLAT_FOLDERS as readonly string[]).includes(value);
 }
 
 export function isPdfFile(file: File): boolean {
