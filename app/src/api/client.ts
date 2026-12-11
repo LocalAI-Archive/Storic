@@ -112,7 +112,7 @@ async function fetchEnvelope<T>(
       ...init,
       redirect: 'error',
       credentials: 'omit',
-      signal: controller.signal,
+      signal: init.signal ? AbortSignal.any([controller.signal, init.signal]) : controller.signal,
     });
 
     const contentType = response.headers.get('content-type') || '';
@@ -179,14 +179,19 @@ export async function fileDocument(payload: FileDocumentRequest): Promise<ApiEnv
   );
 }
 
-export async function askArchive(question: string): Promise<ApiEnvelope<SearchAnswer>> {
+export async function askArchive(
+  question: string,
+  context: { previous_question?: string; previous_document_ids?: string[]; document_id?: string } = {},
+  signal?: AbortSignal
+): Promise<ApiEnvelope<SearchAnswer>> {
   if (USE_MOCK) return mockAskArchive(question);
   return fetchEnvelope<SearchAnswer>(
     '/ask',
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ question }),
+      body: JSON.stringify({ question, ...context }),
+      signal,
     },
     180_000
   );

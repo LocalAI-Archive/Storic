@@ -67,17 +67,16 @@ export default function App() {
   );
 
   const [searchTurns, setSearchTurns] = useState<SearchTurn[]>([]);
-  const [pendingAsks, setPendingAsks] = useState(0);
+  const [isAsking, setIsAsking] = useState(false);
   const [pdfTarget, setPdfTarget] = useState<PdfViewerTarget | null>(null);
 
   const healthSeqRef = useRef(0);
   const archiveSeqRef = useRef(0);
   const uploadSeqRef = useRef(0);
   const uploadInFlightRef = useRef(false);
-  const pendingAsksRef = useRef(0);
+  const activeAsk = useRef<AbortController | null>(null);
   const wasOfflineRef = useRef(false);
 
-  const isAsking = pendingAsks > 0;
 
   const refreshArchive = useCallback(async (retriesLeft = 0): Promise<boolean> => {
     const seq = ++archiveSeqRef.current;
@@ -187,7 +186,7 @@ export default function App() {
         const analysis = analyzeRes.result;
         const qualityStatus = analysis.quality?.status ?? 'green';
         const shouldAutoFile =
-          analysis.confidence >= AUTO_FILE_CONFIDENCE_THRESHOLD && qualityStatus !== 'red';
+          analysis.confidence >= AUTO_FILE_CONFIDENCE_THRESHOLD && qualityStatus === 'green';
 
         if (!shouldAutoFile) {
           setUploadState({
@@ -295,19 +294,34 @@ export default function App() {
     [refreshArchive]
   );
 
-  const handleAsk = useCallback(async (question: string) => {
+  const newChat = useCallback(() => {
+    activeAsk.current?.abort();
+    activeAsk.current = null;
+    setIsAsking(false);
+    setSearchTurns([]);
+  }, []);
+
+  const handleAsk = useCallback(async (question: string, documentId?: string) => {
     const trimmed = question.trim();
     if (!trimmed) return;
     const turnId = `turn_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-    pendingAsksRef.current += 1;
-    setPendingAsks(pendingAsksRef.current);
+    if (activeAsk.current) return;
+    const controller = new AbortController();
+    activeAsk.current = controller;
+    setIsAsking(true);
+    const previous = searchTurns.at(-1);
+    const context = documentId ? { document_id: documentId } : previous?.answer ? {
+      previous_question: previous.question.slice(0, 600),
+      previous_document_ids: [...new Set(previous.sources.map(s => s.document_id))].slice(0, 6),
+    } : {};
     setSearchTurns((prev) => [
       ...prev,
       { id: turnId, question: trimmed, answer: null, sources: [] },
     ]);
 
     try {
-      const res = await askArchive(trimmed);
+      const res = await askArchive(trimmed, context, controller.signal);
+      if (controller.signal.aborted) return;
       setSearchTurns((prev) =>
         prev.map((turn) => {
           if (turn.id !== turnId) return turn;
@@ -326,10 +340,12 @@ export default function App() {
         })
       );
     } finally {
-      pendingAsksRef.current = Math.max(0, pendingAsksRef.current - 1);
-      setPendingAsks(pendingAsksRef.current);
+      if (activeAsk.current === controller) {
+        activeAsk.current = null;
+        setIsAsking(false);
+      }
     }
-  }, []);
+  }, [searchTurns]);
 
   const navigateTo = useCallback(
     (nextView: ActiveView, nextSelectedDocId?: string | null) => {
@@ -363,7 +379,7 @@ export default function App() {
 
   const handleQuickAsk = useCallback(
     (question: string) => {
-      if (pendingAsksRef.current > 0) return;
+      if (activeAsk.current) return;
       navigateTo({ type: 'search' });
       void handleAsk(question);
     },
@@ -379,10 +395,10 @@ export default function App() {
 
   const handleAskAboutDoc = useCallback(
     (doc: DocumentListItem) => {
-      if (pendingAsksRef.current > 0) return;
+      if (activeAsk.current) return;
       const prompt = `Summarize the key details and dates in ${doc.filename}.`;
       navigateTo({ type: 'search' });
-      void handleAsk(prompt);
+      void handleAsk(prompt, doc.document_id);
     },
     [navigateTo, handleAsk]
   );
@@ -464,6 +480,7 @@ export default function App() {
 
               {activeView.type === 'search' && (
                 <SearchPage
+                  onNewChat={newChat}
                   turns={searchTurns}
                   isAsking={isAsking}
                   onAsk={handleAsk}
