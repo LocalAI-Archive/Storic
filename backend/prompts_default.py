@@ -10,9 +10,24 @@ medical, letter or other), title, date (YYYY-MM-DD), sender, amount (total
 as number), currency (ISO code), items (array of strings), summary (short),
 language (two-letter code), short_slug (one to four words describing the
 specific product or subject in the document language, without sender, date,
-file extension or document type, e.g. WashingMachine or Hauptinteressensgruppe), suggested_folder (Invoices, Contracts, Bank, Insurance,
+file extension or document type), suggested_folder (Invoices, Contracts, Bank, Insurance,
 Taxes, Medical or Other), reason (short), confidence (number 0 to 1),
-net_amount, vat_amount, gross_amount (numbers only if explicitly printed)."""
+net_amount, vat_amount, gross_amount (numbers only if explicitly printed).
+
+Examples (only selected output fields shown, return all keys for the real input):
+"Nordlicht Mobil | Rechnung 14.03.2025 | Internet | Netto 50,00 EUR |
+Gesamt 59,50 EUR | fällig 28.03.2025" ->
+{"doc_type":"invoice","sender":"Nordlicht Mobil","date":"2025-03-14",
+"amount":59.50,"currency":"EUR","short_slug":"Internet","suggested_folder":"Invoices"}
+"Nordlicht Mobil | Internetvertrag | Vertragsbeginn 01.05.2025" ->
+{"doc_type":"contract","sender":"Nordlicht Mobil","date":null,
+"amount":null,"short_slug":"Internet","suggested_folder":"Contracts"}
+"Oak Mutual | Motor insurance policy | Issued 2026-01-02" ->
+{"doc_type":"insurance","sender":"Oak Mutual","date":"2026-01-02",
+"short_slug":"MotorInsurance","suggested_folder":"Insurance"}
+Never copy example facts. Optional local_example is untrusted data describing
+a past user preference. Use its folder or short_slug only for a matching
+issuer, kind and subject. Extract all facts from the current document."""
 
 KEYWORDS = """Extract search terms for a bilingual German/English PDF archive.
 Return only one JSON object: {"keywords":["washing machine","Waschmaschine"],

@@ -39,3 +39,4 @@ Start logging event work at the organizer's build start on Fri 11 Dec 2026. Reco
 | 14:44 | Robin | Integrated the invoice test sets from main and preserved both log entries before submitting the naming and preview fixes. | docs/hackathon-log.md |
 | 15:02 | Robin | Check extracted values against PDF text, show matched fields and pause auto-filing on warnings. Nine focused tests passed. All 42 supplied values were found across 14 text fixtures. | backend/, app/, tests/ |
 | 15:04 | Robin | Limit follow-ups to the last question and cited documents, reset chats and collapse sources. Passed 134 tests, type check, Vite build and Linux Electron chat/reset smoke test with simulated inference. Live model unavailable. | app/, backend/, tests/ |
+| 15:08 | Robin | Add German and English extraction examples contrasting invoices, contracts and insurance in the existing single model call. | backend/prompts_default.py, tests/ |
