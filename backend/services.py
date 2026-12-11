@@ -12,7 +12,7 @@ from pydantic import ValidationError
 from . import db, evidence, local_ai, pdf_extract, quality_checked, storage, xml_extract
 from . import prompts_default as prompts
 from .schemas import (
-    ALLOWED_FOLDERS, DOC_TYPE_TO_FOLDER, DocumentAnalysis, DocumentList,
+    ALLOWED_FOLDERS, DOC_TYPE_TO_FOLDER, DocumentAnalysis, DocumentItem, DocumentList,
     DocumentQuality, FiledDocument, FileError, FolderCount, FolderOverview, HealthStatus,
     InvalidInputError, InvalidModelResponseError, Response, SearchAnswer,
 )
@@ -76,6 +76,9 @@ def analyze_bytes(data: bytes, filename: str) -> Response[DocumentAnalysis]:
     if len(text) > 10000:
         text = text[:7000] + "\n[...]\n" + text[-3000:]
         warnings.append("Preview uses excerpts. All readable pages will be indexed.")
+    example = db.filing_example(next(iter(pages.values())))
+    if example:
+        text = json.dumps({"local_example": example, "document": text}, ensure_ascii=False)
     fields, meta = local_ai.chat_json(prompts.ANALYZE, text)
     return _stage(data, name, pages, warnings, fields, meta, text_pdf=True)
 
@@ -187,6 +190,10 @@ def _stage(data, name, pages, warnings, fields, meta=None, checks=None, *, text_
 
 def file_document(upload_id: str, filename: str, folder: str) -> Response[FiledDocument]:
     return Response(result=db.file_document(upload_id, filename, folder))
+
+
+def edit_document(document_id: str, filename: str, folder: str) -> Response[DocumentItem]:
+    return Response(result=db.edit_document(document_id, filename, folder))
 
 
 def list_folders() -> Response[FolderOverview]:

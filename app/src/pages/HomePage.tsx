@@ -449,6 +449,9 @@ export function HomePage({
                       </select>
                     </label>
                   </div>
+                  <p className="text-[12px] text-[#BDB9B3]">
+                    Storic may use your corrections as local examples for similar PDFs.
+                  </p>
                   <div className="flex items-center gap-2">
                     <button
                       type="submit"
@@ -564,6 +567,9 @@ export function HomePage({
                   </select>
                 </label>
               </div>
+              <p className="text-[12px] text-[#BDB9B3]">
+                Storic may use your corrections as local examples for similar PDFs.
+              </p>
 
               <div className="flex items-center gap-2.5">
                 <button

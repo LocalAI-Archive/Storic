@@ -483,3 +483,61 @@ def test_analysis_includes_contrasting_few_shot_examples(client):
     assert '"suggested_folder":"Contracts"' in system
     assert "Nordlicht Mobil" not in text
     assert local_ai.chat_json.call_count == 1
+
+
+def test_review_correction_used_once_only_for_matching_uploads(client):
+    key = preview(client, "Shop Rechnung Internet PRIVATE-OLD-DETAIL", short_slug="Internet",
+                  suggested_folder="Contracts")
+    result(confirm(client, key, "2025_03_14_Shop_Breitband.pdf", "Invoices"))
+    local_ai.chat_json.reset_mock()
+    result(upload(client, pdf("Shop Rechnung Internet March")))
+    assert local_ai.chat_json.call_count == 1
+    prompt = local_ai.chat_json.call_args.args[1]
+    assert "PRIVATE-OLD-DETAIL" not in prompt
+    assert json.loads(prompt)["local_example"] == {
+        "sender": "shop", "kind": "invoice", "subject": "Internet",
+        "short_slug": "Breitband", "suggested_folder": "Invoices"}
+    for other in ("Shop Internetvertrag", "OtherShop Rechnung Internet", "Shop Rechnung Furniture"):
+        result(upload(client, pdf(other)))
+        assert "local_example" not in local_ai.chat_json.call_args.args[1]
+
+
+def test_filed_edit_updates_index_original_and_local_example(client):
+    data = pdf("Shop Rechnung Internet 14.03.2025 119 EUR")
+    local_ai.chat_json.return_value = (ANALYSIS | {"short_slug": "Internet"}, META)
+    draft = result(upload(client, data))
+    filed = result(confirm(client, draft["upload_id"], draft["suggested_filename"]))
+    url = "/api/documents/" + filed["document_id"]
+    assert client.options(url, headers={"Access-Control-Request-Method": "PATCH"}).status_code == 200
+    edit = {"filename": "2025_03_14_Shop_Breitband.pdf", "folder": "Bank"}
+    updated = result(client.patch(url, json=edit))
+    assert updated["document_id"] == filed["document_id"]
+    assert updated["sha256"] == filed["sha256"]
+    assert not (config.ARCHIVE_DIR / "Invoices" / filed["filename"]).exists()
+    assert client.get(updated["file_url"]).content == data
+    assert result(client.patch(url, json=edit)) == updated
+    assert db.search("Breitband", {"explicit_folder": "Bank"})[0].filename == edit["filename"]
+    assert db.filing_example("Shop Rechnung Internet")["short_slug"] == "Breitband"
+    result(client.patch(url, json={"filename": filed["filename"], "folder": filed["folder"]}))
+    assert db.filing_example("Shop Rechnung Internet") is None
+
+
+def test_edit_failure_keeps_original_and_does_not_learn(client):
+    key = preview(client, "Shop Rechnung Internet", short_slug="Internet")
+    filed = result(confirm(client, key, "2025_03_14_Shop_Internet.pdf"))
+    url = "/api/documents/" + filed["document_id"]
+    for name in ("../escape.pdf", "unsafe.xml"):
+        error(client.patch(url, json={"filename": name, "folder": "Other"}), "invalid_input")
+    with index() as conn:
+        conn.execute("DROP TABLE pages_fts")
+    error(client.patch(url, json={"filename": "Edited.pdf", "folder": "Bank"}), "file_error")
+    assert client.get(url + "/file").status_code == 200
+    assert not (config.ARCHIVE_DIR / "Bank" / "Edited.pdf").exists()
+    assert db.filing_example("Shop Rechnung Internet") is None
+
+
+def test_automatic_collision_does_not_create_preference(client):
+    for _ in range(2):
+        key = preview(client, "Shop Rechnung Internet", short_slug="Internet")
+        result(confirm(client, key, "2025_03_14_Shop_Internet.pdf"))
+    assert db.filing_example("Shop Rechnung Internet") is None

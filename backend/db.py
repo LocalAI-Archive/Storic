@@ -8,7 +8,7 @@ from datetime import date
 from pathlib import Path
 from uuid import uuid4
 
-from . import storage
+from . import preferences, storage
 from .schemas import (
     ALLOWED_FOLDERS, DocumentAnalysis, DocumentItem, FiledDocument, FileError,
     InvalidInputError, NotFileableError, SearchError, SearchSource,
@@ -53,6 +53,13 @@ def _connect(*, searching=False):
             # archive is a search failure, never an empty set of matches.
             if not conn.execute("SELECT 1 FROM sqlite_master WHERE name='uploads'").fetchone():
                 conn.executescript(_SCHEMA)
+            # Additive migration for archives created before filing preferences.
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS filing_examples (
+                    document_id TEXT UNIQUE REFERENCES documents(document_id) ON DELETE CASCADE,
+                    sender TEXT, kind TEXT, subject TEXT, folder TEXT, slug TEXT
+                )
+            """)
             yield conn
     except sqlite3.Error:
         raise (SearchError() if searching else FileError()) from None
@@ -137,10 +144,49 @@ def file_document(upload_id: str, filename: str, folder: str) -> FiledDocument:
                     :doc_type,:title,:date,:sender,:amount,:currency,:summary,:language,:sha256)
             """, dict(fields, document_id=document_id, upload_id=upload_id, filename=name,
                       folder=folder, created=created, sha256=row["sha256"]))
-            _index_pages(conn, document_id, json.loads(row["pages_json"]))
+            pages = json.loads(row["pages_json"])
+            _index_pages(conn, document_id, pages)
+            if source.suffix == ".pdf":
+                preferences.remember(conn, document_id, fields, filename, folder, next(iter(pages.values())))
             conn.execute("UPDATE uploads SET status='filed',document_id=? WHERE upload_id=?",
                          (document_id, upload_id))
             return _filed(conn, upload_id)
+
+
+def filing_example(first_page):
+    with _connect() as conn:
+        return preferences.lookup(conn, first_page)
+
+
+def edit_document(document_id: str, filename: str, folder: str) -> DocumentItem:
+    with _connect() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        row = conn.execute("""
+            SELECT d.*, u.analysis_json FROM documents d JOIN uploads u USING(upload_id)
+            WHERE d.document_id=?
+        """, (document_id,)).fetchone()
+        if not row:
+            raise FileError()
+        source = storage.document_path(row["folder"], row["filename"])
+        if not source.is_file():
+            raise FileError()
+        item = DocumentItem(**row, file_url=f"/api/documents/{document_id}/file")
+        if (filename, folder) == (item.filename, item.folder):
+            return item
+        with storage.publish(source, folder, filename, item.sha256) as (name, created), conn:
+            conn.execute("""
+                UPDATE documents SET filename=?,folder=?,folder_created=? WHERE document_id=?
+            """, (name, folder, created, document_id))
+            conn.execute("UPDATE pages_fts SET filename=?,folder=? WHERE document_id=?",
+                         (name, folder, document_id))
+            if source.suffix.lower() == ".pdf":
+                page = conn.execute("""
+                    SELECT text FROM document_pages WHERE document_id=? ORDER BY page_number LIMIT 1
+                """, (document_id,)).fetchone()
+                if page:
+                    preferences.remember(conn, document_id, json.loads(row["analysis_json"]),
+                                         filename, folder, page["text"])
+            return item.model_copy(update={"filename": name, "folder": folder})
 
 
 def list_documents(folder: str | None = None) -> list[DocumentItem]:
