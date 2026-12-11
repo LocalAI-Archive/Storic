@@ -86,7 +86,8 @@ function openDocumentPreviewWindow(url) {
     webPreferences: hardenedWebPreferences(),
   });
   previewWin.setMenuBarVisibility(false);
-  void previewWin.loadURL(url);
+  // Use the same local renderer as the modal, including for cited pages.
+  void previewWin.loadURL(`${FRONTEND_ORIGIN}/#preview=${encodeURIComponent(url)}`);
 }
 
 app.on('web-contents-created', (_event, contents) => {
@@ -179,7 +180,7 @@ app.whenReady().then(() => {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "font-src 'self' data:",
-    `connect-src 'self' ${BACKEND_ORIGIN} ws://127.0.0.1:${FRONTEND_PORT}`,
+    `connect-src 'self' blob: ${BACKEND_ORIGIN} ws://127.0.0.1:${FRONTEND_PORT}`,
     `frame-src ${BACKEND_ORIGIN} blob:`,
     `object-src ${BACKEND_ORIGIN} blob:`,
     "base-uri 'none'",
