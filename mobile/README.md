@@ -19,10 +19,10 @@ Vite reads `VITE_API_BASE_URL` and `VITE_USE_MOCK` from the repo root `.env`. Th
 | Screen | Figma node | State |
 |---|---|---|
 | Home | `52:847` | Built: health pill, quick ask, scan/upload (opens camera or files), optimistic auto-filing, `Needs review` sheet, recent documents |
-| Search | `52:1009` | Next |
-| Folders | `77:2` | Next (galaxy zoom stage 1 already wired) |
-| Folder detail | `120:2` | Planned |
-| Settings | `117:766` | Planned (placeholders) |
+| Search | `52:1009` | Built: question thread, cited source card with page, `Open document`, follow-up chips and floating input |
+| Folders | `77:2` | Built: 7 glass shard rows with live counts, galaxy zoom stage 1 |
+| Folder detail | `120:2` | Built: document rows with amounts, year filter, galaxy zoom stage 2 |
+| Settings | `117:766` | Built: live connection, model and device from `/api/health`; working galaxy toggle; other switches read-only |
 
 - **Untested:** live backend (mock only so far), real Android device, camera capture on the phone.
 - `Upcoming deadlines` shows sample cards in mock mode only, because the deadline endpoint is post-demo.

@@ -1,17 +1,22 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { api } from "./api/client";
-import type { HealthStatus } from "./api/types";
+import type { FolderName, HealthStatus } from "./api/types";
 import { GalaxyBackground, type GalaxyDepth } from "./components/GalaxyBackground";
 import { TabBar, type Tab } from "./components/TabBar";
 import { HomePage } from "./pages/HomePage";
-import { ComingNext } from "./pages/ComingNext";
+import { SearchPage } from "./pages/SearchPage";
+import { FolderDetailPage, FoldersPage } from "./pages/FoldersPage";
+import { SettingsPage } from "./pages/SettingsPage";
 import contentMask from "./assets/figma/content-mask.svg";
-
-const DEPTH: Record<Tab, GalaxyDepth> = { home: 0, search: 0, settings: 0, folders: 1 };
+import searchMask from "./assets/figma/search-content-mask.svg";
 
 export default function App() {
   const [tab, setTab] = useState<Tab>("home");
+  const [folder, setFolder] = useState<FolderName | null>(null);
+  const [focusSearch, setFocusSearch] = useState(false);
+  const [galaxyOn, setGalaxyOn] = useState(true);
+  const [overlay, setOverlay] = useState<HTMLDivElement | null>(null);
   const [health, setHealth] = useState<HealthStatus | null>(null);
   const [healthError, setHealthError] = useState(false);
 
@@ -36,33 +41,55 @@ export default function App() {
     };
   }, []);
 
-  const galaxyZoom = DEPTH[tab] > 0;
+  function go(next: Tab) {
+    setFocusSearch(false);
+    setFolder(null);
+    setTab(next);
+  }
+
+  const depth: GalaxyDepth = !galaxyOn ? 0 : tab !== "folders" ? 0 : folder ? 2 : 1;
+  const zooming = depth > 0;
+  const view = tab === "folders" && folder ? `folder:${folder}` : tab;
+  const mask = tab === "search" ? searchMask : contentMask;
 
   return (
     <div className="flex h-full w-full items-center justify-center">
       <div className="relative h-full w-full max-w-[430px] overflow-hidden bg-canvas md:h-[844px] md:max-h-full md:w-[390px] md:rounded-[48px] md:border md:border-ink/10">
-        <GalaxyBackground depth={DEPTH[tab]} />
+        <GalaxyBackground depth={depth} />
 
         <main
-          className="no-scrollbar absolute inset-0 z-10 overflow-x-hidden overflow-y-auto pt-[max(58px,calc(env(safe-area-inset-top)+24px))] pb-[110px]"
-          style={{ maskImage: `url("${contentMask}")`, WebkitMaskImage: `url("${contentMask}")`, maskSize: "100% 100%", WebkitMaskSize: "100% 100%", maskMode: "luminance" }}
+          className="no-scrollbar absolute inset-0 z-10 overflow-x-hidden overflow-y-auto pt-[max(58px,calc(env(safe-area-inset-top)+24px))] pb-[118px]"
+          style={{ maskImage: `url("${mask}")`, WebkitMaskImage: `url("${mask}")`, maskSize: "100% 100%", WebkitMaskSize: "100% 100%", maskMode: "luminance" }}
         >
           <AnimatePresence mode="wait">
             <motion.div
-              key={tab}
-              initial={{ opacity: 0, y: galaxyZoom ? 8 : 0 }}
-              animate={{ opacity: 1, y: 0, transition: { duration: 0.3, delay: galaxyZoom ? 0.5 : 0, ease: "easeOut" } }}
+              key={view}
+              initial={{ opacity: 0, y: zooming ? 8 : 0 }}
+              animate={{ opacity: 1, y: 0, transition: { duration: 0.3, delay: zooming ? 0.5 : 0, ease: "easeOut" } }}
               exit={{ opacity: 0, y: -6, transition: { duration: 0.15 } }}
             >
-              {tab === "home" && <HomePage health={health} healthError={healthError} onAsk={() => setTab("search")} />}
-              {tab === "search" && <ComingNext title="Search" note="Ask your archive. Built in the next step." />}
-              {tab === "folders" && <ComingNext title="Folders" note="Seven glass fragments. Built in the next step." />}
-              {tab === "settings" && <ComingNext title="Settings" note="Local AI status and placeholders. Built in a later step." />}
+              {tab === "home" && (
+                <HomePage
+                  health={health}
+                  healthError={healthError}
+                  onAsk={() => {
+                    go("search");
+                    setFocusSearch(true);
+                  }}
+                />
+              )}
+              {tab === "search" && <SearchPage autoFocus={focusSearch} overlay={overlay} />}
+              {tab === "folders" && !folder && <FoldersPage onOpen={setFolder} />}
+              {tab === "folders" && folder && <FolderDetailPage folder={folder} onBack={() => setFolder(null)} />}
+              {tab === "settings" && <SettingsPage health={health} healthError={healthError} galaxy={galaxyOn} onGalaxy={setGalaxyOn} />}
             </motion.div>
           </AnimatePresence>
         </main>
 
-        <TabBar active={tab} onChange={setTab} />
+        {/* Floating controls that must not scroll with the page (e.g. the Search input). */}
+        <div ref={setOverlay} className="pointer-events-none absolute inset-0 z-20 [&>*]:pointer-events-auto" />
+
+        <TabBar active={tab} onChange={go} />
       </div>
     </div>
   );
