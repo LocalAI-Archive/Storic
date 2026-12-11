@@ -2,7 +2,6 @@
 // `depth` drives the 3D zoom: 0 = resting (Home/Search/Settings),
 // 1 = Folders (Stage 1), 2 = Folder detail (Stage 2). Keyframes from app/README.md.
 import { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
 import galaxyUltra from "../assets/figma/galaxy-ultra.svg";
 import galaxyDeep from "../assets/figma/galaxy-deep.svg";
 import galaxyMid from "../assets/figma/galaxy-mid.svg";
@@ -48,65 +47,84 @@ export const SHARDS = [
 
 const pct = (v: number, of: number) => `${(v / of) * 100}%`;
 
+const CSS_EASE = `cubic-bezier(${EASE.join(",")})`;
+const poseStyle = (p: Pose) => ({ transform: `rotate(${p.rotate}deg) scale(${p.scale})`, opacity: p.opacity });
+
 export function GalaxyBackground({ depth = 0 }: { depth?: GalaxyDepth }) {
-  // Promote the big SVG layers to GPU textures only while they move: smooth zoom,
-  // then a crisp re-raster once the camera has settled.
-  const [moving, setMoving] = useState(false);
+  // Layers stay on their own GPU layer, so the zoom is a pure compositor animation (CSS
+  // transitions, no JS per frame). GPU layers keep the raster from when they were promoted,
+  // so once the camera settles we drop the hint for a moment to re-raster crisp at the new scale.
+  const [crisp, setCrisp] = useState(false);
   const first = useRef(true);
   useEffect(() => {
     if (first.current) {
       first.current = false;
       return;
     }
-    setMoving(true);
-    const t = setTimeout(() => setMoving(false), 900);
-    return () => clearTimeout(t);
+    let t2: ReturnType<typeof setTimeout>;
+    const t1 = setTimeout(() => {
+      setCrisp(true);
+      t2 = setTimeout(() => setCrisp(false), 120);
+    }, 800);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
   }, [depth]);
 
-  // Figma Smart Animate: 750 ms, cubic-bezier(0.22, 1, 0.36, 1). CSS rotation is clockwise,
-  // which matches Figma's negative angles in app/README.md.
-  const transition = { duration: 0.75, ease: EASE };
+  // Figma Smart Animate: 750 ms, cubic-bezier(0.22, 1, 0.36, 1). Positive CSS angles turn clockwise.
+  const transition = `transform 750ms ${CSS_EASE}, opacity 750ms ${CSS_EASE}`;
+  const layer = crisp ? "" : "will-change-transform";
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
       <div
         className="absolute inset-0"
         style={{ backgroundImage: "linear-gradient(109.11deg, #121213 7.14%, #262628 42.86%, #0e0e0f 78.57%)" }}
       />
-      <motion.div
-        className="absolute inset-0"
+      <div
+        className={`absolute inset-0 ${layer}`}
         style={{
           backgroundImage:
             "linear-gradient(112.13deg, rgba(255,255,255,0) 26.24%, rgba(255,255,255,0.13) 43.97%, rgba(255,255,255,0.07) 50.36%, rgba(255,255,255,0) 65.96%)",
+          transition,
+          ...poseStyle(BEAM[depth]),
         }}
-        initial={false}
-        animate={BEAM[depth]}
-        transition={transition}
       />
-      {LAYERS.map((layer) => (
-        <motion.img
-          key={layer.src}
-          src={layer.src}
+      {LAYERS.map((l) => (
+        <img
+          key={l.src}
+          src={l.src}
           alt=""
           draggable={false}
-          className={`absolute max-w-none ${moving ? "will-change-transform" : ""}`}
-          style={{ left: pct(-125, FRAME_W), top: pct(-98, FRAME_H), width: pct(640, FRAME_W), height: pct(1040, FRAME_H) }}
-          initial={false}
-          animate={layer.poses[depth]}
-          transition={transition}
+          decoding="sync"
+          className={`absolute max-w-none ${layer}`}
+          style={{
+            left: pct(-125, FRAME_W),
+            top: pct(-98, FRAME_H),
+            width: pct(640, FRAME_W),
+            height: pct(1040, FRAME_H),
+            transition,
+            ...poseStyle(l.poses[depth]),
+          }}
         />
       ))}
       {SHARDS.map((s) => (
-        <motion.img
+        <img
           key={s.src}
           src={s.src}
           alt=""
           draggable={false}
           className="absolute max-w-none"
-          style={{ left: pct(s.x, FRAME_W), top: pct(s.y, FRAME_H), width: s.w, height: s.h, x: "-50%", y: "-50%" }}
-          initial={false}
-          animate={{ rotate: s.r, opacity: depth === 0 ? 1 : 0 }}
-          // The page shards take over from these positions, so hide instantly on zoom-in.
-          transition={depth === 0 ? { duration: 0.2, delay: 0.55 } : { duration: 0 }}
+          style={{
+            left: pct(s.x, FRAME_W),
+            top: pct(s.y, FRAME_H),
+            width: s.w,
+            height: s.h,
+            transform: `translate(-50%, -50%) rotate(${s.r}deg)`,
+            opacity: depth === 0 ? 1 : 0,
+            // The page shards take over from these positions, so hide instantly on zoom-in.
+            transition: depth === 0 ? "opacity 200ms ease-out 550ms" : "none",
+          }}
         />
       ))}
     </div>

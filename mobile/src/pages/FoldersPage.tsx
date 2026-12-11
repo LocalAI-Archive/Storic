@@ -10,9 +10,7 @@ import { docTitle, money, sumAmounts } from "../lib/docs";
 
 // Phase 3 of the zoom: titles and rows fade in after the camera move (650–850 ms).
 const fadeIn = (i: number) => ({
-  initial: { opacity: 0, y: 6 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.25, delay: 0.55 + i * 0.03, ease: "easeOut" as const },
+  style: { animation: `fade-up 250ms ease-out ${550 + i * 30}ms both` },
 });
 
 // Hidden document shards in the galaxy band (Figma 77:2, "Doc shards layer").

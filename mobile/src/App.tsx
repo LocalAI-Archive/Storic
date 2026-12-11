@@ -8,8 +8,6 @@ import { HomePage } from "./pages/HomePage";
 import { SearchPage } from "./pages/SearchPage";
 import { FolderDetailPage, FoldersPage } from "./pages/FoldersPage";
 import { SettingsPage } from "./pages/SettingsPage";
-import contentMask from "./assets/figma/content-mask.svg";
-import searchMask from "./assets/figma/search-content-mask.svg";
 
 export default function App() {
   const [tab, setTab] = useState<Tab>("home");
@@ -50,7 +48,11 @@ export default function App() {
   const depth: GalaxyDepth = !galaxyOn ? 0 : tab !== "folders" ? 0 : folder ? 2 : 1;
   const zooming = depth > 0;
   const view = tab === "folders" && folder ? `folder:${folder}` : tab;
-  const mask = tab === "search" ? searchMask : contentMask;
+  // Figma "Fade mask": content fades out over ~34 px right above the tab bar (Search: above the
+  // floating input) and under the status bar. Alpha gradients in px, so it fits every screen height.
+  const bottomEdge = `calc(max(16px, env(safe-area-inset-bottom)) + ${tab === "search" ? 145 : 64}px)`;
+  const topEdge = "max(28px, env(safe-area-inset-top))";
+  const mask = `linear-gradient(to bottom, transparent ${topEdge}, #000 calc(${topEdge} + 26px), #000 calc(100% - ${bottomEdge} - 40px), rgba(0,0,0,0.75) calc(100% - ${bottomEdge} - 26px), rgba(0,0,0,0.3) calc(100% - ${bottomEdge} - 12px), transparent calc(100% - ${bottomEdge}))`;
 
   return (
     <div className="flex h-full w-full items-center justify-center">
@@ -59,7 +61,7 @@ export default function App() {
 
         <main
           className="no-scrollbar absolute inset-0 z-10 overflow-x-hidden overflow-y-auto pt-[max(58px,calc(env(safe-area-inset-top)+24px))] pb-[118px]"
-          style={{ maskImage: `url("${mask}")`, WebkitMaskImage: `url("${mask}")`, maskSize: "100% 100%", WebkitMaskSize: "100% 100%", maskMode: "luminance" }}
+          style={{ maskImage: mask, WebkitMaskImage: mask }}
         >
           <AnimatePresence mode="wait">
             <motion.div
