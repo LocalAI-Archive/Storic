@@ -16,7 +16,7 @@ Keep the video at 70 seconds or less. Each extra second comes out of the metrics
 Bold words carry the stress. A slash marks a short pause.
 
 > **[Slide: who and why]**
-> What you just saw ran **on this laptop** / with **no internet**.
+> What you just saw ran **entirely on this laptop**. / **No document left it.**
 >
 > Storic is for people with paperwork they would **never upload**: households and freelancers with invoices, contracts, bank and health letters. Today they choose between a **messy Downloads folder** / and handing their documents to a **cloud AI**. With Storic, they don't have to choose.
 >
@@ -24,7 +24,7 @@ Bold words carry the stress. A slash marks a short pause.
 > We tested it on **[N] documents**. It filed **[X]** of them correctly, and only **[W]** wrong ones slipped through without a review flag. Asked in plain language, it found the right document **[X] out of [Q]** times, with the right page. Each answer takes about **[s] seconds**, running **[model]** through AMD Lemonade on a **[device]**.
 >
 > **[Slide: name, team, QR]**
-> Storic. Your paperwork, **filed and found**, / without leaving your computer. We're Robin, Julius, Amir and Nodir. Thank you.
+> Storic. Your paperwork, **filed and found**, / without leaving your computer. We're Robin, Julius, Almir and Nodir. Thank you.
 
 - If a number is weak or missing at 17:00, drop its sentence. Never round a number up.
 - Keep the wrong-but-auto-filed count. It answers the accuracy question before the jury asks it.
@@ -50,7 +50,7 @@ If asked about Tailscale: its coordination server sees which devices connect, bu
 - **Plan B:** if the video does not play, show the product and metrics slides with screenshots and narrate the use case in one sentence, then continue with the live script.
 
 ## Roles on stage
-Speaker and timekeeper: Nodir · Video and slides operator: _…_ · Tech lead (Q&A): Robin · Accuracy questions: Amir
+Speaker and timekeeper: Nodir · Video and slides operator: _…_ · Tech lead (Q&A): Robin · Accuracy questions: Almir
 
 ## Rehearsal log
 | Run | Duration | What to cut |

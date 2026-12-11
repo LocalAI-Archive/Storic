@@ -76,10 +76,10 @@ updated: 2026-12-10
 ## Team
 | Person | Role | Folder / branch |
 |---|---|---|
-| Robin | Backend, Lemonade integration, merges into `main` | `backend/`, `backend` |
+| Robin | Backend, Lemonade integration, merges into `main`, platform submission | `backend/`, `backend` |
 | Julius | Frontend (React + TypeScript + Vite), Windows demo laptop, pitch, slides | `app/`, `frontend` |
-| Amir | Prompts & quality gates: test data, scoring, [[quality-report\|quality report]] | `backend/prompts/`, `testdata/`, `prompts` |
-| Nodir | Pitch & demo, timekeeper, submission | `demo/`, `README.md`, `demo` |
+| Almir | Prompts & quality gates: test data, scoring, [[quality-report\|quality report]] | `backend/prompts/`, `testdata/`, `prompts` |
+| Nodir | Pitch & demo, timekeeper, final demo video and pitch deck | `demo/`, `README.md`, `demo` |
 
 ## Tech (details: [[decisions|Decisions]])
 - Python 3.12 (`py -3.12`) & Node.js 24 (`npm.cmd` in Windows PowerShell), project in `C:\dev\localhack-team`.

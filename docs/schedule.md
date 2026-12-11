@@ -12,6 +12,6 @@ The [organizer's listing](https://luma.com/5lklw2of) gives a **12:00–18:00 bui
 | 16:30 | Feature freeze. Fix only demo blockers. | All |
 | 16:30–17:10 | Offline rehearsal using the demo commit, record backup video, export slides | Julius + demo lead |
 | 17:10–17:30 | Rehearse with a stopwatch and exercise the video fallback | Speaker + operator |
-| By 17:40 | Submit repo and slides and/or video | Demo lead |
+| By 17:40 | Submit repo, slides and video on the platform | Robin (team owner) |
 
 Merge small working steps into `main` during the event. If the filing or search milestone slips, prioritize the complete text-PDF flow over enhancements to the folder view or visual design. Photos, deadlines, Android, Docker, model selection, and advanced animation are post-demo work.
