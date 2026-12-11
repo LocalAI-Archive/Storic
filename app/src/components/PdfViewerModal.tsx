@@ -16,6 +16,17 @@ interface PdfViewerModalProps {
   onClose: () => void;
 }
 
+function buildPdfSrc(rawUrl: string, page?: number): string {
+  try {
+    const parsed = new URL(rawUrl);
+    parsed.hash = page && page > 0 ? `page=${Math.floor(page)}` : '';
+    return parsed.toString();
+  } catch {
+    const base = rawUrl.split('#')[0];
+    return page && page > 0 ? `${base}#page=${Math.floor(page)}` : base;
+  }
+}
+
 export function PdfViewerModal({ target, onClose }: PdfViewerModalProps) {
   useEffect(() => {
     if (!target) return;
@@ -28,7 +39,7 @@ export function PdfViewerModal({ target, onClose }: PdfViewerModalProps) {
 
   if (!target) return null;
 
-  const iframeSrc = target.page && target.page > 0 ? `${target.url}#page=${target.page}` : target.url;
+  const iframeSrc = buildPdfSrc(target.url, target.page);
 
   return (
     <div

@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'framer-motion';
 import {
   AUTO_FILE_CONFIDENCE_THRESHOLD,
   FLAT_FOLDERS,
@@ -40,6 +40,8 @@ export default function App() {
   const [activeView, setActiveView] = useState<ActiveView>({ type: 'home' });
   const [galaxyZoomEnabled, setGalaxyZoomEnabled] = useState(true);
   const [lastTransitionWasZoom, setLastTransitionWasZoom] = useState(false);
+  const prefersReducedMotion = Boolean(useReducedMotion());
+  const effectiveZoomEnabled = galaxyZoomEnabled && !prefersReducedMotion;
 
   const [health, setHealth] = useState<HealthStatus | null>(null);
   const [healthOffline, setHealthOffline] = useState(false);
@@ -59,33 +61,29 @@ export default function App() {
           filed: INITIAL_SHOWCASE_FILED,
           warnings: [],
           durationS: 3.2,
-          isShowcase: true,
           warrantyUntil: '2027-03-14',
         }
       : { kind: 'idle' }
   );
 
   const [searchTurns, setSearchTurns] = useState<SearchTurn[]>([]);
-  const [isAsking, setIsAsking] = useState(false);
+  const [pendingAsks, setPendingAsks] = useState(0);
   const [pdfTarget, setPdfTarget] = useState<PdfViewerTarget | null>(null);
 
-  const refreshHealth = useCallback(async () => {
-    setIsCheckingHealth(true);
-    const res = await getHealth();
-    setIsCheckingHealth(false);
-    setLastHealthCheckAt(
-      new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
-    );
-    if (res.ok && res.result) {
-      setHealth(res.result);
-      setHealthOffline(!res.result.lemonade_reachable);
-    } else {
-      setHealthOffline(true);
-    }
-  }, []);
+  const healthSeqRef = useRef(0);
+  const archiveSeqRef = useRef(0);
+  const uploadSeqRef = useRef(0);
+  const uploadInFlightRef = useRef(false);
+  const pendingAsksRef = useRef(0);
+  const wasOfflineRef = useRef(false);
 
-  const refreshArchive = useCallback(async () => {
+  const isAsking = pendingAsks > 0;
+
+  const refreshArchive = useCallback(async (retriesLeft = 0): Promise<boolean> => {
+    const seq = ++archiveSeqRef.current;
     const [foldersRes, docsRes] = await Promise.all([listFolders(), listDocuments()]);
+    if (seq !== archiveSeqRef.current) return false;
+
     if (foldersRes.ok && foldersRes.result) {
       setFolders(foldersRes.result.folders);
       setTotalDocuments(foldersRes.result.total_documents);
@@ -93,12 +91,62 @@ export default function App() {
     if (docsRes.ok && docsRes.result) {
       setDocuments(docsRes.result.documents);
     }
+
+    const succeeded = Boolean(foldersRes.ok && docsRes.ok);
+    if (!succeeded && retriesLeft > 0) {
+      await new Promise((resolve) => window.setTimeout(resolve, 1_000));
+      if (seq === archiveSeqRef.current) {
+        return refreshArchive(retriesLeft - 1);
+      }
+    }
+    return succeeded;
   }, []);
+
+  const refreshHealth = useCallback(async () => {
+    const seq = ++healthSeqRef.current;
+    setIsCheckingHealth(true);
+    const res = await getHealth();
+    if (seq !== healthSeqRef.current) return;
+
+    setIsCheckingHealth(false);
+    setLastHealthCheckAt(
+      new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+    );
+    if (res.ok && res.result) {
+      const recovered = wasOfflineRef.current;
+      wasOfflineRef.current = !res.result.lemonade_reachable;
+      setHealth(res.result);
+      setHealthOffline(!res.result.lemonade_reachable);
+      if (recovered && res.result.lemonade_reachable) {
+        void refreshArchive(1);
+      }
+    } else {
+      wasOfflineRef.current = true;
+      setHealthOffline(true);
+    }
+  }, [refreshArchive]);
 
   useEffect(() => {
     void refreshHealth();
-    void refreshArchive();
+    void refreshArchive(3);
   }, [refreshHealth, refreshArchive]);
+
+  // Prevent files dropped outside the upload zone from navigating the Electron/browser window.
+  useEffect(() => {
+    const preventDropNavigation = (e: globalThis.DragEvent) => {
+      e.preventDefault();
+    };
+    window.addEventListener('dragover', preventDropNavigation);
+    window.addEventListener('drop', preventDropNavigation);
+    return () => {
+      window.removeEventListener('dragover', preventDropNavigation);
+      window.removeEventListener('drop', preventDropNavigation);
+    };
+  }, []);
+
+  const handleClosePdf = useCallback(() => {
+    setPdfTarget(null);
+  }, []);
 
   const handleOpenPdf = useCallback(
     (target: Omit<PdfViewerTarget, 'url'>) => {
@@ -115,60 +163,74 @@ export default function App() {
 
   const handleUploadFile = useCallback(
     async (file: File) => {
+      if (uploadInFlightRef.current) return;
+      uploadInFlightRef.current = true;
+      const seq = ++uploadSeqRef.current;
       setUploadState({ kind: 'analyzing', originalFilename: file.name });
 
-      const analyzeRes = await analyzeDocument(file);
-      if (!analyzeRes.ok || !analyzeRes.result) {
-        setUploadState({
-          kind: 'error',
-          originalFilename: file.name,
-          code: analyzeRes.error?.code || 'invalid_input',
-          message:
-            analyzeRes.error?.message ||
-            "Attic couldn't read this PDF. Upload an unlocked PDF with selectable text.",
+      try {
+        const analyzeRes = await analyzeDocument(file);
+        if (seq !== uploadSeqRef.current) return;
+
+        if (!analyzeRes.ok || !analyzeRes.result) {
+          setUploadState({
+            kind: 'error',
+            originalFilename: file.name,
+            code: analyzeRes.error?.code || 'invalid_input',
+            message:
+              analyzeRes.error?.message ||
+              "Storic couldn't read this PDF. Upload an unlocked PDF with selectable text.",
+          });
+          return;
+        }
+
+        const analysis = analyzeRes.result;
+        const qualityStatus = analysis.quality?.status ?? 'green';
+        const shouldAutoFile =
+          analysis.confidence >= AUTO_FILE_CONFIDENCE_THRESHOLD && qualityStatus !== 'red';
+
+        if (!shouldAutoFile) {
+          setUploadState({
+            kind: 'needs-review',
+            analysis,
+            warnings: analyzeRes.warnings,
+            durationS: analyzeRes.meta.duration_s ?? null,
+          });
+          return;
+        }
+
+        const fileRes = await fileDocument({
+          upload_id: analysis.upload_id,
+          filename: analysis.suggested_filename,
+          folder: analysis.suggested_folder,
         });
-        return;
-      }
+        if (seq !== uploadSeqRef.current) return;
 
-      const analysis = analyzeRes.result;
-      const shouldAutoFile =
-        analysis.confidence >= AUTO_FILE_CONFIDENCE_THRESHOLD &&
-        analysis.quality.status !== 'red';
+        if (!fileRes.ok || !fileRes.result) {
+          // Preserve staged analysis so the user can edit filename/folder and retry without re-uploading.
+          setUploadState({
+            kind: 'needs-review',
+            analysis,
+            warnings: analyzeRes.warnings,
+            durationS: analyzeRes.meta.duration_s ?? null,
+            fileError: fileRes.error?.message || 'Could not auto-file the analyzed document.',
+          });
+          return;
+        }
 
-      if (!shouldAutoFile) {
         setUploadState({
-          kind: 'needs-review',
+          kind: 'auto-filed',
           analysis,
-          warnings: analyzeRes.warnings,
+          filed: fileRes.result,
+          warnings: [...analyzeRes.warnings, ...fileRes.warnings],
           durationS: analyzeRes.meta.duration_s ?? null,
         });
-        return;
+        await refreshArchive();
+      } finally {
+        if (seq === uploadSeqRef.current) {
+          uploadInFlightRef.current = false;
+        }
       }
-
-      const fileRes = await fileDocument({
-        upload_id: analysis.upload_id,
-        filename: analysis.suggested_filename,
-        folder: analysis.suggested_folder,
-      });
-
-      if (!fileRes.ok || !fileRes.result) {
-        setUploadState({
-          kind: 'error',
-          originalFilename: file.name,
-          code: fileRes.error?.code || 'file_error',
-          message: fileRes.error?.message || 'Could not auto-file the analyzed document.',
-        });
-        return;
-      }
-
-      setUploadState({
-        kind: 'auto-filed',
-        analysis,
-        filed: fileRes.result,
-        warnings: [...analyzeRes.warnings, ...fileRes.warnings],
-        durationS: analyzeRes.meta.duration_s ?? null,
-      });
-      await refreshArchive();
     },
     [refreshArchive]
   );
@@ -176,22 +238,26 @@ export default function App() {
   const handleConfirmNeedsReview = useCallback(
     async (uploadId: string, filename: string, folder: FolderName) => {
       if (uploadState.kind !== 'needs-review') return;
+      const snapshot = uploadState;
+      const seq = uploadSeqRef.current;
+
       const fileRes = await fileDocument({ upload_id: uploadId, filename, folder });
+      if (seq !== uploadSeqRef.current) return;
+
       if (!fileRes.ok || !fileRes.result) {
         setUploadState({
-          kind: 'error',
-          originalFilename: uploadState.analysis.original_filename,
-          code: fileRes.error?.code || 'file_error',
-          message: fileRes.error?.message || 'Could not file the document.',
+          ...snapshot,
+          fileError: fileRes.error?.message || 'Could not file the document.',
         });
         return;
       }
+
       setUploadState({
         kind: 'auto-filed',
-        analysis: uploadState.analysis,
+        analysis: snapshot.analysis,
         filed: fileRes.result,
-        warnings: [...uploadState.warnings, ...fileRes.warnings],
-        durationS: uploadState.durationS,
+        warnings: [...snapshot.warnings, ...fileRes.warnings],
+        durationS: snapshot.durationS,
       });
       await refreshArchive();
     },
@@ -208,8 +274,7 @@ export default function App() {
       if (!res.ok || !res.result) {
         return {
           ok: false,
-          message:
-            res.error?.message || 'Could not update the filed document.',
+          message: res.error?.message || 'Could not update the filed document.',
         };
       }
 
@@ -231,33 +296,39 @@ export default function App() {
   );
 
   const handleAsk = useCallback(async (question: string) => {
+    const trimmed = question.trim();
+    if (!trimmed) return;
     const turnId = `turn_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-    setIsAsking(true);
+    pendingAsksRef.current += 1;
+    setPendingAsks(pendingAsksRef.current);
     setSearchTurns((prev) => [
       ...prev,
-      { id: turnId, question, answer: null, sources: [] },
+      { id: turnId, question: trimmed, answer: null, sources: [] },
     ]);
 
-    const res = await askArchive(question);
-    setIsAsking(false);
-
-    setSearchTurns((prev) =>
-      prev.map((turn) => {
-        if (turn.id !== turnId) return turn;
-        if (!res.ok || !res.result) {
+    try {
+      const res = await askArchive(trimmed);
+      setSearchTurns((prev) =>
+        prev.map((turn) => {
+          if (turn.id !== turnId) return turn;
+          if (!res.ok || !res.result) {
+            return {
+              ...turn,
+              error: res.error?.message || "Storic couldn't search the archive. Try again.",
+            };
+          }
           return {
             ...turn,
-            error: res.error?.message || "Attic couldn't search the archive. Try again.",
+            answer: res.result.answer,
+            sources: res.result.sources,
+            durationS: res.meta.duration_s ?? null,
           };
-        }
-        return {
-          ...turn,
-          answer: res.result.answer,
-          sources: res.result.sources,
-          durationS: res.meta.duration_s ?? null,
-        };
-      })
-    );
+        })
+      );
+    } finally {
+      pendingAsksRef.current = Math.max(0, pendingAsksRef.current - 1);
+      setPendingAsks(pendingAsksRef.current);
+    }
   }, []);
 
   const navigateTo = useCallback(
@@ -276,7 +347,7 @@ export default function App() {
 
       const crossesFolderBoundary =
         (activeView.type === 'folder') !== (nextView.type === 'folder');
-      setLastTransitionWasZoom(galaxyZoomEnabled && crossesFolderBoundary);
+      setLastTransitionWasZoom(effectiveZoomEnabled && crossesFolderBoundary);
 
       if (nextSelectedDocId !== undefined) {
         setSelectedDocId(nextSelectedDocId);
@@ -287,11 +358,12 @@ export default function App() {
 
       setActiveView(nextView);
     },
-    [activeView, documents, galaxyZoomEnabled]
+    [activeView, documents, effectiveZoomEnabled]
   );
 
   const handleQuickAsk = useCallback(
     (question: string) => {
+      if (pendingAsksRef.current > 0) return;
       navigateTo({ type: 'search' });
       void handleAsk(question);
     },
@@ -307,6 +379,7 @@ export default function App() {
 
   const handleAskAboutDoc = useCallback(
     (doc: DocumentListItem) => {
+      if (pendingAsksRef.current > 0) return;
       const prompt = `Summarize the key details and dates in ${doc.filename}.`;
       navigateTo({ type: 'search' });
       void handleAsk(prompt);
@@ -315,7 +388,7 @@ export default function App() {
   );
 
   const isFolderView = activeView.type === 'folder';
-  const selfChoreographedEntry = isFolderView && galaxyZoomEnabled;
+  const isZoomFolderEntry = isFolderView && lastTransitionWasZoom && effectiveZoomEnabled;
   const viewKey =
     activeView.type === 'folder' ? `folder:${activeView.folder}` : activeView.type;
   const activeFolderCount =
@@ -324,115 +397,124 @@ export default function App() {
       : 0;
 
   return (
-    <div
-      id="desktop-frame"
-      className="relative flex h-screen w-screen overflow-hidden bg-[#0F0F11] p-3 text-[#F2F0EC]"
-    >
-      <GalaxyBackground
-        zoomed={isFolderView}
-        enabled={galaxyZoomEnabled}
-        transitionDelay={0.16}
-      />
+    <MotionConfig reducedMotion="user">
+      <div
+        id="desktop-frame"
+        className="relative flex h-screen w-screen overflow-hidden bg-[#0F0F11] p-3 text-[#F2F0EC]"
+      >
+        <GalaxyBackground
+          zoomed={isFolderView}
+          enabled={effectiveZoomEnabled}
+          transitionDelay={0.17}
+        />
 
-      <Sidebar
-        activeView={activeView}
-        folders={folders}
-        health={health}
-        healthOffline={healthOffline}
-        onNavigate={(view) => navigateTo(view)}
-      />
+        <Sidebar
+          activeView={activeView}
+          folders={folders}
+          health={health}
+          healthOffline={healthOffline}
+          onNavigate={(view) => navigateTo(view)}
+        />
 
-      <main className="relative z-10 flex min-w-0 flex-1 flex-col overflow-hidden">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={viewKey}
-            initial={selfChoreographedEntry ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
-            animate={
-              selfChoreographedEntry
-                ? { opacity: 1, y: 0 }
-                : {
-                    opacity: 1,
-                    y: 0,
-                    transition: {
-                      duration: 0.34,
-                      delay: lastTransitionWasZoom ? 0.48 : 0.06,
-                      ease: [0.22, 1, 0.36, 1],
-                    },
-                  }
-            }
-            exit={{
-              opacity: 0,
-              y: -8,
-              transition: {
-                duration: 0.18,
-                ease: 'easeInOut',
-              },
-            }}
-            className={`h-full w-full ${
-              activeView.type === 'search' ? 'overflow-hidden' : 'mask-scroll-bottom overflow-y-auto'
-            }`}
-          >
-            {activeView.type === 'home' && (
-              <HomePage
-                totalDocuments={totalDocuments}
-                recentDocuments={documents}
-                deadlines={USE_MOCK ? MOCK_DEADLINES : []}
-                uploadState={uploadState}
-                onQuickAsk={handleQuickAsk}
-                onUploadFile={(file) => {
-                  void handleUploadFile(file);
-                }}
-                onConfirmNeedsReview={handleConfirmNeedsReview}
-                onUpdateFiledDocument={handleUpdateFiledDocument}
-                onOpenPdf={handleOpenPdf}
-              />
-            )}
+        <main className="relative z-10 flex min-w-0 flex-1 flex-col overflow-hidden">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={viewKey}
+              initial={isZoomFolderEntry ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
+              animate={
+                isZoomFolderEntry
+                  ? { opacity: 1, y: 0 }
+                  : {
+                      opacity: 1,
+                      y: 0,
+                      transition: {
+                        duration: 0.28,
+                        delay: lastTransitionWasZoom && effectiveZoomEnabled ? 0.26 : 0.04,
+                        ease: [0.22, 1, 0.36, 1],
+                      },
+                    }
+              }
+              exit={{
+                opacity: 0,
+                y: -6,
+                transition: {
+                  duration: 0.13,
+                  ease: 'easeInOut',
+                },
+              }}
+              className={`h-full w-full ${
+                activeView.type === 'search' ? 'overflow-hidden' : 'overflow-y-auto'
+              }`}
+            >
+              {activeView.type === 'home' && (
+                <HomePage
+                  totalDocuments={totalDocuments}
+                  recentDocuments={documents}
+                  deadlines={USE_MOCK ? MOCK_DEADLINES : []}
+                  uploadState={uploadState}
+                  onQuickAsk={handleQuickAsk}
+                  onUploadFile={(file) => {
+                    void handleUploadFile(file);
+                  }}
+                  onConfirmNeedsReview={handleConfirmNeedsReview}
+                  onUpdateFiledDocument={handleUpdateFiledDocument}
+                  onOpenPdf={handleOpenPdf}
+                />
+              )}
 
-            {activeView.type === 'search' && (
-              <SearchPage
-                turns={searchTurns}
-                isAsking={isAsking}
-                onAsk={handleAsk}
-                onOpenPdf={handleOpenPdf}
-                onShowInFolder={handleShowInFolder}
-              />
-            )}
+              {activeView.type === 'search' && (
+                <SearchPage
+                  turns={searchTurns}
+                  isAsking={isAsking}
+                  onAsk={handleAsk}
+                  onOpenPdf={handleOpenPdf}
+                  onShowInFolder={handleShowInFolder}
+                />
+              )}
 
-            {activeView.type === 'folder' && (
-              <FoldersPage
-                folder={activeView.folder}
-                folderCount={activeFolderCount}
-                documents={documents}
-                selectedDocId={selectedDocId}
-                isUploading={uploadState.kind === 'analyzing'}
-                animateEntry={galaxyZoomEnabled}
-                onSelectDoc={setSelectedDocId}
-                onOpenPdf={handleOpenPdf}
-                onAskAboutDoc={handleAskAboutDoc}
-                onUploadFile={(file) => {
-                  navigateTo({ type: 'home' });
-                  void handleUploadFile(file);
-                }}
-              />
-            )}
+              {activeView.type === 'folder' && (
+                <FoldersPage
+                  folder={activeView.folder}
+                  folderCount={activeFolderCount}
+                  documents={documents}
+                  selectedDocId={selectedDocId}
+                  isUploading={uploadState.kind === 'analyzing'}
+                  animateEntry={isZoomFolderEntry}
+                  onSelectDoc={setSelectedDocId}
+                  onOpenPdf={handleOpenPdf}
+                  onAskAboutDoc={handleAskAboutDoc}
+                  onUploadFile={(file) => {
+                    navigateTo({ type: 'home' });
+                    void handleUploadFile(file);
+                  }}
+                />
+              )}
 
-            {activeView.type === 'settings' && (
-              <SettingsPage
-                health={health}
-                healthOffline={healthOffline}
-                lastHealthCheckAt={lastHealthCheckAt}
-                isCheckingHealth={isCheckingHealth}
-                totalDocuments={totalDocuments}
-                galaxyZoomEnabled={galaxyZoomEnabled}
-                onToggleGalaxyZoom={() => setGalaxyZoomEnabled((prev) => !prev)}
-                onRefreshHealth={refreshHealth}
-              />
-            )}
-          </motion.div>
-        </AnimatePresence>
-      </main>
+              {activeView.type === 'settings' && (
+                <SettingsPage
+                  health={health}
+                  healthOffline={healthOffline}
+                  lastHealthCheckAt={lastHealthCheckAt}
+                  isCheckingHealth={isCheckingHealth}
+                  totalDocuments={totalDocuments}
+                  galaxyZoomEnabled={galaxyZoomEnabled}
+                  onToggleGalaxyZoom={() => setGalaxyZoomEnabled((prev) => !prev)}
+                  onRefreshHealth={refreshHealth}
+                />
+              )}
+            </motion.div>
+          </AnimatePresence>
 
-      <PdfViewerModal target={pdfTarget} onClose={() => setPdfTarget(null)} />
-    </div>
+          {activeView.type !== 'search' && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-16 bg-gradient-to-t from-[#0F0F11] to-transparent"
+            />
+          )}
+        </main>
+
+        <PdfViewerModal target={pdfTarget} onClose={handleClosePdf} />
+      </div>
+    </MotionConfig>
   );
 }
