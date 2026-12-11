@@ -37,3 +37,4 @@ Start logging event work at the organizer's build start on Fri 11 Dec 2026. Reco
 | 14:40 | Robin | Build filenames from normalized dates, senders and subjects. Added consecutive-upload and German naming regression tests. All 129 offline tests passed on Linux with mocked inference. | backend/, tests/ |
 | 14:42 | Robin | Render PDFs locally with pinned PDF.js in the modal and Electron preview window. Linux Electron pixel checks passed on a filed two-page fixture, along with TypeScript and Vite build. Windows and live model pending. | app/ |
 | 14:44 | Robin | Integrated the invoice test sets from main and preserved both log entries before submitting the naming and preview fixes. | docs/hackathon-log.md |
+| 15:02 | Robin | Check extracted values against PDF text, show matched fields and pause auto-filing on warnings. Nine focused tests passed. All 42 supplied values were found across 14 text fixtures. | backend/, app/, tests/ |

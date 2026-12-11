@@ -9,7 +9,7 @@ from uuid import uuid4
 
 from pydantic import ValidationError
 
-from . import db, local_ai, pdf_extract, quality_checked, storage, xml_extract
+from . import db, evidence, local_ai, pdf_extract, quality_checked, storage, xml_extract
 from . import prompts_default as prompts
 from .schemas import (
     ALLOWED_FOLDERS, DOC_TYPE_TO_FOLDER, DocumentAnalysis, DocumentList,
@@ -22,7 +22,7 @@ def get_health() -> Response[HealthStatus]:
     return Response(result=local_ai.check_health())
 
 
-def _quality(fields: dict, checks=None) -> DocumentQuality:
+def _quality(fields: dict, checks=None, pages=None) -> DocumentQuality:
     missing = []
     if fields["doc_type"] in ("invoice", "receipt"):
         missing = [k for k in ("sender", "date", "amount", "currency")
@@ -33,10 +33,25 @@ def _quality(fields: dict, checks=None) -> DocumentQuality:
         net, vat, gross = (Decimal(str(value)) for value in totals)
         if all(n.is_finite() for n in (net, vat, gross)):
             math_ok = abs(net + vat - gross) <= Decimal("0.02")
-    warn = bool(missing) or math_ok is False or any(c.status == "yellow" for c in checks or [])
-    return DocumentQuality(status="yellow" if warn else "green", image_checks=checks,
-                           missing_fields=missing, math_ok=math_ok,
-                           message="Please review the extracted fields." if warn else None)
+    matches = evidence.check_fields(fields, pages) if pages else None
+    issues = []
+    if missing:
+        issues.append("Missing: " + ", ".join(missing) + ".")
+    if matches is not None:
+        unsupported = [key for key, found in matches.items() if not found]
+        if unsupported:
+            issues.append("Not found in PDF text: " + ", ".join(unsupported) + ".")
+        if not matches and not missing:
+            issues.append("No extracted fields could be checked against the PDF.")
+        if fields["suggested_folder"] != DOC_TYPE_TO_FOLDER[fields["doc_type"]] and fields["doc_type"] not in ("other", "letter"):
+            issues.append("The folder and document type disagree.")
+    if math_ok is False:
+        issues.append("The invoice totals do not add up.")
+    if any(c.status == "yellow" for c in checks or []):
+        issues.append("Check image quality.")
+    return DocumentQuality(status="yellow" if issues else "green", image_checks=checks,
+                           field_matches=matches, missing_fields=missing, math_ok=math_ok,
+                           message=" ".join(issues) or None)
 
 
 def analyze_document(path: Path, original_filename: str | None = None) -> Response[DocumentAnalysis]:
@@ -155,7 +170,7 @@ def _stage(data, name, pages, warnings, fields, meta=None, checks=None, *, text_
         fields["date"] = _normalize_date(fields.get("date"))
         suggested = _suggest_filename(fields, suffix)
         fields.update(upload_id="upl_" + uuid4().hex, original_filename=name,
-                      suggested_filename=suggested, quality=_quality(fields, checks))
+                      suggested_filename=suggested, quality=_quality(fields, checks, pages if text_pdf else None))
         if text_pdf:
             for key in ("net_amount", "vat_amount", "gross_amount", "invoice_number"):
                 fields.pop(key, None)

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type DragEvent, type FormEvent } from 'react';
 import {
-  AUTO_FILE_CONFIDENCE_THRESHOLD,
   FLAT_FOLDERS,
   type DeadlineItem,
   type DocumentAnalysis,
@@ -415,21 +414,7 @@ export function HomePage({
                     Why: {uploadState.analysis.reason}
                   </p>
 
-                  {/* Confidence bar */}
-                  <div className="flex items-center gap-2">
-                    <span className="text-[12px] text-[#BDB9B3]">Confidence</span>
-                    <div className="h-[6px] w-[120px] overflow-hidden rounded-[3px] bg-[#F2F0EC]/30">
-                      <div
-                        className="h-full rounded-[3px] bg-[#D6BE96]"
-                        style={{
-                          width: `${Math.max(8, Math.min(100, Math.round(uploadState.analysis.confidence * 100)))}%`,
-                        }}
-                      />
-                    </div>
-                    <span className="text-[12px] font-semibold text-[#F2F0EC]">
-                      {Math.round(uploadState.analysis.confidence * 100)} %
-                    </span>
-                  </div>
+                  <FieldChecks analysis={uploadState.analysis} />
                 </div>
               </div>
 
@@ -539,10 +524,7 @@ export function HomePage({
                 >
                   Needs review
                 </span>
-                <span className="text-[13px] text-[#BDB9B3]">
-                  Confidence {Math.round(uploadState.analysis.confidence * 100)} % (below{' '}
-                  {Math.round(AUTO_FILE_CONFIDENCE_THRESHOLD * 100)} % auto-file threshold)
-                </span>
+                <FieldChecks analysis={uploadState.analysis} />
               </div>
 
               {uploadState.fileError && (
@@ -691,5 +673,17 @@ export function HomePage({
         </div>
       </div>
     </div>
+  );
+}
+
+function FieldChecks({ analysis }: { analysis: DocumentAnalysis }) {
+  const checks = Object.entries(analysis.quality?.field_matches ?? {});
+  if (!checks.length) return null;
+  const matched = checks.filter(([, found]) => found).map(([field]) => field);
+  return (
+    <p className="text-[13px] text-[#BDB9B3]">
+      {matched.length} of {checks.length} values found in PDF text
+      {matched.length > 0 && " · " + matched.join(", ")}
+    </p>
   );
 }

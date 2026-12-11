@@ -52,6 +52,7 @@ class PageQuality(BaseModel):
 
 
 class DocumentQuality(BaseModel):
+    field_matches: dict[str, bool] | None = None
     status: Literal["green", "yellow"]
     image_checks: list[PageQuality] | None = None
     missing_fields: list[str] = Field(default_factory=list)

@@ -187,7 +187,7 @@ export default function App() {
         const analysis = analyzeRes.result;
         const qualityStatus = analysis.quality?.status ?? 'green';
         const shouldAutoFile =
-          analysis.confidence >= AUTO_FILE_CONFIDENCE_THRESHOLD && qualityStatus !== 'red';
+          analysis.confidence >= AUTO_FILE_CONFIDENCE_THRESHOLD && qualityStatus === 'green';
 
         if (!shouldAutoFile) {
           setUploadState({
