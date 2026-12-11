@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { api, ApiFailure } from "../api/client";
@@ -20,8 +20,22 @@ const FOLLOW_UPS = ["When does the warranty end?", "Show all invoices from this 
 const glass = "border border-ink/9 bg-glass/78";
 let nextId = 1;
 
+// The conversation lives outside the component, so it survives switching tabs and an answer
+// that arrives while another tab is open still lands in the thread.
+let thread: Turn[] = [];
+const listeners = new Set<() => void>();
+function setThread(update: (t: Turn[]) => Turn[]) {
+  thread = update(thread);
+  listeners.forEach((l) => l());
+}
+function subscribe(l: () => void) {
+  listeners.add(l);
+  return () => listeners.delete(l);
+}
+
 export function SearchPage({ autoFocus, overlay }: { autoFocus?: boolean; overlay: HTMLElement | null }) {
-  const [turns, setTurns] = useState<Turn[]>([]);
+  const turns = useSyncExternalStore(subscribe, () => thread);
+  const setTurns = setThread;
   const [draft, setDraft] = useState("");
   const busy = turns.some((t) => t.role === "thinking");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -152,7 +166,6 @@ function Answer({ data }: { data: SearchAnswer }) {
               </p>
             </div>
           </div>
-          <p className="rounded-[10px] bg-ink/14 px-2.5 py-2 text-xs leading-[1.4] text-ink">… {s.snippet} …</p>
           <a
             href={`${api.fileUrl(s.document_id)}#page=${s.page}`}
             target="_blank"
