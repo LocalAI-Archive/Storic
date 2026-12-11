@@ -1,5 +1,5 @@
 """Public desktop API and safe, displayable errors."""
-from typing import Generic, Literal, TypeVar
+from typing import Annotated, Generic, Literal, TypeVar
 
 from pydantic import BaseModel, ConfigDict, Field, FiniteFloat
 
@@ -52,6 +52,7 @@ class PageQuality(BaseModel):
 
 
 class DocumentQuality(BaseModel):
+    field_matches: dict[str, bool] | None = None
     status: Literal["green", "yellow"]
     image_checks: list[PageQuality] | None = None
     missing_fields: list[str] = Field(default_factory=list)
@@ -135,14 +136,23 @@ class DocumentList(BaseModel):
     documents: list[DocumentItem]
 
 
-class FileDocumentRequest(BaseModel):
+class EditDocumentRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    upload_id: str
     filename: str
     folder: str
 
 
+class FileDocumentRequest(EditDocumentRequest):
+    upload_id: str
+
+
+DocumentId = Annotated[str, Field(pattern=r"^doc_[a-zA-Z0-9_-]{1,64}$")]
+
+
 class AskRequest(BaseModel):
+    previous_question: str | None = Field(default=None, max_length=600)
+    previous_document_ids: list[DocumentId] = Field(default_factory=list, max_length=6)
+    document_id: DocumentId | None = None
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
     question: str = Field(min_length=1, max_length=4000)
 
