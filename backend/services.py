@@ -1,0 +1,130 @@
+"""Desktop operations shared by FastAPI and direct Python callers."""
+
+import json
+from datetime import date
+from decimal import Decimal, InvalidOperation
+from pathlib import Path, PureWindowsPath
+from uuid import uuid4
+
+from pydantic import ValidationError
+
+from . import db, local_ai, pdf_extract, storage
+from . import prompts_default as prompts
+from .schemas import (
+    ALLOWED_FOLDERS, DOC_TYPE_TO_FOLDER, DocumentAnalysis, DocumentList,
+    DocumentQuality, FiledDocument, FileError, FolderCount, FolderOverview, HealthStatus,
+    InvalidInputError, InvalidModelResponseError, Response, SearchAnswer,
+)
+
+
+def get_health() -> Response[HealthStatus]:
+    return Response(result=local_ai.check_health())
+
+
+def _quality(fields: dict) -> DocumentQuality:
+    missing = []
+    if fields["doc_type"] in ("invoice", "receipt"):
+        missing = [k for k in ("sender", "date", "amount", "currency")
+                   if fields.get(k) is None or not str(fields[k]).strip()]
+    math_ok = None
+    totals = [fields.get(k) for k in ("net_amount", "vat_amount", "gross_amount")]
+    if all(value is not None for value in totals):
+        net, vat, gross = (Decimal(str(value)) for value in totals)
+        if all(n.is_finite() for n in (net, vat, gross)):
+            math_ok = abs(net + vat - gross) <= Decimal("0.02")
+    warn = bool(missing) or math_ok is False
+    return DocumentQuality(status="yellow" if warn else "green", image_checks=None,
+                           missing_fields=missing, math_ok=math_ok,
+                           message="Please review the extracted fields." if warn else None)
+
+
+def analyze_document(path: Path, original_filename: str | None = None) -> Response[DocumentAnalysis]:
+    try:
+        with path.open("rb") as stream:
+            data = stream.read(pdf_extract.MAX_BYTES + 1)
+    except OSError:
+        raise FileError() from None
+    return analyze_bytes(data, original_filename or path.name)
+
+
+def analyze_bytes(data: bytes, filename: str) -> Response[DocumentAnalysis]:
+    name = PureWindowsPath(filename).name
+    pages, warnings = pdf_extract.extract(data, name)
+    # Keep room for the reply on the demo laptop's 6k context. Index every page.
+    text = "\n".join(f"[Page {n}] {page}" for n, page in pages.items())
+    if len(text) > 10000:
+        text = text[:7000] + "\n[...]\n" + text[-3000:]
+        warnings.append("Preview uses excerpts. All readable pages will be indexed.")
+    fields, meta = local_ai.chat_json(prompts.ANALYZE, text)
+    try:
+        kind = str(fields.get("doc_type")).lower().strip()
+        fields["doc_type"] = kind if kind in DOC_TYPE_TO_FOLDER else "other"
+        folder = fields.get("suggested_folder", DOC_TYPE_TO_FOLDER[fields["doc_type"]])
+        fields["suggested_folder"] = folder if folder in ALLOWED_FOLDERS else "Other"
+        try:
+            suggested = storage.sanitize_filename(fields.get("suggested_filename") or "")
+        except InvalidInputError:
+            suggested = "Document.pdf"
+        fields.update(upload_id="upl_" + uuid4().hex, original_filename=name,
+                      suggested_filename=suggested, quality=_quality(fields))
+        analysis = DocumentAnalysis.model_validate(fields)
+    except (ValidationError, InvalidOperation, TypeError, AttributeError) as exc:
+        raise InvalidModelResponseError() from exc
+    if analysis.quality.message:
+        warnings.append(analysis.quality.message)
+    if analysis.confidence < 0.6:
+        warnings.append("Low confidence. Review the filename and folder before filing.")
+    db.stage(data, analysis, warnings, pages)
+    return Response(result=analysis, warnings=warnings, meta=meta)
+
+
+def file_document(upload_id: str, filename: str, folder: str) -> Response[FiledDocument]:
+    return Response(result=db.file_document(upload_id, filename, folder))
+
+
+def list_folders() -> Response[FolderOverview]:
+    counts = db.folder_counts()
+    folders = [FolderCount(name=f, count=counts.get(f, 0)) for f in ALLOWED_FOLDERS]
+    return Response(result=FolderOverview(total_documents=sum(counts.values()), folders=folders))
+
+
+def list_documents(folder: str | None = None) -> Response[DocumentList]:
+    return Response(result=DocumentList(documents=db.list_documents(folder)))
+
+
+def get_document_file(document_id: str) -> tuple[Path, str]:
+    return db.get_document_file(document_id)
+
+
+def ask_archive(question: str) -> Response[SearchAnswer]:
+    question = question.strip()
+    if not question:
+        raise InvalidInputError("Enter a question.")
+    query = json.dumps({"today": date.today().isoformat(), "question": question}, ensure_ascii=False)
+    try:
+        hints, meta = local_ai.chat_json(prompts.KEYWORDS, query)
+    except InvalidModelResponseError:
+        hints, meta = {}, None
+    hits = db.search(question, hints)
+    if not hits:
+        return Response(result=SearchAnswer(answer="I couldn't find a matching document.",
+                                            sources=[]), meta=meta)
+    refs = {f"P{i}": hit for i, hit in enumerate(hits[:6], 1)}
+    passages = [dict(ref_id=key, filename=hit.filename, page=hit.page, text=hit.snippet)
+                for key, hit in refs.items()]
+    prompt = json.dumps({"question": question, "passages": passages}, ensure_ascii=False)
+    result, meta = local_ai.chat_json(prompts.ANSWER, prompt)
+    status, answer, cited = (result.get(k) for k in ("status", "answer", "cited_refs"))
+    sources = []
+    if isinstance(cited, list) and status == "answered":
+        for key in cited:
+            if isinstance(key, str):
+                hit = refs.get(key[1:-1] if key.startswith("[") and key.endswith("]") else key)
+                if hit and hit not in sources:
+                    sources.append(hit)
+    if status == "ambiguous":
+        if not isinstance(answer, str) or "?" not in answer:
+            answer = "Which seller, purchase date or model did you mean?"
+    elif not sources or not isinstance(answer, str) or not answer.strip():
+        answer, sources = "I couldn't find enough evidence in the retrieved pages.", []
+    return Response(result=SearchAnswer(answer=answer, sources=sources), meta=meta)

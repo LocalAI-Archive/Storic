@@ -18,3 +18,4 @@ Start logging event work at the organizer's build start on Fri 11 Dec 2026. Reco
 | | | | |
 | 11 Dec 2026, 12:21 CET | Robin | Added the desktop response contract and loopback-only Lemonade client. Verified health with cached Qwen on Linux CPU. | backend/__init__.py backend/config.py backend/schemas.py backend/local_ai.py |
 | 11 Dec 2026, 12:21 CET | Robin | Added bounded PDF extraction, safe filing with rollback, and page-level SQLite FTS5 search. | backend/pdf_extract.py backend/storage.py backend/db.py |
+| 11 Dec 2026, 12:21 CET | Robin | Connected seven loopback routes, preview checks, explicit filing and cited answers. Uvicorn passed five synthetic fixtures with mocked inference. | backend/api.py backend/services.py backend/prompts_default.py |
