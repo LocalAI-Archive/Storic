@@ -92,7 +92,7 @@ updated: 2026-12-10
 ## Collaboration
 - One GitHub repo for code **and** docs (`docs/` can be opened as an Obsidian vault). **Everything in the repo is in English.**
 - Julius owns `frontend` and `app/`. The backend owner works on `backend` and `backend/` from Linux and integrates into `main`.
-- Start each workstream from the latest shared `main`. Fast-forward pre-created branches that still point at the old scaffold before writing new work.
+- Follow the [team merge plan](../CONTRIBUTING.md). Check branch history before starting. Use a fresh task branch from `origin/main` if an old work branch has unfamiliar commits.
 - Agree on the FastAPI HTTP endpoints (`backend/api.py`) and underlying Python service functions (`analyze_document`, `file_document`, `ask_archive`, `list_folders`, `list_documents`, `get_health`) in [[interface|interface]]. The frontend starts with matching mock responses (`VITE_USE_MOCK=true` via `app/src/mocks/fakeApi.ts`) while the backend connects Lemonade. Agree on interface changes together.
 - Merge an early upload → optimistic auto-filing (with `Edit` override) into `main`, then merge small working changes roughly hourly during the build window. Keep `main` runnable for Windows checks while search is in progress.
 - On the Windows demo laptop, pull `main` with `git pull --ff-only` and launch with `.\start.ps1 -Offline` once the app entry points are in place. Rehearse the full flow with Wi-Fi off, then tag the verified commit `demo-ready` for the pitch.
