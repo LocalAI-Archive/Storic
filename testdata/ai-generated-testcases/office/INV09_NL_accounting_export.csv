@@ -1,0 +1,7 @@
+﻿invoice_number;invoice_date;due_date;supplier;supplier_vat;customer;line_no;description;quantity;unit;unit_price;vat_rate;net_amount;currency;invoice_net;invoice_vat;invoice_gross;iban
+VG-26-15520;25-11-2026;09-12-2026;Veldhuis Groothandel B.V.;NL859372014B01;De Groene Fiets Café;1;Espresso beans, house blend 1 kg;24;kg;18,90;9;453,60;EUR;961,60;108,69;1070,29;NL54VLDH0417263589
+VG-26-15520;25-11-2026;09-12-2026;Veldhuis Groothandel B.V.;NL859372014B01;De Groene Fiets Café;2;Oat milk barista 1 L (case of 6);10;case;14,40;9;144,00;EUR;961,60;108,69;1070,29;NL54VLDH0417263589
+VG-26-15520;25-11-2026;09-12-2026;Veldhuis Groothandel B.V.;NL859372014B01;De Groene Fiets Café;3;Stroopwafels, catering box 48 pcs;6;box;21,75;9;130,50;EUR;961,60;108,69;1070,29;NL54VLDH0417263589
+VG-26-15520;25-11-2026;09-12-2026;Veldhuis Groothandel B.V.;NL859372014B01;De Groene Fiets Café;4;Paper cups 8 oz, 1000 pcs;4;box;39,00;21;156,00;EUR;961,60;108,69;1070,29;NL54VLDH0417263589
+VG-26-15520;25-11-2026;09-12-2026;Veldhuis Groothandel B.V.;NL859372014B01;De Groene Fiets Café;5;Cleaning tablets for espresso machine;3;tube;16,50;21;49,50;EUR;961,60;108,69;1070,29;NL54VLDH0417263589
+VG-26-15520;25-11-2026;09-12-2026;Veldhuis Groothandel B.V.;NL859372014B01;De Groene Fiets Café;6;Deposit returnable crates;8;crate;3,50;0;28,00;EUR;961,60;108,69;1070,29;NL54VLDH0417263589

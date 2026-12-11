@@ -1,0 +1,89 @@
+{
+  "id": "EDGE01_total_mismatch",
+  "document_type": "invoice",
+  "language": "en_US",
+  "invoice_no": "BW-10402",
+  "date": "2026-09-30",
+  "due_date": "2026-10-30",
+  "currency": "USD",
+  "vendor": {
+    "name": "Bramblewood Consulting LLC",
+    "address": "1180 Larkspur Avenue, Suite 400, Denver, CO 80202",
+    "country": "US",
+    "vat_id": "EIN 84-3920175",
+    "email": "billing@bramblewood.example",
+    "phone": "(303) 555-0187"
+  },
+  "buyer": {
+    "name": "Pinecrest Dental Group, P.C.",
+    "address": "455 Aspen Ridge Road, Boulder, CO 80302",
+    "country": "US",
+    "vat_id": null
+  },
+  "subtotal": 10508.5,
+  "tax": 40.17,
+  "total": 10648.67,
+  "tax_breakdown": [
+    {
+      "rate": 8.81,
+      "base": 456.0,
+      "amount": 40.17
+    },
+    {
+      "rate": 0.0,
+      "base": 10052.5,
+      "amount": 0.0
+    }
+  ],
+  "iban": null,
+  "bic": null,
+  "iban_checksum_valid": null,
+  "reference": "PO 7731-PD",
+  "line_items": [
+    {
+      "description": "Practice management system audit (Sept 2026)",
+      "quantity": 32.0,
+      "unit": "hrs",
+      "unit_price": 185.0,
+      "tax_rate": 0.0,
+      "amount": 5920.0
+    },
+    {
+      "description": "HIPAA compliance workshop – on-site, half day",
+      "quantity": 1.0,
+      "unit": "ea",
+      "unit_price": 1450.0,
+      "tax_rate": 0.0,
+      "amount": 1450.0
+    },
+    {
+      "description": "Patient intake workflow redesign",
+      "quantity": 14.5,
+      "unit": "hrs",
+      "unit_price": 185.0,
+      "tax_rate": 0.0,
+      "amount": 2682.5
+    },
+    {
+      "description": "Printed training binders",
+      "quantity": 12.0,
+      "unit": "ea",
+      "unit_price": 38.0,
+      "tax_rate": 8.81,
+      "amount": 456.0
+    }
+  ],
+  "prices_include_tax": false,
+  "expected_decision": "review",
+  "expected_success": false,
+  "decision_reason": "Subtotal + tax does not equal the printed total.",
+  "expected_flags": [
+    "total_mismatch"
+  ],
+  "notes": "Printed TOTAL is 100.00 higher than subtotal + tax. Extractor should report what is printed; validator should flag it.",
+  "bank_details": [
+    "Bank: Front Range Mutual Bank",
+    "ACH routing: 102000021",
+    "Account: 4471902266"
+  ]
+}

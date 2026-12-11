@@ -1,0 +1,78 @@
+{
+  "id": "INV20",
+  "document_type": "invoice",
+  "language": "de",
+  "invoice_no": "2026-031",
+  "date": "2026-11-24",
+  "due_date": "2026-12-08",
+  "currency": "EUR",
+  "vendor": {
+    "name": "Fotografie Jana Wendt",
+    "address": "Schanzenstraße 9, 20357 Hamburg",
+    "country": "DE",
+    "vat_id": "41/123/04567",
+    "email": "hallo@janawendt-foto.example",
+    "phone": "+49 40 555 7731"
+  },
+  "buyer": {
+    "name": "Elbhafen Events GmbH",
+    "address": "Große Elbstraße 145, 22767 Hamburg",
+    "country": "DE",
+    "vat_id": "DE318273645"
+  },
+  "subtotal": 1371.4,
+  "tax": 0.0,
+  "total": 1371.4,
+  "tax_breakdown": [
+    {
+      "rate": 0.0,
+      "base": 1371.4,
+      "amount": 0.0
+    }
+  ],
+  "iban": "DE34200505501234567890",
+  "bic": "HASPDEHHXXX",
+  "iban_checksum_valid": true,
+  "reference": "Jubiläum 25 Jahre Elbhafen Events",
+  "line_items": [
+    {
+      "description": "Eventfotografie Firmenjubiläum, 6 Std.",
+      "quantity": 6.0,
+      "unit": "Std",
+      "unit_price": 120.0,
+      "tax_rate": 0.0,
+      "amount": 720.0
+    },
+    {
+      "description": "Bildbearbeitung, 180 Bilder",
+      "quantity": 1.0,
+      "unit": "pauschal",
+      "unit_price": 390.0,
+      "tax_rate": 0.0,
+      "amount": 390.0
+    },
+    {
+      "description": "Anfahrt Hamburg (km)",
+      "quantity": 38.0,
+      "unit": "km",
+      "unit_price": 0.3,
+      "tax_rate": 0.0,
+      "amount": 11.4
+    },
+    {
+      "description": "Nutzungsrechte Web & Print, 2 Jahre",
+      "quantity": 1.0,
+      "unit": "pauschal",
+      "unit_price": 250.0,
+      "tax_rate": 0.0,
+      "amount": 250.0
+    }
+  ],
+  "prices_include_tax": false,
+  "expected_decision": "proceed",
+  "expected_success": true,
+  "decision_reason": "",
+  "expected_flags": [],
+  "notes": "",
+  "vat_exempt": true
+}

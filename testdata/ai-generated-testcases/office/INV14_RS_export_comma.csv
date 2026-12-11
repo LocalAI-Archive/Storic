@@ -1,0 +1,6 @@
+﻿invoice_number,invoice_date,due_date,supplier,supplier_vat,customer,line_no,description,quantity,unit,unit_price,vat_rate,net_amount,currency,invoice_net,invoice_vat,invoice_gross,iban
+F-2026-00932,2026-11-14,2026-12-14,Vinarija Sremski Breg d.o.o.,108472915,Restoran Dunavski Kej d.o.o.,1,"Graševina 2024, 0,75 l",120,fl,890.00,20,106800.00,RSD,305650.00,61130.00,366780.00,RS95160005080012345678
+F-2026-00932,2026-11-14,2026-12-14,Vinarija Sremski Breg d.o.o.,108472915,Restoran Dunavski Kej d.o.o.,2,"Frankovka 2022 barrique, 0,75 l",60,fl,1640.00,20,98400.00,RSD,305650.00,61130.00,366780.00,RS95160005080012345678
+F-2026-00932,2026-11-14,2026-12-14,Vinarija Sremski Breg d.o.o.,108472915,Restoran Dunavski Kej d.o.o.,3,"Rose Sremski Breg 2025, 0,75 l",90,fl,780.00,20,70200.00,RSD,305650.00,61130.00,366780.00,RS95160005080012345678
+F-2026-00932,2026-11-14,2026-12-14,Vinarija Sremski Breg d.o.o.,108472915,Restoran Dunavski Kej d.o.o.,4,Drvena poklon kutija za 2 boce,25,kom,950.00,20,23750.00,RSD,305650.00,61130.00,366780.00,RS95160005080012345678
+F-2026-00932,2026-11-14,2026-12-14,Vinarija Sremski Breg d.o.o.,108472915,Restoran Dunavski Kej d.o.o.,5,Prevoz Novi Sad – Beograd,1,kom,6500.00,20,6500.00,RSD,305650.00,61130.00,366780.00,RS95160005080012345678

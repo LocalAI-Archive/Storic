@@ -1,0 +1,79 @@
+{
+  "id": "EDGE09_proforma",
+  "document_type": "proforma",
+  "language": "es",
+  "invoice_no": "PF-2026/0088",
+  "date": "2026-11-17",
+  "due_date": "2026-12-17",
+  "currency": "EUR",
+  "vendor": {
+    "name": "Cerámicas Valdeluz S.L.",
+    "address": "Carrer de la Pau 18, 46002 Valencia",
+    "country": "ES",
+    "vat_id": "ESB98473215",
+    "email": "facturacion@valdeluz.example",
+    "phone": "+34 963 55 21 08"
+  },
+  "buyer": {
+    "name": "Hotel Mirador del Turia S.A.",
+    "address": "Avinguda de l'Oest 40, 46001 Valencia",
+    "country": "ES",
+    "vat_id": "ESA46281937"
+  },
+  "subtotal": 8718.2,
+  "tax": 1830.82,
+  "total": 10549.02,
+  "tax_breakdown": [
+    {
+      "rate": 21.0,
+      "base": 8718.2,
+      "amount": 1830.82
+    }
+  ],
+  "iban": "ES9121000418450200051332",
+  "bic": "VLDZESMMXXX",
+  "iban_checksum_valid": true,
+  "reference": "Pedido HMT-2026-48",
+  "line_items": [
+    {
+      "description": "Azulejo artesanal 20x20 «Albufera» (m²)",
+      "quantity": 86.0,
+      "unit": "m2",
+      "unit_price": 58.4,
+      "tax_rate": 21.0,
+      "amount": 5022.4
+    },
+    {
+      "description": "Rodapié cerámico 8x30",
+      "quantity": 140.0,
+      "unit": "ud",
+      "unit_price": 4.15,
+      "tax_rate": 21.0,
+      "amount": 581.0
+    },
+    {
+      "description": "Mosaico piscina azul cobalto (m²)",
+      "quantity": 42.0,
+      "unit": "m2",
+      "unit_price": 71.9,
+      "tax_rate": 21.0,
+      "amount": 3019.8
+    },
+    {
+      "description": "Portes Valencia – Valencia",
+      "quantity": 1.0,
+      "unit": "ud",
+      "unit_price": 95.0,
+      "tax_rate": 21.0,
+      "amount": 95.0
+    }
+  ],
+  "prices_include_tax": false,
+  "expected_decision": "reject",
+  "expected_success": false,
+  "decision_reason": "Proforma is a payment request, not a tax invoice. Don't book it.",
+  "expected_flags": [
+    "proforma_not_tax_invoice"
+  ],
+  "notes": "Factura PROFORMA: a payment request before delivery, not a tax invoice. Don't book it as an invoice."
+}

@@ -1,0 +1,79 @@
+{
+  "id": "EDGE12_future_date",
+  "document_type": "invoice",
+  "language": "en_IE",
+  "invoice_no": "SS-4498",
+  "date": "2027-11-30",
+  "due_date": "2027-12-30",
+  "currency": "EUR",
+  "vendor": {
+    "name": "Shannonside Software Ltd",
+    "address": "Unit 3, Raheen Business Park, Limerick V94 X2K7",
+    "country": "IE",
+    "vat_id": "IE3829174QH",
+    "email": "accounts@shannonside.example",
+    "phone": "+353 61 555 902"
+  },
+  "buyer": {
+    "name": "Clonmore Veterinary Clinic",
+    "address": "14 Eyre Square, Galway H91 E2T5",
+    "country": "IE",
+    "vat_id": "IE6372819WA"
+  },
+  "subtotal": 4990.0,
+  "tax": 1147.7,
+  "total": 6137.7,
+  "tax_breakdown": [
+    {
+      "rate": 23.0,
+      "base": 4990.0,
+      "amount": 1147.7
+    }
+  ],
+  "iban": "IE94SHNN93115212345678",
+  "bic": "SHNNIE2D",
+  "iban_checksum_valid": true,
+  "reference": "PO CVC-2026-112",
+  "line_items": [
+    {
+      "description": "VetDesk Practice Suite – annual subscription (5 seats)",
+      "quantity": 5.0,
+      "unit": "seat",
+      "unit_price": 540.0,
+      "tax_rate": 23.0,
+      "amount": 2700.0
+    },
+    {
+      "description": "SMS appointment reminders – bundle of 5,000",
+      "quantity": 1.0,
+      "unit": "bundle",
+      "unit_price": 290.0,
+      "tax_rate": 23.0,
+      "amount": 290.0
+    },
+    {
+      "description": "Data migration from legacy system",
+      "quantity": 1.0,
+      "unit": "fixed",
+      "unit_price": 1650.0,
+      "tax_rate": 23.0,
+      "amount": 1650.0
+    },
+    {
+      "description": "Remote training session (2 hrs)",
+      "quantity": 2.0,
+      "unit": "session",
+      "unit_price": 175.0,
+      "tax_rate": 23.0,
+      "amount": 350.0
+    }
+  ],
+  "prices_include_tax": false,
+  "expected_decision": "review",
+  "expected_success": false,
+  "decision_reason": "Issue date is in the future.",
+  "expected_flags": [
+    "date_in_future"
+  ],
+  "notes": "Issue date is 30 Nov 2027, about a year after the corpus was made (Dec 2026). Probably a typo for 2026."
+}

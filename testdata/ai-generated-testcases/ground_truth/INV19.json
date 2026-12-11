@@ -1,0 +1,77 @@
+{
+  "id": "INV19",
+  "document_type": "invoice",
+  "language": "sv",
+  "invoice_no": "10457",
+  "date": "2026-11-22",
+  "due_date": "2026-12-22",
+  "currency": "SEK",
+  "vendor": {
+    "name": "Fjällsjö Snickeri AB",
+    "address": "Prästgatan 31, 831 30 Östersund",
+    "country": "SE",
+    "vat_id": "SE559012384701",
+    "email": "faktura@fjallsjo.example",
+    "phone": "+46 63 555 12 40"
+  },
+  "buyer": {
+    "name": "Storsjö Vandrarhem HB",
+    "address": "Strandgatan 4, 831 34 Östersund",
+    "country": "SE",
+    "vat_id": "SE969712345601"
+  },
+  "subtotal": 83260.0,
+  "tax": 20815.0,
+  "total": 104075.0,
+  "tax_breakdown": [
+    {
+      "rate": 25.0,
+      "base": 83260.0,
+      "amount": 20815.0
+    }
+  ],
+  "iban": "SE4550000000058398257466",
+  "bic": "FJLSSESS",
+  "iban_checksum_valid": true,
+  "reference": "Elin Berg",
+  "line_items": [
+    {
+      "description": "Våningssäng furu, 90 cm",
+      "quantity": 8.0,
+      "unit": "st",
+      "unit_price": 6450.0,
+      "tax_rate": 25.0,
+      "amount": 51600.0
+    },
+    {
+      "description": "Garderob furu med dörrar",
+      "quantity": 4.0,
+      "unit": "st",
+      "unit_price": 4890.0,
+      "tax_rate": 25.0,
+      "amount": 19560.0
+    },
+    {
+      "description": "Montering",
+      "quantity": 18.0,
+      "unit": "tim",
+      "unit_price": 625.0,
+      "tax_rate": 25.0,
+      "amount": 11250.0
+    },
+    {
+      "description": "Frakt Östersund",
+      "quantity": 1.0,
+      "unit": "st",
+      "unit_price": 850.0,
+      "tax_rate": 25.0,
+      "amount": 850.0
+    }
+  ],
+  "prices_include_tax": false,
+  "expected_decision": "proceed",
+  "expected_success": true,
+  "decision_reason": "",
+  "expected_flags": [],
+  "notes": ""
+}

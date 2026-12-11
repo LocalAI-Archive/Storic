@@ -1,0 +1,77 @@
+{
+  "id": "INV02",
+  "document_type": "invoice",
+  "language": "bs",
+  "invoice_no": "F-112/2026",
+  "date": "2026-10-15",
+  "due_date": "2026-10-30",
+  "currency": "BAM",
+  "vendor": {
+    "name": "Lumen Web Studio d.o.o.",
+    "address": "Ulica Zmaja od Bosne 88, 71000 Sarajevo",
+    "country": "BA",
+    "vat_id": "4201234560008",
+    "email": "racuni@lumenstudio.example",
+    "phone": "+387 33 555 019"
+  },
+  "buyer": {
+    "name": "Neretva Tours d.o.o.",
+    "address": "Maršala Tita 51, 88000 Mostar",
+    "country": "BA",
+    "vat_id": "4227654310002"
+  },
+  "subtotal": 4795.0,
+  "tax": 815.15,
+  "total": 5610.15,
+  "tax_breakdown": [
+    {
+      "rate": 17.0,
+      "base": 4795.0,
+      "amount": 815.15
+    }
+  ],
+  "iban": "BA391290079401028494",
+  "bic": "LUMNBA22",
+  "iban_checksum_valid": true,
+  "reference": "Ugovor br. 07/2026",
+  "line_items": [
+    {
+      "description": "Izrada web stranice – dizajn i razvoj",
+      "quantity": 1.0,
+      "unit": "kom",
+      "unit_price": 3200.0,
+      "tax_rate": 17.0,
+      "amount": 3200.0
+    },
+    {
+      "description": "Hosting i održavanje (12 mjeseci)",
+      "quantity": 12.0,
+      "unit": "mj",
+      "unit_price": 45.0,
+      "tax_rate": 17.0,
+      "amount": 540.0
+    },
+    {
+      "description": "SEO optimizacija – početni paket",
+      "quantity": 1.0,
+      "unit": "kom",
+      "unit_price": 650.0,
+      "tax_rate": 17.0,
+      "amount": 650.0
+    },
+    {
+      "description": "Prevod sadržaja na engleski i njemački",
+      "quantity": 18.0,
+      "unit": "str",
+      "unit_price": 22.5,
+      "tax_rate": 17.0,
+      "amount": 405.0
+    }
+  ],
+  "prices_include_tax": false,
+  "expected_decision": "proceed",
+  "expected_success": true,
+  "decision_reason": "",
+  "expected_flags": [],
+  "notes": ""
+}

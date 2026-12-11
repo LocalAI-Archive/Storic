@@ -1,0 +1,5 @@
+﻿invoice_number;invoice_date;due_date;supplier;supplier_vat;customer;line_no;description;quantity;unit;unit_price;vat_rate;net_amount;currency;invoice_net;invoice_vat;invoice_gross;iban
+10457;2026-11-22;2026-12-22;Fjällsjö Snickeri AB;SE559012384701;Storsjö Vandrarhem HB;1;Våningssäng furu, 90 cm;8;st;6450,00;25;51600,00;SEK;83260,00;20815,00;104075,00;SE4550000000058398257466
+10457;2026-11-22;2026-12-22;Fjällsjö Snickeri AB;SE559012384701;Storsjö Vandrarhem HB;2;Garderob furu med dörrar;4;st;4890,00;25;19560,00;SEK;83260,00;20815,00;104075,00;SE4550000000058398257466
+10457;2026-11-22;2026-12-22;Fjällsjö Snickeri AB;SE559012384701;Storsjö Vandrarhem HB;3;Montering;18;tim;625,00;25;11250,00;SEK;83260,00;20815,00;104075,00;SE4550000000058398257466
+10457;2026-11-22;2026-12-22;Fjällsjö Snickeri AB;SE559012384701;Storsjö Vandrarhem HB;4;Frakt Östersund;1;st;850,00;25;850,00;SEK;83260,00;20815,00;104075,00;SE4550000000058398257466

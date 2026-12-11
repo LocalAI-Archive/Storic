@@ -1,0 +1,78 @@
+{
+  "id": "INV10",
+  "document_type": "invoice",
+  "language": "en_SI",
+  "invoice_no": "2026-RC-0458",
+  "date": "2026-11-28",
+  "due_date": "2026-12-28",
+  "currency": "EUR",
+  "vendor": {
+    "name": "Gorska Elektronika d.o.o.",
+    "address": "Tržaška cesta 120, 1000 Ljubljana",
+    "country": "SI",
+    "vat_id": "SI58219734",
+    "email": "racuni@gorska.example",
+    "phone": "+386 1 555 2290"
+  },
+  "buyer": {
+    "name": "Rheinwerk Automation GmbH",
+    "address": "Hafenweg 12, 50678 Köln",
+    "country": "DE",
+    "vat_id": "DE271839405"
+  },
+  "subtotal": 5207.0,
+  "tax": 0.0,
+  "total": 5207.0,
+  "tax_breakdown": [
+    {
+      "rate": 0.0,
+      "base": 5207.0,
+      "amount": 0.0
+    }
+  ],
+  "iban": "SI90561910000123438",
+  "bic": "GORSSI2X",
+  "iban_checksum_valid": true,
+  "reference": "PO RA-26-3381",
+  "line_items": [
+    {
+      "description": "PLC I/O module GE-8DI/8DO",
+      "quantity": 40.0,
+      "unit": "pcs",
+      "unit_price": 64.2,
+      "tax_rate": 0.0,
+      "amount": 2568.0
+    },
+    {
+      "description": "Industrial Ethernet switch 8-port, DIN rail",
+      "quantity": 6.0,
+      "unit": "pcs",
+      "unit_price": 212.0,
+      "tax_rate": 0.0,
+      "amount": 1272.0
+    },
+    {
+      "description": "Shielded cable M12, 5 m",
+      "quantity": 120.0,
+      "unit": "pcs",
+      "unit_price": 9.85,
+      "tax_rate": 0.0,
+      "amount": 1182.0
+    },
+    {
+      "description": "Freight Ljubljana → Köln (DAP)",
+      "quantity": 1.0,
+      "unit": "lot",
+      "unit_price": 185.0,
+      "tax_rate": 0.0,
+      "amount": 185.0
+    }
+  ],
+  "prices_include_tax": false,
+  "expected_decision": "proceed",
+  "expected_success": true,
+  "decision_reason": "",
+  "expected_flags": [],
+  "notes": "",
+  "reverse_charge": true
+}
