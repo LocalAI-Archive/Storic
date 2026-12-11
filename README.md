@@ -1,4 +1,4 @@
-# Attic – private document archive with local AI
+# Storic – private document archive with local AI
 
 > Prepared for **LOCAL HACK | Copernicus Berlin × AMD**, 11 Dec 2026. The Windows demo uses a local chat model via Lemonade. Build and measurement results will be filled in after rehearsal.
 
