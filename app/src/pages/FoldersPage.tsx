@@ -9,6 +9,13 @@ import {
   isPdfFile,
   shortSha,
 } from '../lib/format';
+import { FlyingShard } from '../components/FlyingShard';
+import {
+  DOC_SHARD_STARTS,
+  FOLDER_SHARD_STARTS,
+  GALAXY_DURATION,
+  GALAXY_EASE,
+} from '../components/GalaxyBackground';
 import { GlassShardIcon } from '../components/GlassShardIcon';
 import { SearchIcon } from '../components/Icons';
 import type { PdfViewerTarget } from '../components/PdfViewerModal';
@@ -19,6 +26,7 @@ interface FoldersPageProps {
   documents: DocumentListItem[];
   selectedDocId: string | null;
   isUploading: boolean;
+  animateEntry?: boolean;
   onSelectDoc: (documentId: string) => void;
   onOpenPdf: (target: Omit<PdfViewerTarget, 'url'>) => void;
   onAskAboutDoc: (doc: DocumentListItem) => void;
@@ -33,6 +41,7 @@ export function FoldersPage({
   documents,
   selectedDocId,
   isUploading,
+  animateEntry = true,
   onSelectDoc,
   onOpenPdf,
   onAskAboutDoc,
@@ -41,7 +50,13 @@ export function FoldersPage({
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState<string>('all');
   const [sortOrder, setSortOrder] = useState<SortOrder>('newest');
+  const [entrySettled, setEntrySettled] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    const t = window.setTimeout(() => setEntrySettled(true), 60);
+    return () => window.clearTimeout(t);
+  }, []);
 
   useEffect(() => {
     setSearchQuery('');
@@ -122,14 +137,36 @@ export function FoldersPage({
 
   const displayedCount = Math.max(folderCount, folderDocs.length);
   const formattedTotal = totalAmount !== null ? formatAmount(totalAmount, 'EUR') : null;
+  const folderStart = FOLDER_SHARD_STARTS[folder];
+  const shouldFlyShards = animateEntry && !entrySettled;
+
+  // Phase 3: surface cards and text fade in smoothly as flying shards arrive in their slots.
+  const fadeIn = (step = 0) =>
+    animateEntry
+      ? {
+          initial: { opacity: 0, y: 8 },
+          animate: { opacity: 1, y: 0 },
+          transition: {
+            duration: 0.32,
+            delay: 0.42 + Math.min(0.24, step * 0.03),
+            ease: GALAXY_EASE,
+          },
+        }
+      : {};
 
   return (
     <div className="mx-auto flex w-full max-w-[1148px] flex-col gap-5 px-8 xl:px-12 pt-9 pb-20">
       {/* Header row */}
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <GlassShardIcon variant={folder} size={42} />
-          <div className="flex flex-col gap-0.5">
+          <FlyingShard
+            from={{ x: folderStart.x, y: folderStart.y, rotate: folderStart.rotate, scale: 0.074 }}
+            enabled={shouldFlyShards}
+            duration={GALAXY_DURATION}
+          >
+            <GlassShardIcon variant={folder} size={42} />
+          </FlyingShard>
+          <motion.div className="flex flex-col gap-0.5" {...fadeIn(0)}>
             <h1 className="text-[36px] xl:text-[38px] font-bold leading-[1.15] tracking-[-0.76px] text-[#F2F0EC]">
               {folder}
             </h1>
@@ -138,10 +175,10 @@ export function FoldersPage({
               {formattedTotal ? ` · ${formattedTotal}` : ''} · sorted{' '}
               {sortOrder === 'newest' ? 'newest first' : sortOrder === 'oldest' ? 'oldest first' : 'by name'}
             </p>
-          </div>
+          </motion.div>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <motion.div className="flex items-center gap-2.5" {...fadeIn(0)}>
           <button
             type="button"
             onClick={cycleSort}
@@ -171,11 +208,11 @@ export function FoldersPage({
           >
             {isUploading ? 'Analysing…' : '+ Upload PDF'}
           </button>
-        </div>
+        </motion.div>
       </header>
 
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <motion.div className="flex flex-wrap items-center justify-between gap-3" {...fadeIn(1)}>
         <label className="flex h-[38px] w-full sm:w-[340px] items-center gap-2 rounded-full border border-[#F2F0EC]/[0.09] bg-[#111111]/72 px-3.5 backdrop-blur-md">
           <SearchIcon className="h-3.5 w-3.5 shrink-0 text-[#BDB9B3]" />
           <input
@@ -230,41 +267,51 @@ export function FoldersPage({
             </button>
           ))}
         </div>
-      </div>
+      </motion.div>
 
       {/* Master-Detail row */}
       <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_336px]">
         {/* Document list */}
         <div className="flex flex-col gap-3">
           {filteredDocs.length === 0 ? (
-            <div className="rounded-[20px] border border-[#F2F0EC]/[0.09] bg-[#111111]/72 p-6 text-[13px] text-[#BDB9B3] backdrop-blur-md">
+            <motion.div
+              {...fadeIn(1)}
+              className="rounded-[20px] border border-[#F2F0EC]/[0.09] bg-[#111111]/72 p-6 text-[13px] text-[#BDB9B3] backdrop-blur-md"
+            >
               No documents match the current filter in {folder}.
-            </div>
+            </motion.div>
           ) : (
             filteredDocs.map((doc, idx) => {
               const isSelected = selectedDoc?.document_id === doc.document_id;
               const formattedPrice = formatAmount(doc.amount, doc.currency);
+              const docStart = DOC_SHARD_STARTS[idx % DOC_SHARD_STARTS.length];
               return (
-                <motion.button
+                <button
                   key={doc.document_id}
                   type="button"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{
-                    duration: 0.28,
-                    delay: Math.min(0.24, idx * 0.035),
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
                   onClick={() => onSelectDoc(doc.document_id)}
-                  className={`flex min-h-[74px] w-full items-center justify-between gap-4 rounded-[20px] border px-[18px] py-3 text-left backdrop-blur-md transition-colors cursor-pointer ${
-                    isSelected
-                      ? 'border-[#F2F0EC]/25 bg-[#F2F0EC]/[0.10]'
-                      : 'border-[#F2F0EC]/[0.09] bg-[#111111]/72 hover:border-[#F2F0EC]/20'
-                  }`}
+                  className="group relative flex min-h-[74px] w-full items-center justify-between gap-4 rounded-[20px] px-[18px] py-3 text-left cursor-pointer"
                 >
-                  <div className="flex min-w-0 flex-1 items-center gap-4">
-                    <GlassShardIcon variant="document" size={38} selected={isSelected} docIndex={idx} />
-                    <div className="min-w-0 flex-1">
+                  <motion.span
+                    aria-hidden="true"
+                    {...fadeIn(idx + 1)}
+                    className={`pointer-events-none absolute inset-0 rounded-[20px] border backdrop-blur-md transition-colors ${
+                      isSelected
+                        ? 'border-[#F2F0EC]/25 bg-[#F2F0EC]/[0.10]'
+                        : 'border-[#F2F0EC]/[0.09] bg-[#111111]/72 group-hover:border-[#F2F0EC]/20'
+                    }`}
+                  />
+
+                  <div className="relative z-10 flex min-w-0 flex-1 items-center gap-4">
+                    <FlyingShard
+                      from={{ x: docStart.x, y: docStart.y, rotate: docStart.rotate, scale: 0.074 }}
+                      enabled={shouldFlyShards}
+                      delay={Math.min(0.12, idx * 0.02)}
+                      duration={GALAXY_DURATION}
+                    >
+                      <GlassShardIcon variant="document" size={38} selected={isSelected} docIndex={idx} />
+                    </FlyingShard>
+                    <motion.div className="min-w-0 flex-1" {...fadeIn(idx + 1)}>
                       <p className="truncate text-[14px] font-semibold leading-[1.25] text-[#F2F0EC]">
                         {deriveDocTitle(doc.filename, doc.title)}
                       </p>
@@ -272,10 +319,13 @@ export function FoldersPage({
                         {doc.filename}
                         {doc.pages ? ` · ${doc.pages} p.` : ''}
                       </p>
-                    </div>
+                    </motion.div>
                   </div>
 
-                  <div className="flex shrink-0 items-center gap-2.5">
+                  <motion.div
+                    className="relative z-10 flex shrink-0 items-center gap-2.5"
+                    {...fadeIn(idx + 1)}
+                  >
                     <div className="flex flex-col items-end gap-0.5">
                       {formattedPrice && (
                         <span className="text-[13.5px] font-semibold leading-[1.2] text-[#F2F0EC]">
@@ -289,15 +339,18 @@ export function FoldersPage({
                       )}
                     </div>
                     <span className="text-[18px] leading-none text-[#F2F0EC]/40">›</span>
-                  </div>
-                </motion.button>
+                  </motion.div>
+                </button>
               );
             })
           )}
         </div>
 
         {/* Sticky Inspector card */}
-        <aside className="rounded-[28px] border border-[#F2F0EC]/[0.09] bg-[#111111]/78 p-[22px] backdrop-blur-md flex flex-col gap-3.5 xl:sticky xl:top-4">
+        <motion.aside
+          {...fadeIn(2)}
+          className="rounded-[28px] border border-[#F2F0EC]/[0.09] bg-[#111111]/78 p-[22px] backdrop-blur-md flex flex-col gap-3.5 xl:sticky xl:top-4"
+        >
           {selectedDoc ? (
             <>
               <div className="flex items-center justify-between gap-2">
@@ -415,7 +468,7 @@ export function FoldersPage({
           ) : (
             <p className="text-[13px] text-[#8F8B86]">Select a document to inspect its metadata.</p>
           )}
-        </aside>
+        </motion.aside>
       </div>
     </div>
   );
