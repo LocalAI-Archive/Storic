@@ -329,7 +329,27 @@ def test_unknown_category_and_unsafe_suggestion(client):
     draft = result(upload(client, pdf("Uncategorized"), r"C:\private\test.pdf"))
     assert draft["original_filename"] == "test.pdf"
     assert draft["doc_type"] == "other" and draft["suggested_folder"] == "Other"
-    assert draft["suggested_filename"] == "Document.pdf"
+    assert draft["suggested_filename"] == "2025_03_14_Shop_Purchase.pdf"
+
+
+def test_second_upload_uses_its_own_normalized_fields(client):
+    local_ai.chat_json.return_value = (ANALYSIS, META)
+    first = result(upload(client, pdf("Purchase")))
+    result(confirm(client, first["upload_id"], first["suggested_filename"]))
+    local_ai.chat_json.return_value = (ANALYSIS | {
+        "date": "4.3.2026", "sender": "Müller & Partner", "doc_type": "letter",
+        "title": "Brief: Hauptinteressensgruppe", "suggested_filename": "wrong.pdf",
+    }, META)
+    second = result(upload(client, pdf("Hauptinteressensgruppe")))
+    assert second["suggested_filename"] == "2026_03_04_MüllerPartner_Hauptinteressensgruppe.pdf"
+
+
+def test_filename_uses_subject_and_omits_category(client):
+    local_ai.chat_json.return_value = (ANALYSIS | {
+        "short_slug": "Rechnung / Waschmaschine WQ7742", "sender": "Nordbogen Technik",
+    }, META)
+    draft = result(upload(client, pdf("Waschmaschine")))
+    assert draft["suggested_filename"] == "2025_03_14_NordbogenTechnik_WaschmaschineWQ7742.pdf"
 
 
 @pytest.mark.parametrize(("raw_date", "expected"), [

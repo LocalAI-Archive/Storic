@@ -5,8 +5,9 @@ Return only one JSON object. Use null for unknowns. Never invent facts.
 Keys: doc_type (invoice, receipt, contract, terms, bank, insurance, tax,
 medical, letter or other), title, date (YYYY-MM-DD), sender, amount (total
 as number), currency (ISO code), items (array of strings), summary (short),
-language (two-letter code), suggested_filename (YYYY_MM_DD_Company_ShortSlug.pdf,
-omit document type), suggested_folder (Invoices, Contracts, Bank, Insurance,
+language (two-letter code), short_slug (one to four words describing the
+specific product or subject in the document language, without sender, date,
+file extension or document type, e.g. WashingMachine or Hauptinteressensgruppe), suggested_folder (Invoices, Contracts, Bank, Insurance,
 Taxes, Medical or Other), reason (short), confidence (number 0 to 1),
 net_amount, vat_amount, gross_amount (numbers only if explicitly printed)."""
 

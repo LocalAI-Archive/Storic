@@ -116,6 +116,33 @@ def _normalize_folder(value, doc_type: str) -> str:
     return "Other"
 
 
+def _filename_part(value, *, subject=False):
+    if not isinstance(value, str):
+        return ""
+    words = re.findall(r"[^\W_]+", value)
+    if subject:
+        categories = {"invoice", "receipt", "contract", "terms", "letter", "other",
+                      "rechnung", "quittung", "vertrag", "brief", "beleg", "pdf"}
+        words = [word for word in words if word.casefold() not in categories][:4]
+    # Bound each component separately so a long sender cannot erase the subject.
+    return "".join(w[:1].upper() + w[1:] for w in words).encode()[:80].decode(errors="ignore")
+
+
+def _suggest_filename(fields, suffix):
+    stamp = (fields["date"] or "Undated").replace("-", "_")
+    company = _filename_part(fields.get("sender")) or "Unknown"
+    items = fields.get("items")
+    candidates = (fields.get("short_slug"), items[0] if isinstance(items, list) and items else None,
+                  fields.get("title"), fields.get("invoice_number"))
+    for value in candidates:
+        slug = _filename_part(value, subject=True)
+        if slug and slug.casefold() not in {company.casefold(), fields["doc_type"]}:
+            break
+    else:
+        slug = "Document"
+    return storage.sanitize_filename(f"{stamp}_{company}_{slug}", suffix)
+
+
 def _stage(data, name, pages, warnings, fields, meta=None, checks=None, *, text_pdf=False):
     suffix = Path(name).suffix.lower()
     fields = fields.copy()
@@ -126,10 +153,7 @@ def _stage(data, name, pages, warnings, fields, meta=None, checks=None, *, text_
         fields["doc_type"] = kind if kind in DOC_TYPE_TO_FOLDER else "other"
         fields["suggested_folder"] = _normalize_folder(fields.get("suggested_folder"), fields["doc_type"])
         fields["date"] = _normalize_date(fields.get("date"))
-        try:
-            suggested = storage.sanitize_filename(fields.get("suggested_filename") or "", suffix)
-        except InvalidInputError:
-            suggested = "Document" + suffix
+        suggested = _suggest_filename(fields, suffix)
         fields.update(upload_id="upl_" + uuid4().hex, original_filename=name,
                       suggested_filename=suggested, quality=_quality(fields, checks))
         if text_pdf:
