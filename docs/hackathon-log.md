@@ -18,3 +18,4 @@ Start logging event work at the organizer's build start on Fri 11 Dec 2026. Reco
 | 12:25 | Julius | Document complete Figma design tokens, all 9 screens, glass shard styling, and 3D galaxy zoom animation specs | app/README.md, docs/hackathon-log.md |
 | 12:55 | Julius | Phone app scaffold (`mobile/`) with Mobile Home from Figma, API client + mock, galaxy background with zoom stages, tab bar, optimistic auto-filing | mobile/, .gitignore |
 | 13:15 | Julius | Phone app Search (ask, cited source card, follow-ups), Folders with glass shards and galaxy zoom stages, folder detail, Settings with live health values | mobile/ |
+| 13:05 | Julius | Native Android shell with Capacitor 9.1.1 (`mobile/android`), debug APK built and launched on the Pixel emulator | mobile/android/, mobile/capacitor.config.ts, mobile/package.json |
