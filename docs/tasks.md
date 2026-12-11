@@ -12,26 +12,26 @@
 ### Julius (frontend, pitch, slides)
 - [x] Decide the product name (`Attic`), update `context.md` and the README title
 - [ ] Confirm the team name
-- [ ] Find persons 3 and 4 (4 people are required)
+- [x] Find persons 3 and 4 (4 people are required): Amir and Nodir
 - [x] Draft the Fragments design in Figma. Use it as the visual reference for the desktop product and future mobile work.
 - [ ] Prepare the blank frontend starter outside the app, pin packages and lockfile, and test a clean offline install and build per the [[setup/laptop-checklist|laptop checklist]]
 - [ ] Draft problem sentence and hook for the [[pitch/pitch-notes|pitch]]
 - [ ] Create the slide skeleton from the [[pitch/slides-outline|slides outline]] (no screenshots yet)
 - [ ] Get an HDMI adapter
 
-### Backend (teammate)
+### Robin (backend)
 - [ ] Verify local JSON chat with the demo model, the SQLite FTS5 probe, and offline model startup
 - [ ] Check `/health` and `/stats` field names (badge)
 - [ ] Agree on the [[interface|interface]] (FastAPI HTTP endpoints in `backend/api.py` + Python service functions, `doc_type` list, folder rules, `quality` traffic light) with Julius
 - [ ] Verify a clean offline installation of the pinned Python requirements from the wheelhouse
 - [ ] Decide branch/merge routine
 
-### Person 3 (backend generalist / prompts & quality)
+### Amir (prompts & quality)
 - [ ] 15–20 realistic **fake** documents in `testdata/` (text PDFs for invoices, contracts, and insurance letters plus unreadable PDF fixtures; no real personal data)
 - [ ] Expected results per document (type, date, folder) as a table for scoring
 - [ ] 10 search questions with the expected document
 
-### Person 4 (pitch & demo)
+### Nodir (pitch & demo)
 - [ ] Verify the single demo chat model and installer are available on the demo laptop and USB
 - [ ] Record the offline prep checks on the demo laptop
 - [ ] Test screen recording (backup video)
@@ -49,17 +49,19 @@
 - [ ] Keep the pitch and slides aligned with the verified desktop flow
 - [ ] Rehearse the pitch 3× with a stopwatch
 
-### Backend
+### Robin
 - [ ] Service functions + FastAPI endpoints (`backend/api.py`: `/api/health`, `/api/documents/analyze`, `/api/documents/file`), end-to-end after 90 min
 - [ ] `/api/ask` (`ask_archive`), `/api/folders`, `/api/documents`, `/api/documents/{document_id}/file` for the desktop flow
 - [ ] Run the contract acceptance checks, including unreadable PDFs, repeated confirmation, restricted destinations, and search fallbacks
 - [ ] Merges into `main`, watch the feature freeze
 
-### Person 3
+### Amir
 - [ ] Iterate prompts in `backend/prompts/`, score with the test data
 - [ ] Pick the final 2–3 demo documents and the demo question
+- [ ] Fill in the [[quality-report|quality report]] and send it to Nodir: first numbers by 15:00, final numbers by the 16:30 feature freeze
 
-### Person 4
+### Nodir
+- [ ] Copy the numbers from the [[quality-report|quality report]] into the [[pitch/jury-questions|jury answers]] and slides
 - [ ] Timekeeper (milestones from the [[schedule|schedule]])
 - [ ] Run the full [[setup/offline-test|offline test]] with `.\start.ps1 -Offline` on the demo laptop
 - [ ] Record the backup video as soon as the flow works
