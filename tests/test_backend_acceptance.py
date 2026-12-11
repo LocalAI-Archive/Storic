@@ -158,6 +158,13 @@ def test_preview_confirmation_and_stream(client, confidence):
     ({"doc_type": "letter", "amount": None, "date": None}, [], None, "green"),
     ({"net_amount": 100, "vat_amount": 19, "gross_amount": 119.02}, [], True, "green"),
     ({"net_amount": 100, "vat_amount": 19, "gross_amount": 120}, [], False, "yellow"),
+    # Shipping and a discount between subtotal and total are part of the sum.
+    ({"net_amount": 100, "vat_amount": 19, "gross_amount": 124,
+      "other_charges": [10, -5]}, [], True, "green"),
+    ({"net_amount": 100, "vat_amount": 19, "gross_amount": 150,
+      "other_charges": [10]}, [], False, "yellow"),
+    ({"net_amount": 100, "vat_amount": 19, "gross_amount": 119,
+      "other_charges": "shipping"}, [], True, "green"),
 ])
 def test_quality(client, fields, missing, math_ok, status):
     local_ai.chat_json.return_value = (ANALYSIS | fields, META)

@@ -12,7 +12,10 @@ language (two-letter code), short_slug (one to four words describing the
 specific product or subject in the document language, without sender, date,
 file extension or document type), suggested_folder (Invoices, Contracts, Bank, Insurance,
 Taxes, Medical or Other), reason (short), confidence (number 0 to 1),
-net_amount, vat_amount, gross_amount (numbers only if explicitly printed).
+net_amount, vat_amount, gross_amount (numbers only if explicitly printed),
+other_charges (array of numbers, one per other line printed between subtotal
+and total such as shipping, handling, fees or surcharges as positive numbers,
+and discounts or credits applied as negative numbers; [] if there are none).
 
 Examples (only selected output fields shown, return all keys for the real input):
 "Nordlicht Mobil | Rechnung 14.03.2025 | Internet | Netto 50,00 EUR |

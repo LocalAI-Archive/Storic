@@ -31,8 +31,13 @@ def _quality(fields: dict, checks=None, pages=None) -> DocumentQuality:
     totals = [fields.get(k) for k in ("net_amount", "vat_amount", "gross_amount")]
     if all(value is not None for value in totals):
         net, vat, gross = (Decimal(str(value)) for value in totals)
-        if all(n.is_finite() for n in (net, vat, gross)):
-            math_ok = abs(net + vat - gross) <= Decimal("0.02")
+        # Printed shipping, fees and surcharges (positive) or discounts and credits (negative)
+        # sit between subtotal and total; a missing or malformed list counts as none.
+        extras = fields.get("other_charges")
+        extras = [Decimal(str(v)) for v in extras if isinstance(v, (int, float)) and not isinstance(v, bool)] \
+            if isinstance(extras, list) else []
+        if all(n.is_finite() for n in (net, vat, gross, *extras)):
+            math_ok = abs(net + vat + sum(extras, Decimal(0)) - gross) <= Decimal("0.02")
     matches = evidence.check_fields(fields, pages) if pages else None
     issues = []
     if missing:
