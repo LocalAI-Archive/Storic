@@ -31,11 +31,21 @@ export default function App() {
         if (alive) setHealthError(true);
       }
     };
-    void poll();
-    const id = setInterval(poll, 15_000);
+    // Poll only while the app is visible: no network or battery use in the background.
+    let id: ReturnType<typeof setInterval> | undefined;
+    const sync = () => {
+      clearInterval(id);
+      if (document.visibilityState === "visible") {
+        void poll();
+        id = setInterval(poll, 15_000);
+      }
+    };
+    sync();
+    document.addEventListener("visibilitychange", sync);
     return () => {
       alive = false;
       clearInterval(id);
+      document.removeEventListener("visibilitychange", sync);
     };
   }, []);
 
@@ -60,8 +70,9 @@ export default function App() {
         <GalaxyBackground depth={depth} />
 
         <main
-          className="no-scrollbar absolute inset-0 z-10 overflow-x-hidden overflow-y-auto pt-[max(58px,calc(env(safe-area-inset-top)+24px))] pb-[118px]"
-          style={{ maskImage: mask, WebkitMaskImage: mask }}
+          className="no-scrollbar absolute inset-0 z-10 overflow-x-hidden overflow-y-auto pt-[max(58px,calc(env(safe-area-inset-top)+24px))]"
+          // Room below the last card: past the bottom fade plus a 16 px gap, on every device.
+          style={{ maskImage: mask, WebkitMaskImage: mask, paddingBottom: `calc(${bottomEdge} + 56px)` }}
         >
           <AnimatePresence mode="wait">
             <motion.div

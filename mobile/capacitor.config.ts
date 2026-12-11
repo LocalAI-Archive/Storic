@@ -10,6 +10,10 @@ const config: CapacitorConfig = {
   android: {
     allowMixedContent: false,
   },
+  plugins: {
+    // Dark UI: light status and navigation bar icons.
+    SystemBars: { style: "DARK" },
+  },
 };
 
 export default config;

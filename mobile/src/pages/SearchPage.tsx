@@ -54,7 +54,7 @@ export function SearchPage({ autoFocus, overlay }: { autoFocus?: boolean; overla
 
   return (
     <>
-      <div className="flex flex-col gap-[18px] px-5 pb-24">
+      <div className="flex flex-col gap-[18px] px-5">
         <h1 className="text-[34px] leading-[1.05] font-semibold tracking-[-1.02px] text-ink">Search</h1>
 
         {turns.length === 0 && (
