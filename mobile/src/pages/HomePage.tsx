@@ -14,6 +14,7 @@ import iconFile from "../assets/figma/icon-file.svg";
 import iconFolder from "../assets/figma/icon-folder.svg";
 import iconClock from "../assets/figma/icon-clock.svg";
 import deadlinesMask from "../assets/figma/deadlines-mask.svg";
+import storicLogo from "../assets/brand/storic-logo.png";
 
 type Upload =
   | { kind: "idle" }
@@ -94,7 +95,9 @@ export function HomePage({ health, healthError, onAsk }: Props) {
       <div className="flex flex-col gap-[18px] px-5">
         {/* Header */}
         <header className="flex items-center justify-between">
-          <h1 className="text-[34px] leading-[1.05] font-semibold tracking-[-1.02px] text-ink">Storic</h1>
+          <h1>
+            <img src={storicLogo} alt="Storic" width={124} height={30} className="block h-[30px] w-auto" />
+          </h1>
           <div className="flex items-center gap-1.5 rounded-[14px] border border-ink/22 px-2.5 py-1">
             <MaskIcon src={iconWifi} size={13} color={online ? "#f2f0ec" : "#8f8b86"} />
             <span className={`text-xs leading-[1.4] font-medium ${online ? "text-ink" : "text-dim"}`}>

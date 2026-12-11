@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Storic mark for Android 13+ themed icons; the launcher tints it, alpha keeps the three shard tones apart. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#FFFFFFFF" android:fillAlpha="1.0"
+        android:pathData="M48.76,37.13 L77.00,37.13 L72.02,45.69 L43.78,45.69 Z" />
+    <path android:fillColor="#FFFFFFFF" android:fillAlpha="0.72"
+        android:pathData="M36.24,49.66 L64.35,49.66 L59.37,58.22 L31.26,58.22 Z" />
+    <path android:fillColor="#FFFFFFFF" android:fillAlpha="0.48"
+        android:pathData="M46.33,62.43 L74.44,62.43 L69.46,70.87 L41.35,70.87 Z" />
+</vector>
