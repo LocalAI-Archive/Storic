@@ -15,6 +15,8 @@ This file is the single source of rules. Claude Code reads it via `CLAUDE.md`; A
 
 ## Areas
 
+Follow the [team merge plan](CONTRIBUTING.md). Use a work branch and a pull request into `main`. Robin coordinates merges. Never push directly to `main` or force-push a shared branch.
+
 | Area | Folder | Branch |
 |---|---|---|
 | Frontend (Julius) | `app/` | `frontend` |
