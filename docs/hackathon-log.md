@@ -16,3 +16,4 @@ Start logging event work at the organizer's build start on Fri 11 Dec 2026. Reco
 | Time | Person | What was built | Files |
 |---|---|---|---|
 | 12:54 | Nodir | Named the team (Robin, Julius, Amir, Nodir) in the docs and added the quality report template Amir fills in for the pitch numbers. Docs only. | `README.md`, `AGENTS.md`, `CONTRIBUTING.md`, `docs/context.md`, `docs/tasks.md`, `docs/image-quality.md`, `docs/pitch/jury-questions.md`, `docs/quality-report.md` |
+| 13:08 | Nodir | Added the team flow: pipeline owners, quality gates G0–G6 and pitch handoffs. Docs only. | `docs/team-flow.md`, `docs/context.md`, `CONTRIBUTING.md` |
