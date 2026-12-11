@@ -6,7 +6,7 @@
 Households and freelancers often have to search through poorly named PDFs to find a receipt or contract.
 
 ## Solution
-Upload a text PDF and review the name and folder suggested by the local model. Confirm to file it, then ask for it in plain language and open the cited page. The desktop workflow keeps documents and inference on the Windows host. Native phone access is a post-demo feature that would transfer files over the owner's authorized Tailscale connection.
+Upload a text PDF and let the local model name and auto-file it into the right folder automatically (with `Edit` one click away, pausing only for low-confidence uploads), then ask for it in plain language and open the cited page. The desktop workflow keeps documents and inference on the Windows host. Native phone access is a post-demo feature that would transfer files over the owner's authorized Tailscale connection.
 
 ## Demo
 _[Screenshot / GIF, link to pitch video, link to slides PDF]_
@@ -14,7 +14,7 @@ _[Screenshot / GIF, link to pitch video, link to slides PDF]_
 ## Which model runs locally and what it does
 | Model | Server / backend | Device | Role in the app |
 |---|---|---|---|
-| Qwen3-4B-Instruct-2507-GGUF | Lemonade | Record the actual runtime on Julius's RTX 5070 laptop | Extract fields and search terms, suggest a filename and folder, answer from cited pages |
+| Qwen3-VL-4B-Instruct-GGUF | Lemonade | Record the actual runtime on Julius's RTX 5070 laptop | Extract fields and search terms, suggest a filename and folder, answer from cited pages |
 
 Record the model, backend, and measured offline results in [tested setups](docs/setup/tested-setups.md).
 
@@ -28,7 +28,7 @@ Requirements: Python 3.12, Node.js 24, Git, [Lemonade](https://github.com/lemona
 git clone https://github.com/LocalAI-Archive/Attic C:\dev\localhack-team
 cd C:\dev\localhack-team
 Copy-Item .env.example .env
-lemonade pull Qwen3-4B-Instruct-2507-GGUF
+lemonade pull Qwen3-VL-4B-Instruct-GGUF
 .\start.ps1 -Offline
 ```
 The launcher installs Python wheels and frontend packages from the prepared local caches. It binds the frontend to `http://127.0.0.1:5173` and the API to `http://127.0.0.1:8000` by default. See the [offline rehearsal](docs/setup/offline-test.md) for the full check.
@@ -67,4 +67,4 @@ See the [team merge plan](CONTRIBUTING.md) for branch assignments, pull requests
 ## Model licences
 | Model | Licence |
 |---|---|
-| Qwen3-4B-Instruct-2507 | Apache-2.0 |
+| Qwen3-VL-4B-Instruct | Apache-2.0 |

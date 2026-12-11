@@ -6,7 +6,7 @@ The [organizer's listing](https://luma.com/5lklw2of) gives a **12:00–18:00 bui
 |---|---|---|
 | Before 12:00 | Check-in, AMD workshop, team formation, local model warm-up | All |
 | 12:00 | Confirm scope, demo question and interface, start the build log | All |
-| By 13:30 | One text PDF reaches preview and is filed after confirmation on Windows | Backend + Julius |
+| By 13:30 | One text PDF is analyzed and auto-filed on Windows | Backend + Julius |
 | By 15:00 | Search finds the filed PDF and opens the cited page | Backend + Julius |
 | 15:00–16:30 | Run API acceptance checks, complete model status and folder view, draft slides and README | All |
 | 16:30 | Feature freeze. Fix only demo blockers. | All |
