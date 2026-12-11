@@ -222,3 +222,14 @@ def test_non_dict_or_invalid_json_retries_and_raises(monkeypatch, content):
     with pytest.raises(schemas.InvalidModelResponseError):
         local_ai.chat_json("Test", "Question")
     assert len(calls) == 2
+
+
+def test_tailnet_host_is_opt_in(client, monkeypatch):
+    tailnet = "pc.tailnet-1234.ts.net"
+    error(client.get("/api/folders", headers={"Host": tailnet}), "invalid_input")
+    monkeypatch.setattr(config, "TAILNET_HOSTS", [tailnet])
+    assert client.get("/api/folders", headers={"Host": tailnet}).status_code == 200
+    error(client.get("/api/folders", headers={"Host": "other.tailnet-1234.ts.net"}), "invalid_input")
+    for bad in ("attacker.invalid", "pc.ts.net", "a.b.pc.tailnet.ts.net", "pc.tailnet.ts.net:8000"):
+        with pytest.raises(ValueError):
+            config.tailnet_host(bad)
