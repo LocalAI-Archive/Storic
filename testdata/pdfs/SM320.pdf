@@ -1,0 +1,81 @@
+%PDF-1.3
+%‚„œ”
+1 0 obj
+<<
+/Producer (pypdf)
+/Title (Einkommensteuerbescheid)
+/Author (Steuerstelle Musterhain)
+/Subject (Fictional test document)
+>>
+endobj
+2 0 obj
+<<
+/Type /Pages
+/Count 1
+/Kids [ 4 0 R ]
+>>
+endobj
+3 0 obj
+<<
+/Type /Catalog
+/Pages 2 0 R
+>>
+endobj
+4 0 obj
+<<
+/Type /Page
+/Resources <<
+/Font <<
+/A <<
+/Type /Font
+/Subtype /Type1
+/BaseFont /Helvetica
+/Encoding /WinAnsiEncoding
+>>
+/B <<
+/Type /Font
+/Subtype /Type1
+/BaseFont /Helvetica-Bold
+/Encoding /WinAnsiEncoding
+>>
+>>
+>>
+/MediaBox [ 0.0 0.0 595 842 ]
+/Parent 2 0 R
+/Contents 5 0 R
+>>
+endobj
+5 0 obj
+<<
+/Length 822
+>>
+stream
+0.05 0.19 0.26 rg 0 714 595 128 re f
+0.06 0.62 0.55 rg 46 703 64 11 re f
+1 1 1 rg BT /B 20 Tf 46 784 Td <5374657565727374656c6c65204d75737465726861696e> Tj ET
+.82 .95 .98 rg BT /A 11 Tf 46 750 Td <534d33323020202020202f2020202020323032362d30342d3134> Tj ET
+0.06 0.16 0.23 rg BT /B 24 Tf 46 642 Td <45696e6b6f6d6d656e7374657565726265736368656964> Tj ET
+0.06 0.16 0.23 rg BT /B 12 Tf 46 577 Td <566572616e6c6167756e6720323032352c20566f7267616e6720564b383336> Tj ET
+0.06 0.16 0.23 rg BT /A 12 Tf 46 542 Td <4469652045727374617474756e672062657472e46774203231382e3530204555522e> Tj ET
+.75 .81 .84 rg 46 92 503 1 re f
+0.06 0.16 0.23 rg BT /A 10 Tf 46 65 Td <53594e544845544943205445535420444f43554d454e5420202020202f20202020204e4f205041594d454e5420445545> Tj ET
+0.06 0.16 0.23 rg BT /A 10 Tf 487 65 Td <312020202f20202031> Tj ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000015 00000 n 
+0000000156 00000 n 
+0000000215 00000 n 
+0000000264 00000 n 
+0000000561 00000 n 
+trailer
+<<
+/Size 6
+/Root 3 0 R
+/Info 1 0 R
+>>
+startxref
+1434
+%%EOF

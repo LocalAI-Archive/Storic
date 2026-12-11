@@ -1,0 +1,528 @@
+{
+  "documents": [
+    {
+      "file": "pdfs/NB451.pdf",
+      "doc_type": "invoice",
+      "folder": "Invoices",
+      "sender": "Nordbogen Technik",
+      "date": "2025-11-18",
+      "amount": 595,
+      "currency": "EUR",
+      "key_terms": [
+        "Waschmaschine",
+        "WQ7742"
+      ],
+      "title": "Rechnung",
+      "language": "de",
+      "invoice_number": "NB451",
+      "items": [
+        "Waschmaschine WQ7742, Lieferung frei Haus"
+      ]
+    },
+    {
+      "file": "pdfs/BA812.pdf",
+      "doc_type": "receipt",
+      "folder": "Invoices",
+      "sender": "Birchlane Audio",
+      "date": "2026-03-19",
+      "amount": 142.8,
+      "currency": "EUR",
+      "key_terms": [
+        "headphones",
+        "HX702"
+      ],
+      "title": "Receipt",
+      "language": "en",
+      "invoice_number": "BA812",
+      "items": [
+        "Closed-back headphones HX702"
+      ]
+    },
+    {
+      "file": "pdfs/HR628.pdf",
+      "doc_type": "contract",
+      "folder": "Contracts",
+      "sender": "Hafenbogen Räume",
+      "date": "2025-09-10",
+      "amount": null,
+      "currency": null,
+      "key_terms": [
+        "Atelier",
+        "SK402"
+      ],
+      "title": "Mietvertrag",
+      "language": "de"
+    },
+    {
+      "file": "pdfs/QS309.pdf",
+      "doc_type": "terms",
+      "folder": "Contracts",
+      "sender": "Quarryline Studios",
+      "date": "2026-05-07",
+      "amount": null,
+      "currency": null,
+      "key_terms": [
+        "ceramics",
+        "Thursdays"
+      ],
+      "title": "Membership terms",
+      "language": "en"
+    },
+    {
+      "file": "pdfs/KS284.pdf",
+      "doc_type": "insurance",
+      "folder": "Insurance",
+      "sender": "Kieselpfad Schutz",
+      "date": "2026-08-03",
+      "amount": 85,
+      "currency": "EUR",
+      "key_terms": [
+        "Lastenrad",
+        "LR875"
+      ],
+      "title": "Versicherungsschein",
+      "language": "de"
+    },
+    {
+      "file": "pdfs/SC674.pdf",
+      "doc_type": "insurance",
+      "folder": "Insurance",
+      "sender": "Snowlark Cover",
+      "date": "2025-10-25",
+      "amount": null,
+      "currency": null,
+      "key_terms": [
+        "rescue",
+        "Austria"
+      ],
+      "title": "Travel insurance",
+      "language": "en"
+    },
+    {
+      "file": "pdfs/ST993.pdf",
+      "doc_type": "bank",
+      "folder": "Bank",
+      "sender": "Spreebogen Testbank",
+      "date": "2026-05-30",
+      "amount": 32.65,
+      "currency": "EUR",
+      "key_terms": [
+        "Zinsgutschrift",
+        "TG742"
+      ],
+      "title": "Kontoauszug",
+      "language": "de"
+    },
+    {
+      "file": "pdfs/RB998.pdf",
+      "doc_type": "bank",
+      "folder": "Bank",
+      "sender": "Ridgepond Bank",
+      "date": "2026-01-30",
+      "amount": 2074,
+      "currency": "EUR",
+      "key_terms": [
+        "balance",
+        "SD741"
+      ],
+      "title": "Bank statement",
+      "language": "en"
+    },
+    {
+      "file": "pdfs/SM320.pdf",
+      "doc_type": "tax",
+      "folder": "Taxes",
+      "sender": "Steuerstelle Musterhain",
+      "date": "2026-04-14",
+      "amount": 218.5,
+      "currency": "EUR",
+      "key_terms": [
+        "Erstattung",
+        "VK836"
+      ],
+      "title": "Einkommensteuerbescheid",
+      "language": "de"
+    },
+    {
+      "file": "pdfs/WT331.pdf",
+      "doc_type": "tax",
+      "folder": "Taxes",
+      "sender": "Westmere Tax Office",
+      "date": "2026-02-11",
+      "amount": 312,
+      "currency": "EUR",
+      "key_terms": [
+        "Parcel",
+        "PZ420"
+      ],
+      "title": "Property tax notice",
+      "language": "en"
+    },
+    {
+      "file": "pdfs/PM600.pdf",
+      "doc_type": "medical",
+      "folder": "Medical",
+      "sender": "Praxis Morgenfalter",
+      "date": "2026-10-19",
+      "amount": null,
+      "currency": null,
+      "key_terms": [
+        "Vorsorgeuntersuchung",
+        "VM511"
+      ],
+      "title": "Terminbestätigung",
+      "language": "de"
+    },
+    {
+      "file": "pdfs/AC129.pdf",
+      "doc_type": "medical",
+      "folder": "Medical",
+      "sender": "Ashbell Clinic",
+      "date": "2026-08-27",
+      "amount": null,
+      "currency": null,
+      "key_terms": [
+        "shoulder",
+        "PT864"
+      ],
+      "title": "Physiotherapy referral",
+      "language": "en"
+    },
+    {
+      "file": "pdfs/LL804.pdf",
+      "doc_type": "letter",
+      "folder": "Other",
+      "sender": "Lesegarten Lindenau",
+      "date": "2025-12-01",
+      "amount": null,
+      "currency": null,
+      "key_terms": [
+        "Wintergarten",
+        "LK771"
+      ],
+      "title": "Einladung",
+      "language": "de"
+    },
+    {
+      "file": "pdfs/CL180.pdf",
+      "doc_type": "letter",
+      "folder": "Other",
+      "sender": "Cedarbridge Library",
+      "date": "2026-09-03",
+      "amount": null,
+      "currency": null,
+      "key_terms": [
+        "astronomy",
+        "CT549"
+      ],
+      "title": "Library reservation",
+      "language": "en"
+    },
+    {
+      "file": "xml/cii_LF815.xml",
+      "doc_type": "invoice",
+      "folder": "Invoices",
+      "sender": "Lichtfarn Leuchten",
+      "date": "2026-01-12",
+      "amount": 142.8,
+      "currency": "EUR",
+      "net_amount": 120,
+      "vat_amount": 22.8,
+      "gross_amount": 142.8,
+      "invoice_number": "LF815",
+      "items": [
+        "Deckenleuchte LX550"
+      ],
+      "key_terms": [
+        "LX550",
+        "LF815"
+      ],
+      "language": "de",
+      "syntax": "CII"
+    },
+    {
+      "file": "xml/ubl_FT114.xml",
+      "doc_type": "invoice",
+      "folder": "Invoices",
+      "sender": "Fallowpeak Tools",
+      "date": "2026-02-12",
+      "amount": 285.6,
+      "currency": "EUR",
+      "net_amount": 240,
+      "vat_amount": 45.6,
+      "gross_amount": 285.6,
+      "invoice_number": "FT114",
+      "items": [
+        "Cordless drill DX931"
+      ],
+      "key_terms": [
+        "DX931",
+        "FT114"
+      ],
+      "language": "en",
+      "syntax": "UBL"
+    },
+    {
+      "file": "xml/ubl_WB521.xml",
+      "doc_type": "invoice",
+      "folder": "Invoices",
+      "sender": "Wolkenbogen Büro",
+      "date": "2026-03-12",
+      "amount": 368.9,
+      "currency": "EUR",
+      "net_amount": 310,
+      "vat_amount": 58.9,
+      "gross_amount": 368.9,
+      "invoice_number": "WB521",
+      "items": [
+        "Drehstuhl DS210"
+      ],
+      "key_terms": [
+        "DS210",
+        "WB521"
+      ],
+      "language": "de",
+      "syntax": "UBL"
+    },
+    {
+      "file": "xml/cii_SS781.xml",
+      "doc_type": "invoice",
+      "folder": "Invoices",
+      "sender": "Sandridge Storage",
+      "date": "2026-04-12",
+      "amount": 196.35,
+      "currency": "EUR",
+      "net_amount": 165,
+      "vat_amount": 31.35,
+      "gross_amount": 196.35,
+      "invoice_number": "SS781",
+      "items": [
+        "Backup drive BK631"
+      ],
+      "key_terms": [
+        "BK631",
+        "SS781"
+      ],
+      "language": "en",
+      "syntax": "CII"
+    },
+    {
+      "file": "pdf_xml/WK779.pdf",
+      "doc_type": "invoice",
+      "folder": "Invoices",
+      "sender": "Wiesenwind Klima",
+      "date": "2026-05-12",
+      "amount": 101.15,
+      "currency": "EUR",
+      "net_amount": 85,
+      "vat_amount": 16.15,
+      "gross_amount": 101.15,
+      "invoice_number": "WK779",
+      "items": [
+        "Raumfilter RF337"
+      ],
+      "key_terms": [
+        "RF337",
+        "WK779"
+      ],
+      "language": "de",
+      "syntax": "CII",
+      "attachment": "factur-x.xml",
+      "pdf_has_text": true
+    },
+    {
+      "file": "pdf_xml/FD408.pdf",
+      "doc_type": "invoice",
+      "folder": "Invoices",
+      "sender": "Fernhill Devices",
+      "date": "2026-06-12",
+      "amount": 505.75,
+      "currency": "EUR",
+      "net_amount": 425,
+      "vat_amount": 80.75,
+      "gross_amount": 505.75,
+      "invoice_number": "FD408",
+      "items": [
+        "Temperature logger TL990"
+      ],
+      "key_terms": [
+        "TL990",
+        "FD408"
+      ],
+      "language": "en",
+      "syntax": "CII",
+      "attachment": "zugferd-invoice.xml",
+      "pdf_has_text": true
+    },
+    {
+      "file": "pdf_xml/SW620.pdf",
+      "doc_type": "invoice",
+      "folder": "Invoices",
+      "sender": "Steinwinkel Glas",
+      "date": "2026-07-12",
+      "amount": 243.95,
+      "currency": "EUR",
+      "net_amount": 205,
+      "vat_amount": 38.95,
+      "gross_amount": 243.95,
+      "invoice_number": "SW620",
+      "items": [
+        "Sicherheitsglas SG328"
+      ],
+      "key_terms": [
+        "SG328",
+        "SW620"
+      ],
+      "language": "de",
+      "syntax": "CII",
+      "attachment": "xrechnung.xml",
+      "pdf_has_text": false
+    },
+    {
+      "file": "pdf_xml/RM527.pdf",
+      "doc_type": "invoice",
+      "folder": "Invoices",
+      "sender": "Reedpeak Marine",
+      "date": "2026-08-12",
+      "amount": 440.3,
+      "currency": "EUR",
+      "net_amount": 370,
+      "vat_amount": 70.3,
+      "gross_amount": 440.3,
+      "invoice_number": "RM527",
+      "items": [
+        "Depth gauge DG135"
+      ],
+      "key_terms": [
+        "DG135",
+        "RM527"
+      ],
+      "language": "en",
+      "syntax": "CII",
+      "attachment": "FACTUR-X.XML",
+      "pdf_has_text": true
+    }
+  ],
+  "questions": [
+    {
+      "question": "What did the WQ7742 washing machine cost about a year ago?",
+      "file": "pdfs/NB451.pdf",
+      "page": 2,
+      "key_terms": [
+        "Waschmaschine",
+        "WQ7742"
+      ],
+      "answer_contains": "595.00"
+    },
+    {
+      "question": "Wie viel habe ich für die Kopfhörer HX702 bezahlt?",
+      "file": "pdfs/BA812.pdf",
+      "page": 1,
+      "key_terms": [
+        "headphones",
+        "HX702"
+      ],
+      "answer_contains": "142.80"
+    },
+    {
+      "question": "Welche Kündigungsfrist gilt für mein Atelier SK402?",
+      "file": "pdfs/HR628.pdf",
+      "page": 2,
+      "key_terms": [
+        "Atelier",
+        "SK402"
+      ],
+      "answer_contains": "drei Monate"
+    },
+    {
+      "question": "Wie hoch ist die Selbstbeteiligung für das Lastenrad LR875?",
+      "file": "pdfs/KS284.pdf",
+      "page": 1,
+      "key_terms": [
+        "Lastenrad",
+        "LR875"
+      ],
+      "answer_contains": "85.00"
+    },
+    {
+      "question": "What interest was credited to account TG742 in May?",
+      "file": "pdfs/ST993.pdf",
+      "page": 1,
+      "key_terms": [
+        "Zinsgutschrift",
+        "TG742"
+      ],
+      "answer_contains": "32.65"
+    },
+    {
+      "question": "When is property tax for parcel PZ420 due?",
+      "file": "pdfs/WT331.pdf",
+      "page": 1,
+      "key_terms": [
+        "Parcel",
+        "PZ420"
+      ],
+      "answer_contains": "15 April 2026"
+    },
+    {
+      "question": "Wann ist meine Vorsorgeuntersuchung VM511?",
+      "file": "pdfs/PM600.pdf",
+      "page": 1,
+      "key_terms": [
+        "Vorsorgeuntersuchung",
+        "VM511"
+      ],
+      "answer_contains": "08:30"
+    },
+    {
+      "question": "Where can I collect my astronomy atlas under ticket CT549?",
+      "file": "pdfs/CL180.pdf",
+      "page": 1,
+      "key_terms": [
+        "astronomy",
+        "CT549"
+      ],
+      "answer_contains": "Oakroom"
+    },
+    {
+      "question": "Wie hoch ist der Bruttobetrag für die Deckenleuchte LX550?",
+      "file": "xml/cii_LF815.xml",
+      "page": 1,
+      "key_terms": [
+        "LX550",
+        "LF815"
+      ],
+      "answer_contains": "142.80"
+    },
+    {
+      "question": "What was the total on Fallowpeak invoice FT114?",
+      "file": "xml/ubl_FT114.xml",
+      "page": 1,
+      "key_terms": [
+        "DX931",
+        "FT114"
+      ],
+      "answer_contains": "285.60"
+    },
+    {
+      "question": "Welchen Gesamtbetrag nennt die Rechnung für den Raumfilter RF337?",
+      "file": "pdf_xml/WK779.pdf",
+      "page": 1,
+      "key_terms": [
+        "RF337",
+        "WK779"
+      ],
+      "answer_contains": "101.15"
+    },
+    {
+      "question": "What is the gross price of temperature logger TL990?",
+      "file": "pdf_xml/FD408.pdf",
+      "page": 1,
+      "key_terms": [
+        "TL990",
+        "FD408"
+      ],
+      "answer_contains": "505.75"
+    }
+  ]
+}
