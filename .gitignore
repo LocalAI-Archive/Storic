@@ -34,3 +34,6 @@ demo/*.avi
 
 # Local-only prep material (German research, templates) - never commit
 _local/
+/mobile/node_modules/
+/mobile/dist/
+/mobile/.vite/

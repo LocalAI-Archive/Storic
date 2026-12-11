@@ -16,3 +16,4 @@ Start logging event work at the organizer's build start on Fri 11 Dec 2026. Reco
 | Time | Person | What was built | Files |
 |---|---|---|---|
 | 12:25 | Julius | Document complete Figma design tokens, all 9 screens, glass shard styling, and 3D galaxy zoom animation specs | app/README.md, docs/hackathon-log.md |
+| 12:55 | Julius | Phone app scaffold (`mobile/`) with Mobile Home from Figma, API client + mock, galaxy background with zoom stages, tab bar, optimistic auto-filing | mobile/, .gitignore |
