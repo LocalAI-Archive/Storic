@@ -45,14 +45,14 @@
 
 ### Julius
 - [ ] Build React + Vite UI (`app/`) against mock API (`VITE_USE_MOCK=true`), then connect to the loopback API launched by `start.ps1`
-- [ ] Text PDF picker, read-only extracted fields and editable name/folder, explicit confirmation, cited pages, and local model/device badge
+- [ ] Text PDF picker, read-only extracted fields and editable name/folder, optimistic auto-filing (no manual confirmation for confidence >= 0.6, Edit override), cited pages, and local model/device badge
 - [ ] Keep the pitch and slides aligned with the verified desktop flow
 - [ ] Rehearse the pitch 3× with a stopwatch
 
 ### Robin
 - [ ] Service functions + FastAPI endpoints (`backend/api.py`: `/api/health`, `/api/documents/analyze`, `/api/documents/file`), end-to-end after 90 min
 - [ ] `/api/ask` (`ask_archive`), `/api/folders`, `/api/documents`, `/api/documents/{document_id}/file` for the desktop flow
-- [ ] Run the contract acceptance checks, including unreadable PDFs, repeated confirmation, restricted destinations, and search fallbacks
+- [ ] Run the contract acceptance checks, including unreadable PDFs, idempotent repeated filing, restricted destinations, and search fallbacks
 - [ ] Merges into `main`, watch the feature freeze
 
 ### Amir

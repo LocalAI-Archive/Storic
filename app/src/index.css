@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --color-canvas: #0F0F11;
+  --color-ink: #F2F0EC;
+  --color-ink-muted: #BDB9B3;
+  --color-ink-dim: #8F8B86;
+  --color-accent-green: #9CCFAE;
+  --color-accent-amber: #D6BE96;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: #0F0F11;
+    color: #F2F0EC;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow: hidden;
+  }
+}
+
+/* Subtle dark scrollbar matching the charcoal glass theme */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(242, 240, 236, 0.14);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(242, 240, 236, 0.28);
+}
+
+/* Soft bottom scroll fade mask used on Search's inner message list above the floating input */
+.mask-scroll-bottom-lg {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 144px), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 144px), transparent 100%);
+}
+
+@keyframes storic-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .storic-fade-enter {
+    animation: none !important;
+  }
+}
