@@ -1,0 +1,332 @@
+"""Exercise the desktop API with real PDF extraction, files and SQLite."""
+
+import hashlib
+import json
+import sqlite3
+from contextlib import closing
+from datetime import date, timedelta
+from io import BytesIO
+from unittest.mock import Mock
+
+import pytest
+from fastapi.testclient import TestClient
+from pypdf import PdfWriter
+from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
+
+from backend import config, db, local_ai, schemas
+from backend.api import app
+
+ANALYSIS = {
+    "doc_type": "invoice", "title": "Purchase", "sender": "Shop",
+    "amount": 119, "currency": "EUR", "date": "2025-03-14", "items": [],
+    "summary": "Purchase from Shop", "language": "de", "confidence": 0.9,
+    "suggested_filename": "2025_03_14_Shop_Purchase.pdf",
+    "suggested_folder": "Invoices", "reason": "Billed purchase",
+}
+META = schemas.ResponseMeta(model="test", device="CPU", duration_s=0.1, tokens_per_s=10)
+ANSWER = {"status": "answered", "answer": "Found it.", "cited_refs": ["P1"]}
+
+
+def pdf(*pages, encrypted=False):
+    writer = PdfWriter()
+    for text in pages:
+        page = writer.add_blank_page(width=400, height=400)
+        if not text:
+            continue
+        stream = DecodedStreamObject()
+        if text == "image":
+            stream.set_data(b"q 50 0 0 50 0 0 cm BI /W 1 /H 1 /CS /G /BPC 8 ID \x80 EI Q")
+        else:
+            font = DictionaryObject({
+                NameObject("/Type"): NameObject("/Font"),
+                NameObject("/Subtype"): NameObject("/Type1"),
+                NameObject("/BaseFont"): NameObject("/Helvetica"),
+            })
+            page["/Resources"][NameObject("/Font")] = DictionaryObject({NameObject("/F1"): font})
+            stream.set_data(f"BT /F1 12 Tf 10 200 Td ({text}) Tj ET".encode())
+        page.replace_contents(stream)
+    if encrypted:
+        writer.encrypt("locked")
+    output = BytesIO()
+    writer.write(output)
+    return output.getvalue()
+
+
+@pytest.fixture
+def client(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "ARCHIVE_DIR", tmp_path / "archive")
+    monkeypatch.setattr(local_ai, "chat_json", Mock(return_value=(ANALYSIS.copy(), META)))
+    base = f"http://{config.BACKEND_HOST}:{config.BACKEND_PORT}"
+    with TestClient(app, base_url=base, headers={"Origin": config.CORS_ORIGINS[0]}) as api:
+        yield api
+
+
+def result(response):
+    assert response.status_code == 200, response.text
+    data = response.json()
+    assert set(data) == {"ok", "result", "warnings", "meta", "error"}
+    assert data["ok"] is True and data["error"] is None
+    return data["result"]
+
+
+def error(response, code):
+    assert response.status_code >= 400, response.text
+    data = response.json()
+    assert set(data) == {"ok", "result", "warnings", "meta", "error"}
+    assert data["ok"] is False and data["result"] is None
+    assert data["error"]["code"] == code and data["error"]["message"]
+    assert str(config.ARCHIVE_DIR) not in str(data)
+    return data["error"]["message"]
+
+
+def upload(client, data, name="test.pdf"):
+    return client.post("/api/documents/analyze", files={"file": (name, data, "application/pdf")})
+
+
+def preview(client, *pages, **fields):
+    local_ai.chat_json.return_value = (ANALYSIS | fields, META)
+    return result(upload(client, pdf(*pages)))["upload_id"]
+
+
+def confirm(client, upload_id, filename="purchase.pdf", folder="Invoices"):
+    return client.post("/api/documents/file", json={
+        "upload_id": upload_id, "filename": filename, "folder": folder,
+    })
+
+
+def ask(client, question, hints, answer=ANSWER):
+    local_ai.chat_json.reset_mock()
+    keywords = hints if isinstance(hints, Exception) else (hints, META)
+    local_ai.chat_json.side_effect = [keywords, (answer, META)]
+    return result(client.post("/api/ask", json={"question": question}))
+
+
+def index():
+    return closing(sqlite3.connect(config.ARCHIVE_DIR / ".attic" / "index.db"))
+
+
+@pytest.mark.parametrize("data", [b"%PDF-not valid", pdf("image"), pdf("locked", encrypted=True)],
+                         ids=["corrupt", "image-only", "encrypted"])
+def test_unreadable_pdf(client, data):
+    response = upload(client, data)
+    assert response.status_code == 422
+    assert error(response, "invalid_input") == (
+        "Attic couldn't read this PDF. Upload an unlocked PDF with selectable text."
+    )
+    local_ai.chat_json.assert_not_called()
+    assert not list((config.ARCHIVE_DIR / "_inbox").glob("*"))
+    assert not result(client.get("/api/documents"))["documents"]
+    with index() as conn:
+        for table in ("uploads", "documents", "document_pages", "pages_fts"):
+            assert conn.execute(f"SELECT count(*) FROM {table}").fetchone() == (0,)
+
+
+@pytest.mark.parametrize("confidence", [0.2, 0.95])
+def test_preview_confirmation_and_stream(client, confidence):
+    data = pdf("", "Rechnung Waschmaschine WGG14400")
+    local_ai.chat_json.return_value = (ANALYSIS | {"confidence": confidence}, META)
+    response = upload(client, data)
+    draft = result(response)
+    assert draft["confidence"] == confidence
+    assert draft["original_filename"] == "test.pdf"
+    assert any("1" in warning for warning in response.json()["warnings"])
+    assert not result(client.get("/api/documents"))["documents"]
+    staged = config.ARCHIVE_DIR / "_inbox" / (draft["upload_id"] + ".pdf")
+    assert staged.read_bytes() == data
+
+    filed = result(confirm(client, draft["upload_id"], "edited.pdf", "Taxes"))
+    assert filed["folder"] == "Taxes" and filed["filename"] == "edited.pdf"
+    assert filed["indexed"] and filed["sha256"] == hashlib.sha256(data).hexdigest()
+    assert not staged.exists()
+    assert result(confirm(client, draft["upload_id"])) == filed
+    assert result(client.get("/api/documents?folder=Invoices"))["documents"] == []
+    [item] = result(client.get("/api/documents?folder=Taxes"))["documents"]
+    assert item["file_url"] == f"/api/documents/{filed['document_id']}/file"
+    original = client.get(item["file_url"])
+    assert original.headers["content-type"] == "application/pdf"
+    assert original.content == data
+
+    answer = ask(client, "Find WGG14400", {"keywords": ["WGG14400"], "inferred_folder": "Invoices"})
+    [source] = answer["sources"]
+    assert source["page"] == 2 and "WGG14400" in source["snippet"]
+    for key in ("filename", "folder", "document_id"):
+        assert source[key] == filed[key]
+
+
+@pytest.mark.parametrize(("fields", "missing", "math_ok", "status"), [
+    ({"sender": None, "currency": None}, ["sender", "currency"], None, "yellow"),
+    ({"doc_type": "letter", "amount": None, "date": None}, [], None, "green"),
+    ({"net_amount": 100, "vat_amount": 19, "gross_amount": 119.02}, [], True, "green"),
+    ({"net_amount": 100, "vat_amount": 19, "gross_amount": 120}, [], False, "yellow"),
+])
+def test_quality(client, fields, missing, math_ok, status):
+    local_ai.chat_json.return_value = (ANALYSIS | fields, META)
+    quality = result(upload(client, pdf("Test")))["quality"]
+    assert quality["missing_fields"] == missing
+    assert quality["image_checks"] is None and quality["math_ok"] is math_ok
+    assert quality["status"] == status
+
+
+def test_filing_eligibility(client):
+    upload_id = preview(client, "Draft")
+    with index() as conn:
+        conn.execute("UPDATE uploads SET status='ineligible'")
+        conn.commit()
+    for key in (upload_id, "upl_unknown"):
+        response = confirm(client, key)
+        assert response.status_code == 409
+        error(response, "not_fileable")
+
+
+def test_collisions_and_order(client):
+    ids = []
+    for suffix in ("", "_2", "_3"):
+        original = pdf("Text" + suffix)
+        draft = result(upload(client, original))
+        filed = result(confirm(client, draft["upload_id"]))
+        assert filed["filename"] == f"purchase{suffix}.pdf"
+        ids.append(filed["document_id"])
+    docs = result(client.get("/api/documents"))["documents"]
+    assert [doc["document_id"] for doc in docs] == ids[::-1]
+    for doc in docs:
+        assert hashlib.sha256(client.get(doc["file_url"]).content).hexdigest() == doc["sha256"]
+    folders = result(client.get("/api/folders"))
+    assert folders["total_documents"] == 3
+    assert [f["name"] for f in folders["folders"]] == [
+        "Invoices", "Contracts", "Insurance", "Bank", "Taxes", "Medical", "Other",
+    ]
+    assert [f["count"] for f in folders["folders"]] == [3, 0, 0, 0, 0, 0, 0]
+
+
+def test_index_failure_is_retryable(client):
+    key = preview(client, "Rechnung")
+    with index() as conn:
+        conn.execute("""CREATE TRIGGER reject_page BEFORE INSERT ON document_pages
+                        BEGIN SELECT RAISE(ABORT, 'simulated index failure'); END""")
+    error(confirm(client, key), "file_error")
+    assert not result(client.get("/api/documents"))["documents"]
+    assert not ask(client, "Rechnung", {"keywords": ["Rechnung"]})["sources"]
+    with index() as conn:
+        conn.execute("DROP TRIGGER reject_page")
+    filed = result(confirm(client, key))
+    assert filed["filename"] == "purchase.pdf"
+    assert result(confirm(client, key)) == filed
+    assert len(result(client.get("/api/documents"))["documents"]) == 1
+    assert len(list((config.ARCHIVE_DIR / "Invoices").glob("*.pdf"))) == 1
+    with index() as conn:
+        assert conn.execute("SELECT count(*) FROM pages_fts").fetchone() == (1,)
+
+
+@pytest.fixture
+def archive(client):
+    recent = (date.today() - timedelta(days=390)).isoformat()
+    first = preview(client, "", "Rechnung Waschmaschine WGG14400", date=recent,
+                    summary="Whitegoods")
+    target = result(confirm(client, first, "first.pdf"))
+    old = preview(client, "Rechnung Waschmaschine WGG12200", date="2016-01-03")
+    result(confirm(client, old, "second.pdf"))
+    other = preview(client, "Mietvertrag", doc_type="contract", summary="Lease")
+    result(confirm(client, other, "lease.pdf", "Contracts"))
+    return target
+
+
+def test_bilingual_approximate_date_ranking(client, archive):
+    answer = ask(client, "Which washing machine did I buy about a year ago?", {
+        "keywords": ["washing machine", "Waschmaschine"], "inferred_folder": "Invoices",
+        "approx_date": (date.today() - timedelta(days=365)).isoformat(),
+    })
+    [source] = answer["sources"]
+    assert source["document_id"] == archive["document_id"]
+    assert source["page"] == 2 and "WGG14400" in source["snippet"]
+    passages = json.loads(local_ai.chat_json.call_args.args[1])["passages"]
+    assert {p["filename"] for p in passages} == {"first.pdf", "second.pdf"}
+
+
+@pytest.mark.parametrize(("question", "hints"), [
+    ("Find invoices from 2001-01-01 to 2001-12-31",
+     {"explicit_date_from": "2001-01-01", "explicit_date_to": "2001-12-31"}),
+    ("Find Waschmaschine only in the Contracts folder", {"explicit_folder": "Contracts"}),
+    ("Xylophone", {"keywords": ["Xylophone"]}),
+])
+def test_no_hits_after_broadening(client, archive, question, hints):
+    reply = ask(client, question, {"keywords": ["Waschmaschine"]} | hints)
+    assert reply["sources"] == [] and reply["answer"]
+    assert local_ai.chat_json.call_count == 1
+
+
+@pytest.mark.parametrize("hints", [
+    {}, {"keywords": "bad shape"}, schemas.InvalidModelResponseError(),
+    {"keywords": ['invalid " OR * NOT (mouse)']},
+])
+def test_original_question_fallback(client, archive, hints):
+    [source] = ask(client, "Find WGG14400", hints)["sources"]
+    assert source["document_id"] == archive["document_id"]
+
+
+def test_phrase_broadening_and_summary_evidence(client, archive):
+    reply = ask(client, "Which appliance?", {"keywords": ["Waschmaschine Turbo"]})
+    assert "Waschmaschine" in reply["sources"][0]["snippet"]
+    reply = ask(client, "Whitegoods", {"keywords": ["Whitegoods"]})
+    [source] = reply["sources"]
+    assert source["document_id"] == archive["document_id"]
+    assert "WGG14400" in source["snippet"] and "Whitegoods" not in source["snippet"]
+
+
+def test_ambiguous_search(client, archive):
+    reply = ask(client, "Which washer?", {"keywords": ["Waschmaschine"]},
+                {"status": "ambiguous", "answer": "Which date?", "cited_refs": ["P1"]})
+    assert reply["sources"] == [] and "?" in reply["answer"]
+    assert len(json.loads(local_ai.chat_json.call_args.args[1])["passages"]) == 2
+
+
+@pytest.mark.parametrize(("status", "refs"), [
+    ("insufficient_evidence", ["P1"]), ("answered", ["P999"]), ("answered", []),
+])
+def test_unsupported_answers(client, archive, status, refs):
+    reply = ask(client, "Warranty on WGG14400?", {"keywords": ["WGG14400"]},
+                {"status": status, "answer": "100 years", "cited_refs": refs})
+    assert local_ai.chat_json.call_count == 2
+    assert reply["sources"] == [] and "100 years" not in reply["answer"]
+
+
+def test_search_failure(client, archive, monkeypatch):
+    monkeypatch.setattr(db, "_retrieve", Mock(side_effect=sqlite3.OperationalError("private")))
+    local_ai.chat_json.return_value = ({"keywords": ["Rechnung"]}, META)
+    response = client.post("/api/ask", json={"question": "Rechnung"})
+    assert response.status_code == 500
+    assert "private" not in error(response, "search_error")
+
+
+def test_health(client, monkeypatch):
+    health = schemas.HealthStatus(host_label="Desktop · local", active_model="test", device="GPU")
+    monkeypatch.setattr(local_ai, "check_health", Mock(return_value=health))
+    assert result(client.get("/api/health")) == health.model_dump()
+    local_ai.check_health.side_effect = schemas.ServerOfflineError()
+    error(client.get("/api/health"), "server_offline")
+
+
+def test_missing_index_is_an_error(client, archive):
+    with index() as conn:
+        conn.execute("DROP TABLE pages_fts")
+    local_ai.chat_json.return_value = ({"keywords": ["Waschmaschine"]}, META)
+    response = client.post("/api/ask", json={"question": "Find a washer"})
+    assert response.status_code == 500
+    error(response, "search_error")
+
+
+def test_keyword_failure_preserves_explicit_range(client, archive):
+    reply = ask(client, "Find WGG14400 from 2001-01-01 to 2001-12-31",
+                schemas.InvalidModelResponseError())
+    assert reply["sources"] == []
+    assert local_ai.chat_json.call_count == 1
+
+
+def test_unknown_category_and_unsafe_suggestion(client):
+    local_ai.chat_json.return_value = (ANALYSIS | {
+        "doc_type": "unknown", "suggested_folder": "../Other",
+        "suggested_filename": "../archive.pdf",
+    }, META)
+    draft = result(upload(client, pdf("Uncategorized"), r"C:\private\test.pdf"))
+    assert draft["original_filename"] == "test.pdf"
+    assert draft["doc_type"] == "other" and draft["suggested_folder"] == "Other"
+    assert draft["suggested_filename"] == "Document.pdf"
