@@ -63,3 +63,4 @@ Start logging event work at the organizer's build start on Fri 11 Dec 2026. Reco
 | 16:15 | Julius | Results tables in testcase.md now show batch 1 (40 digital PDFs, 28 matched, 70 %). | testdata/ |
 | 16:25 | Julius | Bring the invoice test results (batch 1: 40 digital PDFs, 70 %), the totals fix for shipping, fees and discounts, and the non-blocking PDF field check to main. 148 tests passed. | backend/, tests/, testdata/ |
 | 16:30 | Julius | Submission cleanup: merged the phone app, Tailscale option, test results and the demo-team docs into main; finished the README (model measurements, built today vs. prepared, phone app, architecture) and renamed the remaining Attic mentions to Storic. Docs only. | README.md, CONTRIBUTING.md, app/README.md, docs/ |
+| 16:55 | Julius | Removed tests/ and testdata/ from the submission to meet the 50 MB repository limit and updated the README setup steps. | README.md, backend/README.md, tests/, testdata/ |

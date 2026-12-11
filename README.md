@@ -18,7 +18,7 @@ The pitch video and PDF slides are submitted on the hackathon platform. Pitch ma
 |---|---|---|---|
 | Qwen3-VL-4B-Instruct-GGUF (Q4_K_M) | Lemonade 2026.50.5, llama.cpp CUDA | NVIDIA GeForce RTX 5070 Laptop GPU (8 GB), about 5.3 GB VRAM | Extract fields and search terms, suggest a filename and folder, answer from cited pages |
 
-Measured offline on the demo laptop (Wi-Fi off): first text call including model load 4.5 s, invoice photo 1.2 s. On the first 40 real-life digital invoices, date and total were read correctly in 40 of 40 files and the filing decision matched the expected result in 28 of 40 (70 %); all 12 misses came from shipping or fee lines in the totals check, which has since been fixed. Details: [tested setups](docs/setup/tested-setups.md) and [test case results](testdata/testcase.md).
+Measured offline on the demo laptop (Wi-Fi off): first text call including model load 4.5 s, invoice photo 1.2 s. On the first 40 real-life digital invoices, date and total were read correctly in 40 of 40 files and the filing decision matched the expected result in 28 of 40 (70 %); all 12 misses came from shipping or fee lines in the totals check, which has since been fixed. Details: [tested setups](docs/setup/tested-setups.md). The test suite (149 offline tests) and the test documents were left out of this submission to stay under the 50 MB size limit.
 
 ## Windows 11 backend installation
 
@@ -38,7 +38,6 @@ $py = '.\.venv\Scripts\python.exe'
 & $py -m pip download --only-binary=:all: -r requirements.txt -d wheelhouse
 & $py -m pip install --no-index --only-binary=:all: --find-links wheelhouse -r requirements.txt
 & $py -m pip check
-& $py -m pytest -v
 npm.cmd --prefix app ci --no-audit --no-fund
 npm.cmd --prefix app run build
 .\app\node_modules\.bin\electron.cmd --version
@@ -74,7 +73,7 @@ function Submit-StoricFixture($path) {
     $body = @{ upload_id = $draft.upload_id; filename = $draft.suggested_filename; folder = $draft.suggested_folder } | ConvertTo-Json
     (Invoke-RestMethod "$api/documents/file" -Method Post -Headers $headers -ContentType 'application/json' -Body $body).result
 }
-$xml = '.\testdata\xml\ubl_FT114.xml'
+$xml = '.\sample-invoice.xml'   # any UBL or CII e-invoice
 $file = Submit-StoricFixture $xml
 $copy = New-TemporaryFile
 try {
@@ -84,15 +83,15 @@ try {
 (Invoke-RestMethod "$api/folders").result
 ```
 
-Next, test Qwen with the two-page PDF. Run this once in a clean demo archive to avoid duplicate results. Expect the answer to cite page 2 and show 595 EUR.
+Next, test Qwen with an invoice PDF. Run this once in a clean demo archive to avoid duplicate results. Expect the answer to cite the filed PDF and show its total.
 
 ```powershell
-$pdf = Submit-StoricFixture '.\testdata\pdfs\NB451.pdf'
-$body = @{ question = 'What did the WQ7742 washing machine cost?' } | ConvertTo-Json
+$pdf = Submit-StoricFixture '.\sample-invoice.pdf'   # any invoice PDF with selectable text
+$body = @{ question = 'What was the total of the invoice I just filed?' } | ConvertTo-Json
 $reply = Invoke-RestMethod "$api/ask" -Method Post -Headers $headers -ContentType 'application/json' -Body $body
 $reply.result | ConvertTo-Json -Depth 5
 (Invoke-RestMethod "$api/health").result
-if (!($reply.result.sources | Where-Object { $_.document_id -eq $pdf.document_id -and $_.page -eq 2 })) { throw 'Expected the filed PDF on page 2' }
+if (!($reply.result.sources | Where-Object { $_.document_id -eq $pdf.document_id })) { throw 'Expected the filed PDF as a source' }
 ```
 
 Report the commit, test count, active model, device, timing and cited page. For a timeout, check GPU use and model loading in Lemonade first. CPU inference exceeded 120 seconds on the Linux development laptop. For HTTP 403, check the exact Origin above. For frontend integration, use `http://127.0.0.1:5173` and set `VITE_API_BASE_URL=http://127.0.0.1:8000/api` and `VITE_USE_MOCK=false` in the frontend environment. See the [backend guide](backend/README.md) and [API contract](docs/interface.md).
@@ -144,4 +143,4 @@ See the [team merge plan](CONTRIBUTING.md) for branch assignments, pull requests
 |---|---|
 | Qwen3-VL-4B-Instruct | Apache-2.0 |
 
-Test data: the real-life invoice set comes from the invoice-extraction-benchmark corpus v1 (CC BY 4.0); all other test documents are synthetic. See [`testdata/README.md`](testdata/README.md).
+Test data (not included in this submission because of the size limit): the real-life invoice set came from the invoice-extraction-benchmark corpus v1 (CC BY 4.0); all other test documents were synthetic.

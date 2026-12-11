@@ -1,6 +1,6 @@
 # backend/ – Backend (Lemonade integration)
 
-Desktop backend for the local archive. Run the offline suite from the repository root with `python -m pytest -v`.
+Desktop backend for the local archive.
 
 See the [Windows installation guide for Julius’s agent](../README.md#windows-11-backend-installation) for setup and end-to-end checks.
 
