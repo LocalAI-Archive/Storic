@@ -248,11 +248,11 @@ export function FoldersPage({
                 <motion.button
                   key={doc.document_id}
                   type="button"
-                  initial={{ opacity: 0, y: 12 }}
+                  initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{
                     duration: 0.28,
-                    delay: Math.min(0.45, 0.1 + idx * 0.04),
+                    delay: Math.min(0.24, idx * 0.035),
                     ease: [0.22, 1, 0.36, 1],
                   }}
                   onClick={() => onSelectDoc(doc.document_id)}
@@ -263,7 +263,7 @@ export function FoldersPage({
                   }`}
                 >
                   <div className="flex min-w-0 flex-1 items-center gap-4">
-                    <GlassShardIcon variant="document" size={38} selected={isSelected} />
+                    <GlassShardIcon variant="document" size={38} selected={isSelected} docIndex={idx} />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[14px] font-semibold leading-[1.25] text-[#F2F0EC]">
                         {deriveDocTitle(doc.filename, doc.title)}

@@ -39,6 +39,7 @@ function defaultFolderCounts(): FolderCount[] {
 export default function App() {
   const [activeView, setActiveView] = useState<ActiveView>({ type: 'home' });
   const [galaxyZoomEnabled, setGalaxyZoomEnabled] = useState(true);
+  const [lastTransitionWasZoom, setLastTransitionWasZoom] = useState(false);
 
   const [health, setHealth] = useState<HealthStatus | null>(null);
   const [healthOffline, setHealthOffline] = useState(false);
@@ -259,26 +260,58 @@ export default function App() {
     );
   }, []);
 
-  const handleQuickAsk = useCallback(
-    (question: string) => {
-      setActiveView({ type: 'search' });
-      void handleAsk(question);
+  const navigateTo = useCallback(
+    (nextView: ActiveView, nextSelectedDocId?: string | null) => {
+      const sameView =
+        nextView.type === activeView.type &&
+        (nextView.type !== 'folder' ||
+          (activeView.type === 'folder' && nextView.folder === activeView.folder));
+
+      if (sameView) {
+        if (nextSelectedDocId !== undefined) {
+          setSelectedDocId(nextSelectedDocId);
+        }
+        return;
+      }
+
+      const crossesFolderBoundary =
+        (activeView.type === 'folder') !== (nextView.type === 'folder');
+      setLastTransitionWasZoom(galaxyZoomEnabled && crossesFolderBoundary);
+
+      if (nextSelectedDocId !== undefined) {
+        setSelectedDocId(nextSelectedDocId);
+      } else if (nextView.type === 'folder') {
+        const firstInFolder = documents.find((d) => d.folder === nextView.folder);
+        setSelectedDocId(firstInFolder?.document_id ?? null);
+      }
+
+      setActiveView(nextView);
     },
-    [handleAsk]
+    [activeView, documents, galaxyZoomEnabled]
   );
 
-  const handleShowInFolder = useCallback((folder: FolderName, documentId: string) => {
-    setSelectedDocId(documentId);
-    setActiveView({ type: 'folder', folder });
-  }, []);
+  const handleQuickAsk = useCallback(
+    (question: string) => {
+      navigateTo({ type: 'search' });
+      void handleAsk(question);
+    },
+    [navigateTo, handleAsk]
+  );
+
+  const handleShowInFolder = useCallback(
+    (folder: FolderName, documentId: string) => {
+      navigateTo({ type: 'folder', folder }, documentId);
+    },
+    [navigateTo]
+  );
 
   const handleAskAboutDoc = useCallback(
     (doc: DocumentListItem) => {
       const prompt = `Summarize the key details and dates in ${doc.filename}.`;
-      setActiveView({ type: 'search' });
+      navigateTo({ type: 'search' });
       void handleAsk(prompt);
     },
-    [handleAsk]
+    [navigateTo, handleAsk]
   );
 
   const isFolderView = activeView.type === 'folder';
@@ -291,33 +324,41 @@ export default function App() {
 
   return (
     <div className="relative flex h-screen w-screen overflow-hidden bg-[#0F0F11] p-3 text-[#F2F0EC]">
-      <GalaxyBackground zoomed={isFolderView} enabled={galaxyZoomEnabled} />
+      <GalaxyBackground
+        zoomed={isFolderView}
+        enabled={galaxyZoomEnabled}
+        transitionDelay={0.16}
+      />
 
       <Sidebar
         activeView={activeView}
         folders={folders}
         health={health}
         healthOffline={healthOffline}
-        onNavigate={(view) => {
-          if (view.type === 'folder') {
-            const firstInFolder = documents.find((d) => d.folder === view.folder);
-            setSelectedDocId(firstInFolder?.document_id ?? null);
-          }
-          setActiveView(view);
-        }}
+        onNavigate={(view) => navigateTo(view)}
       />
 
       <main className="relative z-10 flex min-w-0 flex-1 flex-col overflow-hidden">
         <AnimatePresence mode="wait">
           <motion.div
             key={viewKey}
-            initial={{ opacity: 0, y: isFolderView ? 8 : 0 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: isFolderView ? -6 : 0 }}
-            transition={{
-              duration: isFolderView && galaxyZoomEnabled ? 0.28 : 0.22,
-              delay: isFolderView && galaxyZoomEnabled ? 0.12 : 0,
-              ease: [0.22, 1, 0.36, 1],
+            initial={{ opacity: 0, y: 10 }}
+            animate={{
+              opacity: 1,
+              y: 0,
+              transition: {
+                duration: 0.34,
+                delay: lastTransitionWasZoom ? 0.48 : 0.08,
+                ease: [0.22, 1, 0.36, 1],
+              },
+            }}
+            exit={{
+              opacity: 0,
+              y: -8,
+              transition: {
+                duration: 0.18,
+                ease: 'easeInOut',
+              },
             }}
             className={`h-full w-full ${
               activeView.type === 'search' ? 'overflow-hidden' : 'mask-scroll-bottom overflow-y-auto'
@@ -360,9 +401,8 @@ export default function App() {
                 onOpenPdf={handleOpenPdf}
                 onAskAboutDoc={handleAskAboutDoc}
                 onUploadFile={(file) => {
-                  void handleUploadFile(file).then(() => {
-                    setActiveView({ type: 'home' });
-                  });
+                  navigateTo({ type: 'home' });
+                  void handleUploadFile(file);
                 }}
               />
             )}
