@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import { api } from "./api/client";
 import type { FolderName, HealthStatus } from "./api/types";
 import { GalaxyBackground, type GalaxyDepth } from "./components/GalaxyBackground";
 import { TabBar, type Tab } from "./components/TabBar";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 import { HomePage } from "./pages/HomePage";
 import { SearchPage } from "./pages/SearchPage";
 import { FolderDetailPage, FoldersPage } from "./pages/FoldersPage";
@@ -49,10 +50,30 @@ export default function App() {
     };
   }, []);
 
+  // Android back button: Capacitor calls history.back() while there is history, else closes the app.
+  // Every screen change is a history entry, so back walks Folder → Folders → previous tab.
+  useEffect(() => {
+    history.replaceState({ tab: "home", folder: null }, "");
+    const onPop = (e: PopStateEvent) => {
+      const st = (e.state ?? { tab: "home", folder: null }) as { tab: Tab; folder: FolderName | null };
+      setFocusSearch(false);
+      setTab(st.tab);
+      setFolder(st.folder);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
   function go(next: Tab) {
     setFocusSearch(false);
     setFolder(null);
+    if (next !== tab || folder) history.pushState({ tab: next, folder: null }, "");
     setTab(next);
+  }
+
+  function openFolder(f: FolderName) {
+    history.pushState({ tab: "folders", folder: f }, "");
+    setFolder(f);
   }
 
   const depth: GalaxyDepth = !galaxyOn ? 0 : tab !== "folders" ? 0 : folder ? 2 : 1;
@@ -74,14 +95,15 @@ export default function App() {
           // Room below the last card: past the bottom fade plus a 16 px gap, on every device.
           style={{ maskImage: mask, WebkitMaskImage: mask, paddingBottom: `calc(${bottomEdge} + 56px)` }}
         >
-          <AnimatePresence mode="wait">
+          {/* No exit animation: AnimatePresence mode="wait" can leave the screen empty when tabs are
+              tapped quickly on slower phones. The old screen unmounts at once, the new one fades in. */}
             <motion.div
               key={view}
               // Zoom views choreograph their own entry (shards fly in, rows fade in late).
               initial={{ opacity: zooming ? 1 : 0 }}
               animate={{ opacity: 1, transition: { duration: 0.3, ease: "easeOut" } }}
-              exit={{ opacity: 0, y: -6, transition: { duration: 0.15 } }}
             >
+              <ErrorBoundary key={view} onReset={() => go("home")}>
               {tab === "home" && (
                 <HomePage
                   health={health}
@@ -93,11 +115,11 @@ export default function App() {
                 />
               )}
               {tab === "search" && <SearchPage autoFocus={focusSearch} overlay={overlay} />}
-              {tab === "folders" && !folder && <FoldersPage onOpen={setFolder} />}
-              {tab === "folders" && folder && <FolderDetailPage folder={folder} onBack={() => setFolder(null)} />}
+              {tab === "folders" && !folder && <FoldersPage onOpen={openFolder} />}
+              {tab === "folders" && folder && <FolderDetailPage folder={folder} onBack={() => history.back()} />}
               {tab === "settings" && <SettingsPage health={health} healthError={healthError} galaxy={galaxyOn} onGalaxy={setGalaxyOn} />}
+              </ErrorBoundary>
             </motion.div>
-          </AnimatePresence>
         </main>
 
         {/* Floating controls that must not scroll with the page (e.g. the Search input). */}

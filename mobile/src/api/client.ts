@@ -27,12 +27,17 @@ export class ApiFailure extends Error {
   }
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<{ result: T; warnings: string[] }> {
+async function request<T>(path: string, init?: RequestInit, timeoutMs = 20_000): Promise<{ result: T; warnings: string[] }> {
+  // On a phone a dropped Tailscale link can leave fetch pending for minutes: give up instead.
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   let res: Response;
   try {
-    res = await fetch(`${API_BASE}${path}`, init);
+    res = await fetch(`${API_BASE}${path}`, { ...init, signal: controller.signal });
   } catch {
     throw new ApiFailure("server_offline", "Can't reach your archive. Is the host online?");
+  } finally {
+    clearTimeout(timer);
   }
   let body: Envelope<T>;
   try {
@@ -53,19 +58,33 @@ const json = (data: unknown): RequestInit => ({
 });
 
 export const api = {
-  health: () => (USE_MOCK ? fake.health() : request<HealthStatus>("/health")),
+  health: () =>
+    USE_MOCK
+      ? fake.health()
+      : request<HealthStatus>("/health", undefined, 8_000).then(({ result, warnings }) => ({
+          // Older backends and an unloaded model send nulls: never let one reach the UI as a crash.
+          result: {
+            ...result,
+            host_label: typeof result.host_label === "string" ? result.host_label : "Your PC",
+            active_model: typeof result.active_model === "string" ? result.active_model : null,
+            device: typeof result.device === "string" ? result.device : null,
+            tokens_per_s: typeof result.tokens_per_s === "number" && Number.isFinite(result.tokens_per_s) ? result.tokens_per_s : null,
+          },
+          warnings,
+        })),
 
   analyze: (file: File) => {
     if (USE_MOCK) return fake.analyze(file);
     const form = new FormData();
     form.append("file", file);
-    return request<DocumentAnalysis>("/documents/analyze", { method: "POST", body: form });
+    // The first call may load the model (backend timeout 120 s).
+    return request<DocumentAnalysis>("/documents/analyze", { method: "POST", body: form }, 150_000);
   },
 
   file: (upload_id: string, filename: string, folder: FolderName) =>
     USE_MOCK ? fake.file(upload_id, filename, folder) : request<FiledDocument>("/documents/file", json({ upload_id, filename, folder })),
 
-  ask: (question: string) => (USE_MOCK ? fake.ask(question) : request<SearchAnswer>("/ask", json({ question }))),
+  ask: (question: string) => (USE_MOCK ? fake.ask(question) : request<SearchAnswer>("/ask", json({ question }), 150_000)),
 
   folders: () => (USE_MOCK ? fake.folders() : request<FolderOverview>("/folders")),
 
