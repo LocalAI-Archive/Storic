@@ -21,7 +21,7 @@ Bold words carry the stress. A slash marks a short pause.
 > Storic is for people with paperwork they would **never upload**: households and freelancers with invoices, contracts, bank and health letters. Today they choose between a **messy Downloads folder** / and handing their documents to a **cloud AI**. With Storic, they don't have to choose.
 >
 > **[Slide: metrics]**
-> We tested it on **[N] documents**. It filed **[X]** of them correctly, and only **[W]** wrong ones slipped through without a review flag. Asked in plain language, it found the right document **[X] out of [Q]** times, with the right page. Each answer takes about **[s] seconds**, running **[model]** through AMD Lemonade on a **[device]**.
+> We tested it on **[N] documents**. It filed **[X]** of them correctly, and only **[W]** wrong ones slipped through without a review flag. Asked in plain language, it found the right document **[X] out of [Q]** times, with the right page. Each answer takes about **[s] seconds**, running a **4-billion-parameter model** through AMD Lemonade on a **laptop GPU**.
 >
 > **[Slide: name, team, QR]**
 > Storic. Your paperwork, **filed and found**, / without leaving your computer. We're Robin, Julius, Almir and Nodir. Thank you.
@@ -29,6 +29,31 @@ Bold words carry the stress. A slash marks a short pause.
 - If a number is weak or missing at 17:00, drop its sentence. Never round a number up.
 - Keep the wrong-but-auto-filed count. It answers the accuracy question before the jury asks it.
 - If over time, cut "with the right page" first, then the team names (they are on the QR slide).
+
+## Model facts (metrics slide and Q&A)
+
+Source: Robin, 11 Dec. The tested GPU setup matches the [[setup/tested-setups|tested setups]] entry from 8 Dec.
+
+| Fact | Value |
+|---|---|
+| Model | Qwen3-VL-4B-Instruct (GGUF) |
+| Size | 2.50 GB, 3.33 GB including the vision projector |
+| Quantisation | Q4_K_M |
+| Runtime | AMD Lemonade, llama.cpp with CUDA |
+| Demo hardware | NVIDIA RTX 5070 Laptop GPU, 8 GB |
+| Analyze time on the demo laptop | _… s (from `notes.txt` or Robin)_ |
+| Answer time on the demo laptop | _… s (from `notes.txt` or Robin)_ |
+
+**Say in Q&A (not in the 50 seconds):**
+
+> "We chose a small 4-billion-parameter model on purpose: 2.5 gigabytes, running on an 8-gigabyte laptop GPU. The model is one setting in the config file, so someone with stronger hardware can switch to a larger local model."
+
+**Don't claim:**
+
+- That it runs well on weaker hardware. The only CPU test (Linux, 11 Dec) ran at 0.31 tokens/s and the PDF analysis timed out at 120 s.
+- That a larger model "will certainly" be more accurate. It is untested, needs more GPU memory and answers more slowly.
+
+**If asked "why NVIDIA at an AMD event?" or "why not the NPU?":** Lemonade runs the model on whatever local hardware is available. This is the laptop the team had, and the measured numbers come from it. Discuss other runtimes only from tested results.
 
 ## Next step (Q&A or slide 5 only, not in the 50 seconds)
 
