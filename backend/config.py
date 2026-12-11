@@ -29,6 +29,21 @@ CORS_ORIGINS = [
     loopback_url(origin.strip()) for origin in
     getenv("CORS_ORIGINS", f"http://127.0.0.1:{FRONTEND_PORT}").split(",")
 ]
+
+
+def tailnet_host(value: str) -> str:
+    """Only a Tailscale MagicDNS name of this machine, as served by `tailscale serve` (HTTPS 443)."""
+    host = value.strip().lower().rstrip(".")
+    labels = host.split(".")
+    if (not host.endswith(".ts.net") or len(labels) != 4
+            or not all(l and all(c.isalnum() or c == "-" for c in l) for l in labels)):
+        raise ValueError("Expected a Tailscale MagicDNS host such as pc.tailnet-1234.ts.net.")
+    return host
+
+
+# Optional: the phone app reaches the loopback backend through `tailscale serve`, which keeps the
+# tailnet name in the Host header. Empty by default, so the desktop boundary is unchanged.
+TAILNET_HOSTS = [tailnet_host(h) for h in getenv("TAILNET_HOSTS", "").split(",") if h.strip()]
 LEMONADE_BASE_URL = loopback_url(
     getenv("LEMONADE_BASE_URL") or getenv("LOCAL_AI_BASE_URL") or "http://127.0.0.1:13305/api/v1"
 )

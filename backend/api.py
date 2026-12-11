@@ -52,7 +52,8 @@ class DesktopBoundary:
         host = f"{config.BACKEND_HOST}:{config.BACKEND_PORT}"
         write = scope["method"] in {"POST", "PUT", "PATCH", "DELETE"}
         origins = headers.getlist("origin")
-        if headers.getlist("host") != [host]:
+        hosts = headers.getlist("host")
+        if not (hosts == [host] or (len(hosts) == 1 and hosts[0].lower() in config.TAILNET_HOSTS)):
             response = error_response(InvalidInputError("Invalid host."), 400)
         elif write and (len(origins) != 1 or origins[0] not in config.CORS_ORIGINS):
             response = error_response(InvalidInputError("Invalid origin."), 403)
