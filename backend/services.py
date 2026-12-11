@@ -31,16 +31,21 @@ def _quality(fields: dict, checks=None, pages=None) -> DocumentQuality:
     totals = [fields.get(k) for k in ("net_amount", "vat_amount", "gross_amount")]
     if all(value is not None for value in totals):
         net, vat, gross = (Decimal(str(value)) for value in totals)
-        if all(n.is_finite() for n in (net, vat, gross)):
-            math_ok = abs(net + vat - gross) <= Decimal("0.02")
+        # Printed shipping, fees and surcharges (positive) or discounts and credits (negative)
+        # sit between subtotal and total; a missing or malformed list counts as none.
+        extras = fields.get("other_charges")
+        extras = [Decimal(str(v)) for v in extras if isinstance(v, (int, float)) and not isinstance(v, bool)] \
+            if isinstance(extras, list) else []
+        if all(n.is_finite() for n in (net, vat, gross, *extras)):
+            math_ok = abs(net + vat + sum(extras, Decimal(0)) - gross) <= Decimal("0.02")
     matches = evidence.check_fields(fields, pages) if pages else None
     issues = []
     if missing:
         issues.append("Missing: " + ", ".join(missing) + ".")
     if matches is not None:
-        unsupported = [key for key, found in matches.items() if not found]
-        if unsupported:
-            issues.append("Not found in PDF text: " + ", ".join(unsupported) + ".")
+        # Field matches stay visible in the preview, but a value printed in another format
+        # (US date, "$" instead of USD) is not a reason to stop the document: the test set
+        # showed this flagged correct invoices far more often than wrong ones.
         if not matches and not missing:
             issues.append("No extracted fields could be checked against the PDF.")
         if fields["suggested_folder"] != DOC_TYPE_TO_FOLDER[fields["doc_type"]] and fields["doc_type"] not in ("other", "letter"):

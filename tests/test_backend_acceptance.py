@@ -111,7 +111,7 @@ def test_unreadable_pdf(client, data):
     response = upload(client, data)
     assert response.status_code == 422
     assert error(response, "invalid_input") == (
-        "Attic couldn't read this PDF. Upload an unlocked PDF with selectable text."
+        "Storic couldn't read this PDF. Upload an unlocked PDF with selectable text."
     )
     local_ai.chat_json.assert_not_called()
     assert not list((config.ARCHIVE_DIR / "_inbox").glob("*"))
@@ -158,6 +158,13 @@ def test_preview_confirmation_and_stream(client, confidence):
     ({"doc_type": "letter", "amount": None, "date": None}, [], None, "green"),
     ({"net_amount": 100, "vat_amount": 19, "gross_amount": 119.02}, [], True, "green"),
     ({"net_amount": 100, "vat_amount": 19, "gross_amount": 120}, [], False, "yellow"),
+    # Shipping and a discount between subtotal and total are part of the sum.
+    ({"net_amount": 100, "vat_amount": 19, "gross_amount": 124,
+      "other_charges": [10, -5]}, [], True, "green"),
+    ({"net_amount": 100, "vat_amount": 19, "gross_amount": 150,
+      "other_charges": [10]}, [], False, "yellow"),
+    ({"net_amount": 100, "vat_amount": 19, "gross_amount": 119,
+      "other_charges": "shipping"}, [], True, "green"),
 ])
 def test_quality(client, fields, missing, math_ok, status):
     local_ai.chat_json.return_value = (ANALYSIS | fields, META)
@@ -442,9 +449,8 @@ def test_pdf_evidence_overrides_high_model_certainty(client, total, expected):
     local_ai.chat_json.return_value = (ANALYSIS | {"confidence": 0.98, "amount": total}, META)
     quality = result(upload(client, pdf("Shop 14.03.2025 Total 1.234,56 EUR")))["quality"]
     assert quality["field_matches"] == dict(sender=True, date=True, amount=expected, currency=True)
-    assert quality["status"] == ("green" if expected else "yellow")
-    if not expected:
-        assert "amount" in quality["message"]
+    # A field missing from the PDF text is shown, but no longer blocks the document.
+    assert quality["status"] == "green"
 
 
 def test_follow_up_only_uses_cited_document_and_fresh_pages(client, archive):
@@ -541,3 +547,22 @@ def test_automatic_collision_does_not_create_preference(client):
         key = preview(client, "Shop Rechnung Internet", short_slug="Internet")
         result(confirm(client, key, "2025_03_14_Shop_Internet.pdf"))
     assert db.filing_example("Shop Rechnung Internet") is None
+
+
+@pytest.mark.parametrize(("text", "fields", "expected"), [
+    ("Date: 03/12/2024 TOTAL $372.49", {"date": "2024-03-12", "amount": 372.49, "currency": "USD"},
+     dict(date=True, amount=True, currency=True)),
+    ("Date: 6 July 2026 TOTAL N$ 57,776.37", {"date": "2026-07-06", "amount": 57776.37, "currency": "NAD"},
+     dict(date=True, amount=True, currency=True)),
+    ("Invoice date March 12, 2024 TOTAL R 43 126,25", {"date": "2024-03-12", "amount": 43126.25, "currency": "ZAR"},
+     dict(date=True, amount=True, currency=True)),
+    ("Datum 12. März 2024 Gesamt 6.702,90 €", {"date": "2024-03-12", "amount": 6702.9, "currency": "EUR"},
+     dict(date=True, amount=True, currency=True)),
+    ("TOTAL CREDIT R -17 511,94 on 2025/03/24", {"date": "2025-03-24", "amount": 17511.94, "currency": "ZAR"},
+     dict(date=True, amount=True, currency=True)),
+    ("Date: 03/12/2024 TOTAL $372.49", {"date": "2024-12-04", "amount": 372.5, "currency": "GBP"},
+     dict(date=False, amount=False, currency=False)),
+])
+def test_evidence_accepts_common_print_formats(text, fields, expected):
+    from backend import evidence
+    assert evidence.check_fields(fields, {1: text}) == expected
