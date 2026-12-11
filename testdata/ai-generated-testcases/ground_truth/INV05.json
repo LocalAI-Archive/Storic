@@ -1,0 +1,77 @@
+{
+  "id": "INV05",
+  "document_type": "invoice",
+  "language": "de_CH",
+  "invoice_no": "2026-0931",
+  "date": "2026-11-20",
+  "due_date": "2026-12-20",
+  "currency": "CHF",
+  "vendor": {
+    "name": "Alpenblick Software AG",
+    "address": "Bahnhofstrasse 17, 8001 Zürich",
+    "country": "CH",
+    "vat_id": "CHE-193.482.775 MWST",
+    "email": "buchhaltung@alpenblick.example",
+    "phone": "+41 44 555 72 10"
+  },
+  "buyer": {
+    "name": "Seeblick Hotels GmbH",
+    "address": "Quai 3, 6004 Luzern",
+    "country": "CH",
+    "vat_id": "CHE-284.913.660 MWST"
+  },
+  "subtotal": 8584.6,
+  "tax": 695.35,
+  "total": 9279.95,
+  "tax_breakdown": [
+    {
+      "rate": 8.1,
+      "base": 8584.6,
+      "amount": 695.35
+    }
+  ],
+  "iban": "CH720483501234567800",
+  "bic": "ALPBCHZZ80A",
+  "iban_checksum_valid": true,
+  "reference": "Vertrag SBH-2026-07",
+  "line_items": [
+    {
+      "description": "Lizenz HotelDesk Cloud, Jahresabo 2027",
+      "quantity": 1.0,
+      "unit": "Stk",
+      "unit_price": 4800.0,
+      "tax_rate": 8.1,
+      "amount": 4800.0
+    },
+    {
+      "description": "Zusatzmodul Spa & Wellness",
+      "quantity": 1.0,
+      "unit": "Stk",
+      "unit_price": 960.0,
+      "tax_rate": 8.1,
+      "amount": 960.0
+    },
+    {
+      "description": "Schulung vor Ort (Tagessatz)",
+      "quantity": 2.0,
+      "unit": "Tag",
+      "unit_price": 1350.0,
+      "tax_rate": 8.1,
+      "amount": 2700.0
+    },
+    {
+      "description": "Spesen Reise Zürich–Luzern",
+      "quantity": 1.0,
+      "unit": "psch",
+      "unit_price": 124.6,
+      "tax_rate": 8.1,
+      "amount": 124.6
+    }
+  ],
+  "prices_include_tax": false,
+  "expected_decision": "proceed",
+  "expected_success": true,
+  "decision_reason": "",
+  "expected_flags": [],
+  "notes": ""
+}

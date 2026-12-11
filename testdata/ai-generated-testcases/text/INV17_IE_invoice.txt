@@ -1,0 +1,36 @@
+SHANNONSIDE SOFTWARE LTD
+Unit 3, Raheen Business Park
+Limerick V94 X2K7
+VAT No.: IE3829174QH
+
+                                          INVOICE                                           
+
+Invoice #: SS-4471
+Invoice date: 30 November 2026
+Due date: 30 December 2026
+
+Bill to:
+  Clonmore Veterinary Clinic
+  Attn: Practice Manager
+  14 Eyre Square
+  Galway H91 E2T5
+  Ireland
+
+--------------------------------------------------------------------------------------------
+Description                                                Qty    Unit price          Amount
+--------------------------------------------------------------------------------------------
+VetDesk Practice Suite – annual subscription (5 seats)       5       €540.00       €2,700.00
+SMS appointment reminders – bundle of 5,000                  1       €290.00         €290.00
+Data migration from legacy system                            1     €1,650.00       €1,650.00
+Remote training session (2 hrs)                              2       €175.00         €350.00
+--------------------------------------------------------------------------------------------
+                                                                    Subtotal       €4,990.00
+                                                                    VAT 23 %       €1,147.70
+                                                                   Total due       €6,137.70
+============================================================================================
+
+Payment due within 30 days.
+
+IBAN: IE94 SHNN 9311 5212 3456 78
+SWIFT: SHNNIE2D
+Payment reference: SS-4471

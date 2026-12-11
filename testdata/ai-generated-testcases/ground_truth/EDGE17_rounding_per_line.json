@@ -1,0 +1,69 @@
+{
+  "id": "EDGE17_rounding_per_line",
+  "document_type": "invoice",
+  "language": "de",
+  "invoice_no": "RE-2026-04851",
+  "date": "2026-11-03",
+  "due_date": "2026-12-03",
+  "currency": "EUR",
+  "vendor": {
+    "name": "Kestrel Bürobedarf GmbH",
+    "address": "Lindenstraße 42, 10969 Berlin",
+    "country": "DE",
+    "vat_id": "DE298374615",
+    "email": "rechnung@kestrel-buero.example",
+    "phone": "+49 30 5550 1234"
+  },
+  "buyer": {
+    "name": "Tannhäuser Architekten PartG",
+    "address": "Am Kupfergraben 6, 10117 Berlin",
+    "country": "DE",
+    "vat_id": "DE314927580"
+  },
+  "subtotal": 61.05,
+  "tax": 11.61,
+  "total": 72.66,
+  "tax_breakdown": [
+    {
+      "rate": 19.0,
+      "base": 61.05,
+      "amount": 11.61
+    }
+  ],
+  "iban": "DE96100700240526381900",
+  "bic": "KSTLDEB1XXX",
+  "iban_checksum_valid": true,
+  "reference": "Bestellung 2026-118",
+  "line_items": [
+    {
+      "description": "Druckerpatrone schwarz XL",
+      "quantity": 1.0,
+      "unit": "Stk",
+      "unit_price": 10.35,
+      "tax_rate": 19.0,
+      "amount": 10.35
+    },
+    {
+      "description": "Druckerpatrone Farbe (3er)",
+      "quantity": 1.0,
+      "unit": "Stk",
+      "unit_price": 20.35,
+      "tax_rate": 19.0,
+      "amount": 20.35
+    },
+    {
+      "description": "Fotopapier glänzend A4 (50 Bl.)",
+      "quantity": 1.0,
+      "unit": "Pck",
+      "unit_price": 30.35,
+      "tax_rate": 19.0,
+      "amount": 30.35
+    }
+  ],
+  "prices_include_tax": false,
+  "expected_decision": "proceed",
+  "expected_success": true,
+  "decision_reason": "",
+  "expected_flags": [],
+  "notes": "VAT rounded per line (1,97 + 3,87 + 5,77 = 11,61) instead of on the total (61,05 x 19 % = 11,60). A 0,01 difference is normal and must NOT be flagged."
+}

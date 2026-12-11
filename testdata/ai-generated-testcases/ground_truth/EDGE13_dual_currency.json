@@ -1,0 +1,85 @@
+{
+  "id": "EDGE13_dual_currency",
+  "document_type": "invoice",
+  "language": "sr",
+  "invoice_no": "F-2026-00951",
+  "date": "2026-11-14",
+  "due_date": "2026-12-14",
+  "currency": "RSD",
+  "vendor": {
+    "name": "Vinarija Sremski Breg d.o.o.",
+    "address": "Fruškogorska 22, 21000 Novi Sad",
+    "country": "RS",
+    "vat_id": "108472915",
+    "email": "prodaja@sremskibreg.example",
+    "phone": "+381 21 555 4410"
+  },
+  "buyer": {
+    "name": "Restoran Dunavski Kej d.o.o.",
+    "address": "Karađorđeva 9, 11000 Beograd",
+    "country": "RS",
+    "vat_id": "109283746"
+  },
+  "subtotal": 305650.0,
+  "tax": 61130.0,
+  "total": 366780.0,
+  "tax_breakdown": [
+    {
+      "rate": 20.0,
+      "base": 305650.0,
+      "amount": 61130.0
+    }
+  ],
+  "iban": "RS95160005080012345678",
+  "bic": "SRMBRSBG",
+  "iban_checksum_valid": true,
+  "reference": "Narudžbenica 118/26",
+  "line_items": [
+    {
+      "description": "Graševina 2024, 0,75 l",
+      "quantity": 120.0,
+      "unit": "fl",
+      "unit_price": 890.0,
+      "tax_rate": 20.0,
+      "amount": 106800.0
+    },
+    {
+      "description": "Frankovka 2022 barrique, 0,75 l",
+      "quantity": 60.0,
+      "unit": "fl",
+      "unit_price": 1640.0,
+      "tax_rate": 20.0,
+      "amount": 98400.0
+    },
+    {
+      "description": "Rose Sremski Breg 2025, 0,75 l",
+      "quantity": 90.0,
+      "unit": "fl",
+      "unit_price": 780.0,
+      "tax_rate": 20.0,
+      "amount": 70200.0
+    },
+    {
+      "description": "Drvena poklon kutija za 2 boce",
+      "quantity": 25.0,
+      "unit": "kom",
+      "unit_price": 950.0,
+      "tax_rate": 20.0,
+      "amount": 23750.0
+    },
+    {
+      "description": "Prevoz Novi Sad – Beograd",
+      "quantity": 1.0,
+      "unit": "kom",
+      "unit_price": 6500.0,
+      "tax_rate": 20.0,
+      "amount": 6500.0
+    }
+  ],
+  "prices_include_tax": false,
+  "expected_decision": "proceed",
+  "expected_success": true,
+  "decision_reason": "",
+  "expected_flags": [],
+  "notes": "Totals are in RSD; an EUR equivalent is printed too. currency must be RSD and total the RSD amount."
+}

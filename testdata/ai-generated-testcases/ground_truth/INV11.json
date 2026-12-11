@@ -1,0 +1,69 @@
+{
+  "id": "INV11",
+  "document_type": "invoice",
+  "language": "it",
+  "invoice_no": "118/2026",
+  "date": "2026-11-26",
+  "due_date": "2026-12-31",
+  "currency": "EUR",
+  "vendor": {
+    "name": "Fonderia Bellaluce S.r.l.",
+    "address": "Via dei Ciclamini 23, 40128 Bologna (BO)",
+    "country": "IT",
+    "vat_id": "IT03918270372",
+    "email": "amministrazione@bellaluce.example",
+    "phone": "+39 051 555 3381"
+  },
+  "buyer": {
+    "name": "Ristorante Al Portico S.n.c.",
+    "address": "Piazza Maggiore 4, 40124 Bologna (BO)",
+    "country": "IT",
+    "vat_id": "IT02718340373"
+  },
+  "subtotal": 3034.0,
+  "tax": 667.48,
+  "total": 3701.48,
+  "tax_breakdown": [
+    {
+      "rate": 22.0,
+      "base": 3034.0,
+      "amount": 667.48
+    }
+  ],
+  "iban": "IT60X0542811101000000123456",
+  "bic": "BLLCITM1",
+  "iban_checksum_valid": true,
+  "reference": "Ordine n. 54 del 02/11/2026",
+  "line_items": [
+    {
+      "description": "Lampada a sospensione in ottone, modello Portico",
+      "quantity": 6.0,
+      "unit": "pz",
+      "unit_price": 245.0,
+      "tax_rate": 22.0,
+      "amount": 1470.0
+    },
+    {
+      "description": "Applique da parete in vetro soffiato",
+      "quantity": 10.0,
+      "unit": "pz",
+      "unit_price": 118.0,
+      "tax_rate": 22.0,
+      "amount": 1180.0
+    },
+    {
+      "description": "Installazione e collaudo",
+      "quantity": 8.0,
+      "unit": "h",
+      "unit_price": 48.0,
+      "tax_rate": 22.0,
+      "amount": 384.0
+    }
+  ],
+  "prices_include_tax": false,
+  "expected_decision": "proceed",
+  "expected_success": true,
+  "decision_reason": "",
+  "expected_flags": [],
+  "notes": ""
+}

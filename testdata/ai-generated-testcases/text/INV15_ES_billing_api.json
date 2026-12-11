@@ -1,0 +1,75 @@
+{
+  "object": "invoice",
+  "number": "A-2026/0561",
+  "status": "open",
+  "created": 1794873600,
+  "due_date": "2026-12-17",
+  "currency": "eur",
+  "account": {
+    "name": "Cerámicas Valdeluz S.L.",
+    "tax_id": "ESB98473215",
+    "country": "ES"
+  },
+  "customer": {
+    "name": "Hotel Mirador del Turia S.A.",
+    "tax_id": "ESA46281937",
+    "country": "ES",
+    "address": {
+      "line1": "Avinguda de l'Oest 40",
+      "city": "46001 Valencia"
+    }
+  },
+  "lines": [
+    {
+      "description": "Azulejo artesanal 20x20 «Albufera» (m²)",
+      "quantity": 86.0,
+      "unit": "m2",
+      "unit_amount": 5840,
+      "amount": 502240,
+      "tax_rates": [
+        21.0
+      ]
+    },
+    {
+      "description": "Rodapié cerámico 8x30",
+      "quantity": 140.0,
+      "unit": "ud",
+      "unit_amount": 415,
+      "amount": 58100,
+      "tax_rates": [
+        21.0
+      ]
+    },
+    {
+      "description": "Mosaico piscina azul cobalto (m²)",
+      "quantity": 42.0,
+      "unit": "m2",
+      "unit_amount": 7190,
+      "amount": 301980,
+      "tax_rates": [
+        21.0
+      ]
+    },
+    {
+      "description": "Portes Valencia – Valencia",
+      "quantity": 1.0,
+      "unit": "ud",
+      "unit_amount": 9500,
+      "amount": 9500,
+      "tax_rates": [
+        21.0
+      ]
+    }
+  ],
+  "subtotal": 871820,
+  "tax": 183082,
+  "total": 1054902,
+  "amount_due": 1054902,
+  "reverse_charge": false,
+  "payment_settings": {
+    "iban": "ES9121000418450200051332",
+    "bic": "VLDZESMMXXX",
+    "other": null
+  },
+  "_note": "All money values are integer minor units (cents)."
+}

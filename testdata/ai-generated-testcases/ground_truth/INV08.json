@@ -1,0 +1,80 @@
+{
+  "id": "INV08",
+  "document_type": "receipt",
+  "language": "bs",
+  "invoice_no": "0004871/2026",
+  "date": "2026-12-06",
+  "due_date": null,
+  "currency": "BAM",
+  "vendor": {
+    "name": "Kafana Stari Most",
+    "address": "Onešćukova 7, 88000 Mostar",
+    "country": "BA",
+    "vat_id": "4227781230005",
+    "email": null,
+    "phone": "+387 36 555 210"
+  },
+  "buyer": null,
+  "subtotal": 42.31,
+  "tax": 7.19,
+  "total": 49.5,
+  "tax_breakdown": [
+    {
+      "rate": 17.0,
+      "base": 42.31,
+      "amount": 7.19
+    }
+  ],
+  "iban": null,
+  "bic": null,
+  "iban_checksum_valid": null,
+  "reference": "Sto 7 · Konobar: Edin",
+  "line_items": [
+    {
+      "description": "Bosanska kafa",
+      "quantity": 2.0,
+      "unit": "kom",
+      "unit_price": 3.0,
+      "tax_rate": 17.0,
+      "amount": 6.0
+    },
+    {
+      "description": "Ćevapi 10 kom u somunu",
+      "quantity": 2.0,
+      "unit": "kom",
+      "unit_price": 12.0,
+      "tax_rate": 17.0,
+      "amount": 24.0
+    },
+    {
+      "description": "Šopska salata",
+      "quantity": 1.0,
+      "unit": "kom",
+      "unit_price": 6.5,
+      "tax_rate": 17.0,
+      "amount": 6.5
+    },
+    {
+      "description": "Kisela voda 0,25",
+      "quantity": 2.0,
+      "unit": "kom",
+      "unit_price": 2.5,
+      "tax_rate": 17.0,
+      "amount": 5.0
+    },
+    {
+      "description": "Tufahija",
+      "quantity": 2.0,
+      "unit": "kom",
+      "unit_price": 4.0,
+      "tax_rate": 17.0,
+      "amount": 8.0
+    }
+  ],
+  "prices_include_tax": true,
+  "expected_decision": "proceed",
+  "expected_success": true,
+  "decision_reason": "",
+  "expected_flags": [],
+  "notes": "Till receipt: line prices INCLUDE 17 % PDV, so line amounts sum to the total, not the subtotal."
+}

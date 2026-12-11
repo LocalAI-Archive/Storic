@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<p:FatturaElettronica versione="FPR12" xmlns:ds="http://www.w3.org/2000/09/xmldsig#"
+  xmlns:p="http://ivaservizi.agenziaentrate.gov.it/docs/xsd/fatture/v1.2"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <FatturaElettronicaHeader>
+    <DatiTrasmissione>
+      <IdTrasmittente><IdPaese>IT</IdPaese><IdCodice>03918270372</IdCodice></IdTrasmittente>
+      <ProgressivoInvio>00118</ProgressivoInvio>
+      <FormatoTrasmissione>FPR12</FormatoTrasmissione>
+      <CodiceDestinatario>M5UXCR1</CodiceDestinatario>
+    </DatiTrasmissione>
+    <CedentePrestatore>
+        <DatiAnagrafici>
+          <IdFiscaleIVA><IdPaese>IT</IdPaese><IdCodice>03918270372</IdCodice></IdFiscaleIVA>
+          <Anagrafica><Denominazione>Fonderia Bellaluce S.r.l.</Denominazione></Anagrafica>
+          <RegimeFiscale>RF01</RegimeFiscale>
+        </DatiAnagrafici>
+        <Sede>
+          <Indirizzo>Via dei Ciclamini 23</Indirizzo>
+          <CAP>40128</CAP>
+          <Comune>Bologna</Comune>
+          <Provincia>BO</Provincia>
+          <Nazione>IT</Nazione>
+        </Sede>
+    </CedentePrestatore>
+    <CessionarioCommittente>
+        <DatiAnagrafici>
+          <IdFiscaleIVA><IdPaese>IT</IdPaese><IdCodice>02718340373</IdCodice></IdFiscaleIVA>
+          <Anagrafica><Denominazione>Ristorante Al Portico S.n.c.</Denominazione></Anagrafica>
+        </DatiAnagrafici>
+        <Sede>
+          <Indirizzo>Piazza Maggiore 4</Indirizzo>
+          <CAP>40124</CAP>
+          <Comune>Bologna</Comune>
+          <Provincia>BO</Provincia>
+          <Nazione>IT</Nazione>
+        </Sede>
+    </CessionarioCommittente>
+  </FatturaElettronicaHeader>
+  <FatturaElettronicaBody>
+    <DatiGenerali>
+      <DatiGeneraliDocumento>
+        <TipoDocumento>TD01</TipoDocumento>
+        <Divisa>EUR</Divisa>
+        <Data>2026-11-26</Data>
+        <Numero>118/2026</Numero>
+        <ImportoTotaleDocumento>3701.48</ImportoTotaleDocumento>
+      </DatiGeneraliDocumento>
+    </DatiGenerali>
+    <DatiBeniServizi>
+      <DettaglioLinee>
+        <NumeroLinea>1</NumeroLinea>
+        <Descrizione>Lampada a sospensione in ottone, modello Portico</Descrizione>
+        <Quantita>6.00</Quantita>
+        <UnitaMisura>PZ</UnitaMisura>
+        <PrezzoUnitario>245.00</PrezzoUnitario>
+        <PrezzoTotale>1470.00</PrezzoTotale>
+        <AliquotaIVA>22.00</AliquotaIVA>
+      </DettaglioLinee>
+      <DettaglioLinee>
+        <NumeroLinea>2</NumeroLinea>
+        <Descrizione>Applique da parete in vetro soffiato</Descrizione>
+        <Quantita>10.00</Quantita>
+        <UnitaMisura>PZ</UnitaMisura>
+        <PrezzoUnitario>118.00</PrezzoUnitario>
+        <PrezzoTotale>1180.00</PrezzoTotale>
+        <AliquotaIVA>22.00</AliquotaIVA>
+      </DettaglioLinee>
+      <DettaglioLinee>
+        <NumeroLinea>3</NumeroLinea>
+        <Descrizione>Installazione e collaudo</Descrizione>
+        <Quantita>8.00</Quantita>
+        <UnitaMisura>ORE</UnitaMisura>
+        <PrezzoUnitario>48.00</PrezzoUnitario>
+        <PrezzoTotale>384.00</PrezzoTotale>
+        <AliquotaIVA>22.00</AliquotaIVA>
+      </DettaglioLinee>
+      <DatiRiepilogo>
+        <AliquotaIVA>22.00</AliquotaIVA>
+        <ImponibileImporto>3034.00</ImponibileImporto>
+        <Imposta>667.48</Imposta>
+        <EsigibilitaIVA>I</EsigibilitaIVA>
+      </DatiRiepilogo>
+    </DatiBeniServizi>
+    <DatiPagamento>
+      <CondizioniPagamento>TP02</CondizioniPagamento>
+      <DettaglioPagamento>
+        <ModalitaPagamento>MP05</ModalitaPagamento>
+        <DataScadenzaPagamento>2026-12-31</DataScadenzaPagamento>
+        <ImportoPagamento>3701.48</ImportoPagamento>
+        <IBAN>IT60X0542811101000000123456</IBAN>
+      </DettaglioPagamento>
+    </DatiPagamento>
+  </FatturaElettronicaBody>
+</p:FatturaElettronica>

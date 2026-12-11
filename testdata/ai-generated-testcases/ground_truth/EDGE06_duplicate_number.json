@@ -1,0 +1,63 @@
+{
+  "id": "EDGE06_duplicate_number",
+  "document_type": "invoice",
+  "language": "de",
+  "invoice_no": "RE-2026-04718",
+  "date": "2026-11-05",
+  "due_date": "2026-12-05",
+  "currency": "EUR",
+  "vendor": {
+    "name": "Kestrel Bürobedarf GmbH",
+    "address": "Lindenstraße 42, 10969 Berlin",
+    "country": "DE",
+    "vat_id": "DE298374615",
+    "email": "rechnung@kestrel-buero.example",
+    "phone": "+49 30 5550 1234"
+  },
+  "buyer": {
+    "name": "Tannhäuser Architekten PartG",
+    "address": "Am Kupfergraben 6, 10117 Berlin",
+    "country": "DE",
+    "vat_id": "DE314927580"
+  },
+  "subtotal": 267.75,
+  "tax": 50.87,
+  "total": 318.62,
+  "tax_breakdown": [
+    {
+      "rate": 19.0,
+      "base": 267.75,
+      "amount": 50.87
+    }
+  ],
+  "iban": "DE96100700240526381900",
+  "bic": "KSTLDEB1XXX",
+  "iban_checksum_valid": true,
+  "reference": "Bestellung 2026-118",
+  "line_items": [
+    {
+      "description": "Kopierpapier A4, 80 g/m², 500 Blatt",
+      "quantity": 40.0,
+      "unit": "Pck",
+      "unit_price": 4.95,
+      "tax_rate": 19.0,
+      "amount": 198.0
+    },
+    {
+      "description": "Ordner breit, 8 cm, blau",
+      "quantity": 25.0,
+      "unit": "Stk",
+      "unit_price": 2.79,
+      "tax_rate": 19.0,
+      "amount": 69.75
+    }
+  ],
+  "prices_include_tax": false,
+  "expected_decision": "reject",
+  "expected_success": false,
+  "decision_reason": "Same vendor and invoice number as INV01, which was already processed.",
+  "expected_flags": [
+    "duplicate_invoice_number"
+  ],
+  "notes": "Same seller and same invoice number as INV01 (RE-2026-04718) but different date and amount."
+}
