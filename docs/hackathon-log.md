@@ -16,3 +16,4 @@ Start logging event work at the organizer's build start on Fri 11 Dec 2026. Reco
 | Time | Person | What was built | Files |
 |---|---|---|---|
 | | | | |
+| 11 Dec 2026, 12:21 CET | Robin | Added the desktop response contract and loopback-only Lemonade client. Verified health with cached Qwen on Linux CPU. | backend/__init__.py backend/config.py backend/schemas.py backend/local_ai.py |
