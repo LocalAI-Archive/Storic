@@ -315,6 +315,7 @@ export default function App() {
   );
 
   const isFolderView = activeView.type === 'folder';
+  const selfChoreographedEntry = isFolderView && galaxyZoomEnabled;
   const viewKey =
     activeView.type === 'folder' ? `folder:${activeView.folder}` : activeView.type;
   const activeFolderCount =
@@ -323,7 +324,10 @@ export default function App() {
       : 0;
 
   return (
-    <div className="relative flex h-screen w-screen overflow-hidden bg-[#0F0F11] p-3 text-[#F2F0EC]">
+    <div
+      id="desktop-frame"
+      className="relative flex h-screen w-screen overflow-hidden bg-[#0F0F11] p-3 text-[#F2F0EC]"
+    >
       <GalaxyBackground
         zoomed={isFolderView}
         enabled={galaxyZoomEnabled}
@@ -342,16 +346,20 @@ export default function App() {
         <AnimatePresence mode="wait">
           <motion.div
             key={viewKey}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{
-              opacity: 1,
-              y: 0,
-              transition: {
-                duration: 0.34,
-                delay: lastTransitionWasZoom ? 0.48 : 0.08,
-                ease: [0.22, 1, 0.36, 1],
-              },
-            }}
+            initial={selfChoreographedEntry ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
+            animate={
+              selfChoreographedEntry
+                ? { opacity: 1, y: 0 }
+                : {
+                    opacity: 1,
+                    y: 0,
+                    transition: {
+                      duration: 0.34,
+                      delay: lastTransitionWasZoom ? 0.48 : 0.06,
+                      ease: [0.22, 1, 0.36, 1],
+                    },
+                  }
+            }
             exit={{
               opacity: 0,
               y: -8,
@@ -397,6 +405,7 @@ export default function App() {
                 documents={documents}
                 selectedDocId={selectedDocId}
                 isUploading={uploadState.kind === 'analyzing'}
+                animateEntry={galaxyZoomEnabled}
                 onSelectDoc={setSelectedDocId}
                 onOpenPdf={handleOpenPdf}
                 onAskAboutDoc={handleAskAboutDoc}

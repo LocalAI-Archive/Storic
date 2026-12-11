@@ -1,4 +1,6 @@
+import { useEffect, useRef, useState } from 'react';
 import { motion, type TargetAndTransition } from 'framer-motion';
+import type { FolderName } from '../api/types';
 import galaxyUltra from '../assets/figma/galaxy-ultra.svg';
 import galaxyDeep from '../assets/figma/galaxy-deep.svg';
 import galaxyMid from '../assets/figma/galaxy-mid.svg';
@@ -9,6 +11,13 @@ import docShardApple from '../assets/figma/doc-shard-apple.svg';
 import docShardIkea from '../assets/figma/doc-shard-ikea.svg';
 import docShardVattenfall from '../assets/figma/doc-shard-vattenfall.svg';
 import docShardAmazon from '../assets/figma/doc-shard-amazon.svg';
+import shardInvoices from '../assets/figma/shard-invoices.svg';
+import shardContracts from '../assets/figma/shard-contracts.svg';
+import shardInsurance from '../assets/figma/shard-insurance.svg';
+import shardBank from '../assets/figma/shard-bank.svg';
+import shardTaxes from '../assets/figma/shard-taxes.svg';
+import shardMedical from '../assets/figma/shard-medical.svg';
+import shardOther from '../assets/figma/shard-other.svg';
 
 interface GalaxyBackgroundProps {
   zoomed: boolean;
@@ -16,7 +25,10 @@ interface GalaxyBackgroundProps {
   transitionDelay?: number;
 }
 
-const EASE = [0.22, 1, 0.36, 1] as const;
+export const DESKTOP_FRAME_W = 1440;
+export const DESKTOP_FRAME_H = 900;
+export const GALAXY_EASE = [0.22, 1, 0.36, 1] as const;
+export const GALAXY_DURATION = 0.75;
 
 type LayerPose = {
   rotate: number;
@@ -47,45 +59,35 @@ const GALAXY_LAYERS: { src: string; rest: LayerPose; zoomed: LayerPose }[] = [
   },
 ];
 
-type FloatingShardPose = {
-  left: string;
-  top: string;
-  scale: number;
+export interface GalaxyShardStart {
+  src: string;
+  x: number;
+  y: number;
   rotate: number;
-  opacity: number;
-} & TargetAndTransition;
+}
 
-const FLOATING_SHARDS: { src: string; rest: FloatingShardPose; zoomed: FloatingShardPose }[] = [
-  {
-    src: docShardMediaMarkt,
-    rest: { left: '65.14%', top: '24.22%', scale: 0.08, rotate: -46, opacity: 0.9 },
-    zoomed: { left: '26.11%', top: '25.67%', scale: 1, rotate: 0, opacity: 0 },
-  },
-  {
-    src: docShardVodafone,
-    rest: { left: '42.92%', top: '53.12%', scale: 0.08, rotate: 62, opacity: 0.9 },
-    zoomed: { left: '26.11%', top: '35.22%', scale: 1, rotate: 0, opacity: 0 },
-  },
-  {
-    src: docShardApple,
-    rest: { left: '77.66%', top: '37.59%', scale: 0.08, rotate: -74, opacity: 0.9 },
-    zoomed: { left: '26.11%', top: '44.78%', scale: 1, rotate: 0, opacity: 0 },
-  },
-  {
-    src: docShardIkea,
-    rest: { left: '37.36%', top: '67.56%', scale: 0.08, rotate: 40, opacity: 0.9 },
-    zoomed: { left: '26.11%', top: '54.33%', scale: 1, rotate: 0, opacity: 0 },
-  },
-  {
-    src: docShardVattenfall,
-    rest: { left: '59.59%', top: '62.01%', scale: 0.08, rotate: -58, opacity: 0.9 },
-    zoomed: { left: '26.11%', top: '63.89%', scale: 1, rotate: 0, opacity: 0 },
-  },
-  {
-    src: docShardAmazon,
-    rest: { left: '51.26%', top: '34.25%', scale: 0.08, rotate: 70, opacity: 0.9 },
-    zoomed: { left: '26.11%', top: '73.44%', scale: 1, rotate: 0, opacity: 0 },
-  },
+export const DOC_SHARD_STARTS: GalaxyShardStart[] = [
+  { src: docShardMediaMarkt, x: 940, y: 220, rotate: -46 },
+  { src: docShardVodafone, x: 620, y: 480, rotate: 62 },
+  { src: docShardApple, x: 1120, y: 340, rotate: -74 },
+  { src: docShardIkea, x: 540, y: 610, rotate: 40 },
+  { src: docShardVattenfall, x: 860, y: 560, rotate: -58 },
+  { src: docShardAmazon, x: 740, y: 310, rotate: 70 },
+];
+
+export const FOLDER_SHARD_STARTS: Record<FolderName, GalaxyShardStart> = {
+  Invoices: { src: shardInvoices, x: 1020, y: 195, rotate: -52 },
+  Contracts: { src: shardContracts, x: 680, y: 420, rotate: 64 },
+  Insurance: { src: shardInsurance, x: 910, y: 315, rotate: -78 },
+  Bank: { src: shardBank, x: 790, y: 265, rotate: 45 },
+  Taxes: { src: shardTaxes, x: 720, y: 520, rotate: -60 },
+  Medical: { src: shardMedical, x: 845, y: 395, rotate: 54 },
+  Other: { src: shardOther, x: 615, y: 365, rotate: 70 },
+};
+
+const RESTING_SHARDS: GalaxyShardStart[] = [
+  ...DOC_SHARD_STARTS,
+  ...Object.values(FOLDER_SHARD_STARTS),
 ];
 
 // Offline inline SVG turbulence texture matching Figma's fine dust band inside the light beam.
@@ -97,11 +99,40 @@ export function GalaxyBackground({
   enabled,
   transitionDelay = 0.16,
 }: GalaxyBackgroundProps) {
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setReducedMotion(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  const effectiveEnabled = enabled && !reducedMotion;
   const isZoomed = zoomed && enabled;
+
+  // Promote large vector layers to GPU textures only while zooming so settled SVGs stay crisp.
+  const [moving, setMoving] = useState(false);
+  const prevZoomed = useRef(isZoomed);
+
+  useEffect(() => {
+    if (prevZoomed.current === isZoomed) return;
+    prevZoomed.current = isZoomed;
+    if (!effectiveEnabled) {
+      setMoving(false);
+      return;
+    }
+    setMoving(true);
+    const timer = window.setTimeout(() => setMoving(false), 960);
+    return () => window.clearTimeout(timer);
+  }, [isZoomed, effectiveEnabled]);
+
   const transition = {
-    duration: enabled ? 0.66 : 0.01,
-    delay: enabled ? transitionDelay : 0,
-    ease: EASE,
+    duration: effectiveEnabled ? GALAXY_DURATION : 0.01,
+    delay: effectiveEnabled ? transitionDelay : 0,
+    ease: GALAXY_EASE,
   };
 
   return (
@@ -149,7 +180,7 @@ export function GalaxyBackground({
           src={layer.src}
           alt=""
           draggable={false}
-          className="absolute max-w-none"
+          className={`absolute max-w-none ${moving ? 'will-change-transform' : ''}`}
           style={{
             left: '-12.5%',
             top: '-21.111%',
@@ -162,18 +193,36 @@ export function GalaxyBackground({
         />
       ))}
 
-      {/* 6 floating crystal doc shards embedded along the galaxy band */}
-      {FLOATING_SHARDS.map((shard) => (
+      {/* Resting star-sized shards in the galaxy band; FlyingShard takes over on folder entry. */}
+      {RESTING_SHARDS.map((shard) => (
         <motion.img
-          key={shard.src}
+          key={`${shard.src}-${shard.x}-${shard.y}`}
           src={shard.src}
           alt=""
           draggable={false}
-          className="absolute h-[38px] w-[38px] max-w-none"
-          style={{ x: '-50%', y: '-50%' }}
+          className="absolute max-w-none"
+          style={{
+            left: `${(shard.x / DESKTOP_FRAME_W) * 100}%`,
+            top: `${(shard.y / DESKTOP_FRAME_H) * 100}%`,
+            width: 38,
+            height: 38,
+            x: '-50%',
+            y: '-50%',
+          }}
           initial={false}
-          animate={isZoomed ? shard.zoomed : shard.rest}
-          transition={transition}
+          animate={{
+            scale: 0.074,
+            rotate: shard.rotate,
+            opacity: isZoomed ? 0 : 0.9,
+          }}
+          transition={
+            isZoomed
+              ? { duration: 0, delay: effectiveEnabled ? transitionDelay : 0 }
+              : {
+                  duration: effectiveEnabled ? 0.24 : 0.01,
+                  delay: effectiveEnabled ? 0.65 : 0,
+                }
+          }
         />
       ))}
     </div>
