@@ -9,10 +9,10 @@ from uuid import uuid4
 
 from pydantic import ValidationError
 
-from . import db, local_ai, pdf_extract, quality_checked, storage, xml_extract
+from . import db, evidence, local_ai, pdf_extract, quality_checked, storage, xml_extract
 from . import prompts_default as prompts
 from .schemas import (
-    ALLOWED_FOLDERS, DOC_TYPE_TO_FOLDER, DocumentAnalysis, DocumentList,
+    ALLOWED_FOLDERS, DOC_TYPE_TO_FOLDER, DocumentAnalysis, DocumentItem, DocumentList,
     DocumentQuality, FiledDocument, FileError, FolderCount, FolderOverview, HealthStatus,
     InvalidInputError, InvalidModelResponseError, Response, SearchAnswer,
 )
@@ -22,7 +22,7 @@ def get_health() -> Response[HealthStatus]:
     return Response(result=local_ai.check_health())
 
 
-def _quality(fields: dict, checks=None) -> DocumentQuality:
+def _quality(fields: dict, checks=None, pages=None) -> DocumentQuality:
     missing = []
     if fields["doc_type"] in ("invoice", "receipt"):
         missing = [k for k in ("sender", "date", "amount", "currency")
@@ -33,10 +33,25 @@ def _quality(fields: dict, checks=None) -> DocumentQuality:
         net, vat, gross = (Decimal(str(value)) for value in totals)
         if all(n.is_finite() for n in (net, vat, gross)):
             math_ok = abs(net + vat - gross) <= Decimal("0.02")
-    warn = bool(missing) or math_ok is False or any(c.status == "yellow" for c in checks or [])
-    return DocumentQuality(status="yellow" if warn else "green", image_checks=checks,
-                           missing_fields=missing, math_ok=math_ok,
-                           message="Please review the extracted fields." if warn else None)
+    matches = evidence.check_fields(fields, pages) if pages else None
+    issues = []
+    if missing:
+        issues.append("Missing: " + ", ".join(missing) + ".")
+    if matches is not None:
+        unsupported = [key for key, found in matches.items() if not found]
+        if unsupported:
+            issues.append("Not found in PDF text: " + ", ".join(unsupported) + ".")
+        if not matches and not missing:
+            issues.append("No extracted fields could be checked against the PDF.")
+        if fields["suggested_folder"] != DOC_TYPE_TO_FOLDER[fields["doc_type"]] and fields["doc_type"] not in ("other", "letter"):
+            issues.append("The folder and document type disagree.")
+    if math_ok is False:
+        issues.append("The invoice totals do not add up.")
+    if any(c.status == "yellow" for c in checks or []):
+        issues.append("Check image quality.")
+    return DocumentQuality(status="yellow" if issues else "green", image_checks=checks,
+                           field_matches=matches, missing_fields=missing, math_ok=math_ok,
+                           message=" ".join(issues) or None)
 
 
 def analyze_document(path: Path, original_filename: str | None = None) -> Response[DocumentAnalysis]:
@@ -61,6 +76,9 @@ def analyze_bytes(data: bytes, filename: str) -> Response[DocumentAnalysis]:
     if len(text) > 10000:
         text = text[:7000] + "\n[...]\n" + text[-3000:]
         warnings.append("Preview uses excerpts. All readable pages will be indexed.")
+    example = db.filing_example(next(iter(pages.values())))
+    if example:
+        text = json.dumps({"local_example": example, "document": text}, ensure_ascii=False)
     fields, meta = local_ai.chat_json(prompts.ANALYZE, text)
     return _stage(data, name, pages, warnings, fields, meta, text_pdf=True)
 
@@ -155,7 +173,7 @@ def _stage(data, name, pages, warnings, fields, meta=None, checks=None, *, text_
         fields["date"] = _normalize_date(fields.get("date"))
         suggested = _suggest_filename(fields, suffix)
         fields.update(upload_id="upl_" + uuid4().hex, original_filename=name,
-                      suggested_filename=suggested, quality=_quality(fields, checks))
+                      suggested_filename=suggested, quality=_quality(fields, checks, pages if text_pdf else None))
         if text_pdf:
             for key in ("net_amount", "vat_amount", "gross_amount", "invoice_number"):
                 fields.pop(key, None)
@@ -172,6 +190,10 @@ def _stage(data, name, pages, warnings, fields, meta=None, checks=None, *, text_
 
 def file_document(upload_id: str, filename: str, folder: str) -> Response[FiledDocument]:
     return Response(result=db.file_document(upload_id, filename, folder))
+
+
+def edit_document(document_id: str, filename: str, folder: str) -> Response[DocumentItem]:
+    return Response(result=db.edit_document(document_id, filename, folder))
 
 
 def list_folders() -> Response[FolderOverview]:
@@ -192,23 +214,32 @@ def get_document_file(document_id: str) -> tuple[Path, str]:
     return db.get_document_file(document_id)
 
 
-def ask_archive(question: str) -> Response[SearchAnswer]:
+def ask_archive(question: str, *, previous_question=None, previous_document_ids=None,
+                document_id=None) -> Response[SearchAnswer]:
     question = question.strip()
     if not question:
         raise InvalidInputError("Enter a question.")
-    query = json.dumps({"today": date.today().isoformat(), "question": question}, ensure_ascii=False)
+    query_data = {"today": date.today().isoformat(), "question": question}
+    if previous_question and not document_id:
+        query_data["previous_question"] = previous_question
+    query = json.dumps(query_data, ensure_ascii=False)
     try:
         hints, meta = local_ai.chat_json(prompts.KEYWORDS, query)
     except InvalidModelResponseError:
         hints, meta = {}, None
-    hits = db.search(question, hints)
+    follow_up = previous_question and not document_id and hints.get("follow_up") is True
+    scope = [document_id] if document_id else previous_document_ids if follow_up else None
+    hits = db.search(question, hints, scope)
     if not hits:
         return Response(result=SearchAnswer(answer="I couldn't find a matching document.",
                                             sources=[]), meta=meta)
     refs = {f"P{i}": hit for i, hit in enumerate(hits[:6], 1)}
     passages = [dict(ref_id=key, filename=hit.filename, page=hit.page, text=hit.snippet)
                 for key, hit in refs.items()]
-    prompt = json.dumps({"question": question, "passages": passages}, ensure_ascii=False)
+    payload = {"question": question, "passages": passages}
+    if follow_up:
+        payload["previous_question"] = previous_question
+    prompt = json.dumps(payload, ensure_ascii=False)
     result, meta = local_ai.chat_json(prompts.ANSWER, prompt)
     status, answer, cited = (result.get(k) for k in ("status", "answer", "cited_refs"))
     sources = []

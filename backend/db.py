@@ -8,7 +8,7 @@ from datetime import date
 from pathlib import Path
 from uuid import uuid4
 
-from . import storage
+from . import preferences, storage
 from .schemas import (
     ALLOWED_FOLDERS, DocumentAnalysis, DocumentItem, FiledDocument, FileError,
     InvalidInputError, NotFileableError, SearchError, SearchSource,
@@ -53,6 +53,13 @@ def _connect(*, searching=False):
             # archive is a search failure, never an empty set of matches.
             if not conn.execute("SELECT 1 FROM sqlite_master WHERE name='uploads'").fetchone():
                 conn.executescript(_SCHEMA)
+            # Additive migration for archives created before filing preferences.
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS filing_examples (
+                    document_id TEXT UNIQUE REFERENCES documents(document_id) ON DELETE CASCADE,
+                    sender TEXT, kind TEXT, subject TEXT, folder TEXT, slug TEXT
+                )
+            """)
             yield conn
     except sqlite3.Error:
         raise (SearchError() if searching else FileError()) from None
@@ -137,10 +144,49 @@ def file_document(upload_id: str, filename: str, folder: str) -> FiledDocument:
                     :doc_type,:title,:date,:sender,:amount,:currency,:summary,:language,:sha256)
             """, dict(fields, document_id=document_id, upload_id=upload_id, filename=name,
                       folder=folder, created=created, sha256=row["sha256"]))
-            _index_pages(conn, document_id, json.loads(row["pages_json"]))
+            pages = json.loads(row["pages_json"])
+            _index_pages(conn, document_id, pages)
+            if source.suffix == ".pdf":
+                preferences.remember(conn, document_id, fields, filename, folder, next(iter(pages.values())))
             conn.execute("UPDATE uploads SET status='filed',document_id=? WHERE upload_id=?",
                          (document_id, upload_id))
             return _filed(conn, upload_id)
+
+
+def filing_example(first_page):
+    with _connect() as conn:
+        return preferences.lookup(conn, first_page)
+
+
+def edit_document(document_id: str, filename: str, folder: str) -> DocumentItem:
+    with _connect() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        row = conn.execute("""
+            SELECT d.*, u.analysis_json FROM documents d JOIN uploads u USING(upload_id)
+            WHERE d.document_id=?
+        """, (document_id,)).fetchone()
+        if not row:
+            raise FileError()
+        source = storage.document_path(row["folder"], row["filename"])
+        if not source.is_file():
+            raise FileError()
+        item = DocumentItem(**row, file_url=f"/api/documents/{document_id}/file")
+        if (filename, folder) == (item.filename, item.folder):
+            return item
+        with storage.publish(source, folder, filename, item.sha256) as (name, created), conn:
+            conn.execute("""
+                UPDATE documents SET filename=?,folder=?,folder_created=? WHERE document_id=?
+            """, (name, folder, created, document_id))
+            conn.execute("UPDATE pages_fts SET filename=?,folder=? WHERE document_id=?",
+                         (name, folder, document_id))
+            if source.suffix.lower() == ".pdf":
+                page = conn.execute("""
+                    SELECT text FROM document_pages WHERE document_id=? ORDER BY page_number LIMIT 1
+                """, (document_id,)).fetchone()
+                if page:
+                    preferences.remember(conn, document_id, json.loads(row["analysis_json"]),
+                                         filename, folder, page["text"])
+            return item.model_copy(update={"filename": name, "folder": folder})
 
 
 def list_documents(folder: str | None = None) -> list[DocumentItem]:
@@ -189,33 +235,43 @@ def _date(value) -> date | None:
         return None
 
 
-def _retrieve(conn, terms, hints):
+def _retrieve(conn, terms, hints, scope):
     literals = ['"' + term.replace('"', '""') + '"' for term in dict.fromkeys(terms)
                 if re.search(r"\w", term)]
-    if not literals:
-        return []
     expression = " OR ".join(literals)
     folder = hints.get("explicit_folder")
     since = _date(hints.get("explicit_date_from"))
     until = _date(hints.get("explicit_date_to"))
     params = {
+        "scope": json.dumps(scope) if scope else None,
         "folder": folder if folder in ALLOWED_FOLDERS else None,
         "since": since.isoformat() if since else None,
         "until": until.isoformat() if until else None,
     }
     # Metadata is duplicated in FTS for retrieval only. Evidence always comes
     # from the matching original page, even when only the summary matches.
+    filters = """
+          AND (:scope IS NULL OR d.document_id IN (SELECT value FROM json_each(:scope)))
+          AND (:folder IS NULL OR d.folder = :folder)
+          AND (:since IS NULL OR d.date >= :since)
+          AND (:until IS NULL OR d.date <= :until)
+    """
+    if not literals:
+        if not scope:
+            return []
+        # Follow-ups can ask for a fact whose wording never occurs verbatim.
+        return conn.execute("""
+            SELECT d.document_id,d.filename,d.folder,d.date,p.page_number,p.text,0 AS rank
+            FROM document_pages p JOIN documents d ON d.document_id=p.document_id
+            WHERE 1
+        """ + filters + " ORDER BY p.page_number,p.id LIMIT 6", params).fetchall()
     query = """
         SELECT d.document_id,d.filename,d.folder,d.date,p.page_number,p.text,
                bm25(pages_fts,5,1,1,2,2,1,1,1) AS rank
         FROM pages_fts JOIN document_pages p ON p.id=pages_fts.rowid
         JOIN documents d ON d.document_id=p.document_id
         WHERE pages_fts MATCH :expression
-          AND (:folder IS NULL OR d.folder = :folder)
-          AND (:since IS NULL OR d.date >= :since)
-          AND (:until IS NULL OR d.date <= :until)
-        ORDER BY rank, p.id LIMIT 100
-    """
+    """ + filters + " ORDER BY rank, p.id LIMIT 100"
     matches = conn.execute(query, dict(params, expression=f"text : ({expression})")).fetchall()
     if len(matches) < 6:
         return conn.execute(query, dict(params, expression=expression)).fetchall()
@@ -227,7 +283,7 @@ _STOP = set("""a an and about at by for from find get i in is it me my of on or 
     ich meine mein die der das ein eine von für mit im in am und suche finde mir den""".split())
 
 
-def search(question: str, hints: dict) -> list[SearchSource]:
+def search(question: str, hints: dict, scope=None) -> list[SearchSource]:
     hints = hints.copy() if isinstance(hints, dict) else {}
     # Preserve unambiguous ISO ranges even when keyword extraction fails.
     bounds = re.search(r"\b(\d{4}-\d{2}-\d{2})\s+(?:to|through|and|bis|und|–|-)\s+(\d{4}-\d{2}-\d{2})\b",
@@ -253,10 +309,13 @@ def search(question: str, hints: dict) -> list[SearchSource]:
     else:
         terms = words
     with _connect(searching=True) as conn:
-        rows = _retrieve(conn, terms, hints)
+        rows = _retrieve(conn, terms, hints, scope)
         if not rows:
             terms = words + [word for phrase in terms for word in phrase.split()]
-            rows = _retrieve(conn, terms, hints)
+            rows = _retrieve(conn, terms, hints, scope)
+
+        if not rows and scope:
+            rows = _retrieve(conn, [], hints, scope)
 
     approx = _date(hints.get("approx_date"))
     sources = []
