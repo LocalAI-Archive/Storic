@@ -54,6 +54,9 @@ Libraries used: Electron, React, TypeScript, Vite, fastapi, uvicorn, python-mult
 _[List any templates adopted on the day, as logged in `docs/hackathon-log.md`.]_
 
 ## Team
+
+See the [team merge plan](CONTRIBUTING.md) for branch assignments, pull requests and Windows demo checks.
+
 | Name | Role |
 |---|---|
 | Julius | Frontend, pitch, slides |
