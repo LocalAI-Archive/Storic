@@ -28,3 +28,8 @@ choose, status "ambiguous": ask which seller, date or model. If the requested
 fact or document is absent, status "insufficient_evidence". In both cases use
 empty cited_refs. Otherwise status "answered": cite only passages that directly
 support your answer. Never infer facts from a filename or invent references."""
+
+VISION = ANALYZE.replace("PDF text", "images") + """
+Also include page_texts, an array of strings, exactly one verbatim transcription
+per supplied image, in order. Never move a fact to a different page. Extract
+the invoice_number as a string. Evaluate all fields once across all pages."""

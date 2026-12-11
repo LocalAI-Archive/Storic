@@ -1,6 +1,6 @@
 # backend/ – Backend (Lemonade integration)
 
-Branch `backend`. **No main feature yet** (built from the start of the build phase on 11 Dec).
+Desktop backend for the local archive. Run the offline suite from the repository root with `python -m pytest -v`.
 
 - Develop on Linux with Python 3.12. **Windows 11 is the demo and compatibility target.** Use platform-independent filesystem operations, keep the archive path configurable, and verify the filing flow and local Lemonade on the actual Windows demo laptop.
 - One central module (e.g. `backend/local_ai.py`) is the **only** place with URL and model names; values come from `.env`.
@@ -21,6 +21,13 @@ Branch `backend`. **No main feature yet** (built from the start of the build pha
 - **Persistence & search (`ARCHIVE_DIR/.attic/index.db`):** Local SQLite stores Inbox metadata, filed document metadata, SHA-256 hashes, and extracted page text in an **FTS5** table. Use synthetic files in the default Git-ignored demo archive. Keep real archives outside the checkout.
 - **Naming & folders:** Fixed, flat folders only (`Invoices`, `Contracts`, `Insurance`, `Bank`, `Taxes`, `Medical`, `Other`), **no subfolders**; the LLM must pick one of these names, otherwise `Other`. Filenames follow `YYYY_MM_DD_Company_ShortSlug.ext` (no `doc_type` in filename), sanitized by the backend for Windows safety with `_2`, `_3` deduplication.
 - **2-step retrieval (`ask_archive`):** Use bilingual keyword variants, original-question fallback terms, and SQLite FTS5 plus metadata. Approximate dates and inferred folders influence ranking. Retry an empty retrieval with broader terms while keeping explicit constraints. The answer uses retrieved pages and the backend resolves their citation IDs. See the [API contract](../docs/interface.md).
+
+### Additional local inputs
+
+- Send a standalone UBL or CII invoice to the same multipart analysis endpoint as a PDF. An XML file has one logical page. Embedded invoice XML supplements the first PDF page with a marked section, even when the page has no selectable text. This is a document-level attachment, so the cited page may not show the XML fields visually. PDFs without usable text or a supported invoice still return HTTP 422.
+- The parser rejects DTDs, limits each XML input to 4 MiB and reads invoice fields without inference. It does not certify XRechnung, PDF/A or Factur-X compliance. Multiple supported invoice attachments are rejected to avoid combining different invoices.
+- For a trusted local checker, call `services.analyze_images(paths, checks)` with ordered PNG/JPEG paths and matching [page quality results](../docs/image-quality.md). Keep this handoff internal. The browser cannot supply its own quality approval. Up to eight pages and 50 MiB in total are accepted. A red result blocks analysis. Yellow requires review. The local vision model returns page transcripts and one set of fields.
+- Confirm with `services.file_document(upload_id, filename, folder)`, retaining the suggested extension. A single image remains unchanged. A group is one ZIP containing the original pages in order. `services.get_document_analysis(document_id)` returns saved page checks and per-page hashes. The file route serves the original media type and forces non-PDF downloads as attachments.
 
 ### Acceptance checks
 

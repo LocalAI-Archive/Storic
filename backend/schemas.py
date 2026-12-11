@@ -43,9 +43,17 @@ class HealthStatus(BaseModel):
     telemetry: Literal[False] = False
 
 
+class PageQuality(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    page_number: int = Field(ge=1)
+    status: Literal["green", "yellow", "red"]
+    issues: list[str]
+    metrics: dict[str, FiniteFloat]
+
+
 class DocumentQuality(BaseModel):
     status: Literal["green", "yellow"]
-    image_checks: None = None
+    image_checks: list[PageQuality] | None = None
     missing_fields: list[str] = Field(default_factory=list)
     math_ok: bool | None = None
     message: str | None = None
@@ -68,6 +76,12 @@ class DocumentAnalysis(BaseModel):
     reason: str | None = None
     confidence: float = Field(ge=0, le=1)
     quality: DocumentQuality
+    # Keep the original text-PDF response shape when these fields do not apply.
+    invoice_number: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    net_amount: FiniteFloat | None = Field(default=None, exclude_if=lambda v: v is None)
+    vat_amount: FiniteFloat | None = Field(default=None, exclude_if=lambda v: v is None)
+    gross_amount: FiniteFloat | None = Field(default=None, exclude_if=lambda v: v is None)
+    page_sha256: list[str] | None = Field(default=None, exclude_if=lambda v: v is None)
 
 
 class FiledDocument(BaseModel):

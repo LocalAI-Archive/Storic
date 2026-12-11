@@ -8,7 +8,7 @@ from uuid import uuid4
 
 from pydantic import ValidationError
 
-from . import db, local_ai, pdf_extract, storage
+from . import db, local_ai, pdf_extract, quality_checked, storage, xml_extract
 from . import prompts_default as prompts
 from .schemas import (
     ALLOWED_FOLDERS, DOC_TYPE_TO_FOLDER, DocumentAnalysis, DocumentList,
@@ -21,7 +21,7 @@ def get_health() -> Response[HealthStatus]:
     return Response(result=local_ai.check_health())
 
 
-def _quality(fields: dict) -> DocumentQuality:
+def _quality(fields: dict, checks=None) -> DocumentQuality:
     missing = []
     if fields["doc_type"] in ("invoice", "receipt"):
         missing = [k for k in ("sender", "date", "amount", "currency")
@@ -32,8 +32,8 @@ def _quality(fields: dict) -> DocumentQuality:
         net, vat, gross = (Decimal(str(value)) for value in totals)
         if all(n.is_finite() for n in (net, vat, gross)):
             math_ok = abs(net + vat - gross) <= Decimal("0.02")
-    warn = bool(missing) or math_ok is False
-    return DocumentQuality(status="yellow" if warn else "green", image_checks=None,
+    warn = bool(missing) or math_ok is False or any(c.status == "yellow" for c in checks or [])
+    return DocumentQuality(status="yellow" if warn else "green", image_checks=checks,
                            missing_fields=missing, math_ok=math_ok,
                            message="Please review the extracted fields." if warn else None)
 
@@ -49,24 +49,45 @@ def analyze_document(path: Path, original_filename: str | None = None) -> Respon
 
 def analyze_bytes(data: bytes, filename: str) -> Response[DocumentAnalysis]:
     name = PureWindowsPath(filename).name
-    pages, warnings = pdf_extract.extract(data, name)
+    if name.lower().endswith(".xml"):
+        fields, text = xml_extract.extract(data)
+        return _stage(data, name, {1: text}, [], fields)
+    pages, warnings, fields = pdf_extract.extract_document(data, name)
+    if fields is not None:
+        return _stage(data, name, pages, warnings, fields)
     # Keep room for the reply on the demo laptop's 6k context. Index every page.
     text = "\n".join(f"[Page {n}] {page}" for n, page in pages.items())
     if len(text) > 10000:
         text = text[:7000] + "\n[...]\n" + text[-3000:]
         warnings.append("Preview uses excerpts. All readable pages will be indexed.")
     fields, meta = local_ai.chat_json(prompts.ANALYZE, text)
+    return _stage(data, name, pages, warnings, fields, meta, text_pdf=True)
+
+
+def analyze_images(paths: list[Path], checks: list[dict]) -> Response[DocumentAnalysis]:
+    """Internal handoff only. Never accept unverified quality claims from HTTP."""
+    return _stage(*quality_checked.analyze(paths, checks))
+
+
+def _stage(data, name, pages, warnings, fields, meta=None, checks=None, *, text_pdf=False):
+    suffix = Path(name).suffix.lower()
+    fields = fields.copy()
+    if not checks:
+        fields.pop("page_sha256", None)
     try:
         kind = str(fields.get("doc_type")).lower().strip()
         fields["doc_type"] = kind if kind in DOC_TYPE_TO_FOLDER else "other"
         folder = fields.get("suggested_folder", DOC_TYPE_TO_FOLDER[fields["doc_type"]])
         fields["suggested_folder"] = folder if folder in ALLOWED_FOLDERS else "Other"
         try:
-            suggested = storage.sanitize_filename(fields.get("suggested_filename") or "")
+            suggested = storage.sanitize_filename(fields.get("suggested_filename") or "", suffix)
         except InvalidInputError:
-            suggested = "Document.pdf"
+            suggested = "Document" + suffix
         fields.update(upload_id="upl_" + uuid4().hex, original_filename=name,
-                      suggested_filename=suggested, quality=_quality(fields))
+                      suggested_filename=suggested, quality=_quality(fields, checks))
+        if text_pdf:
+            for key in ("net_amount", "vat_amount", "gross_amount", "invoice_number"):
+                fields.pop(key, None)
         analysis = DocumentAnalysis.model_validate(fields)
     except (ValidationError, InvalidOperation, TypeError, AttributeError) as exc:
         raise InvalidModelResponseError() from exc
@@ -90,6 +111,10 @@ def list_folders() -> Response[FolderOverview]:
 
 def list_documents(folder: str | None = None) -> Response[DocumentList]:
     return Response(result=DocumentList(documents=db.list_documents(folder)))
+
+
+def get_document_analysis(document_id: str) -> Response[DocumentAnalysis]:
+    return Response(result=db.get_document_analysis(document_id))
 
 
 def get_document_file(document_id: str) -> tuple[Path, str]:

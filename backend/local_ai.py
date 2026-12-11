@@ -1,4 +1,5 @@
 """The only network client in the desktop backend."""
+import base64
 import json
 import math
 import socket
@@ -74,7 +75,16 @@ def check_health() -> HealthStatus:
         )
 
 
-def chat_json(system_prompt: str, user_prompt: str) -> tuple[dict, ResponseMeta]:
+def vision_json(system_prompt: str, images: list[bytes]) -> tuple[dict, ResponseMeta]:
+    content = [{"type": "text", "text": "Read these pages in order as one document."}]
+    for image in images:
+        mime = "image/png" if image.startswith(b"\x89PNG") else "image/jpeg"
+        url = f"data:{mime};base64,{base64.b64encode(image).decode('ascii')}"
+        content.append({"type": "image_url", "image_url": {"url": url}})
+    return chat_json(system_prompt, content)
+
+
+def chat_json(system_prompt: str, user_prompt: str | list[dict]) -> tuple[dict, ResponseMeta]:
     started = perf_counter()
     with _client() as client:
         ai = openai.OpenAI(
@@ -89,7 +99,7 @@ def chat_json(system_prompt: str, user_prompt: str) -> tuple[dict, ResponseMeta]
                         {"role": "system", "content": system_prompt},
                         {"role": "user", "content": user_prompt},
                     ],
-                    temperature=0, max_tokens=1024,
+                    temperature=0, max_tokens=2048 if isinstance(user_prompt, list) else 1024,
                     extra_body={"enable_thinking": False},
                 )
                 content = reply.choices[0].message.content.strip()

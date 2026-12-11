@@ -7,7 +7,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from starlette.datastructures import Headers
 from starlette.exceptions import HTTPException
 
-from . import config, pdf_extract, services
+from . import config, pdf_extract, services, storage
 from .schemas import (
     AskRequest, BackendError, ErrorDetail, FileDocumentRequest, FileError,
     InvalidInputError, Response,
@@ -99,5 +99,7 @@ def ask(body: AskRequest):
 @app.get("/api/documents/{document_id}/file")
 def download(document_id: str):
     path, name = services.get_document_file(document_id)
-    return FileResponse(path, media_type="application/pdf", filename=name,
-                        content_disposition_type="inline")
+    ext = path.suffix.lower()
+    return FileResponse(path, media_type=storage.MEDIA_TYPES[ext], filename=name,
+                        headers={"X-Content-Type-Options": "nosniff"},
+                        content_disposition_type="inline" if ext == ".pdf" else "attachment")
