@@ -12,7 +12,7 @@
 ### Julius (frontend, pitch, slides)
 - [x] Decide the product name (`Attic`), update `context.md` and the README title
 - [ ] Confirm the team name
-- [x] Find persons 3 and 4 (4 people are required): Amir and Nodir
+- [x] Find persons 3 and 4 (4 people are required): Almir and Nodir
 - [x] Draft the Fragments design in Figma. Use it as the visual reference for the desktop product and future mobile work.
 - [ ] Prepare the blank frontend starter outside the app, pin packages and lockfile, and test a clean offline install and build per the [[setup/laptop-checklist|laptop checklist]]
 - [ ] Draft problem sentence and hook for the [[pitch/pitch-notes|pitch]]
@@ -26,7 +26,7 @@
 - [ ] Verify a clean offline installation of the pinned Python requirements from the wheelhouse
 - [ ] Decide branch/merge routine
 
-### Amir (prompts & quality)
+### Almir (prompts & quality)
 - [ ] 15–20 realistic **fake** documents in `testdata/` (text PDFs for invoices, contracts, and insurance letters plus unreadable PDF fixtures; no real personal data)
 - [ ] Expected results per document (type, date, folder) as a table for scoring
 - [ ] 10 search questions with the expected document
@@ -54,8 +54,9 @@
 - [ ] `/api/ask` (`ask_archive`), `/api/folders`, `/api/documents`, `/api/documents/{document_id}/file` for the desktop flow
 - [ ] Run the contract acceptance checks, including unreadable PDFs, idempotent repeated filing, restricted destinations, and search fallbacks
 - [ ] Merges into `main`, watch the feature freeze
+- [ ] Submit the repo, demo video and deck PDF on the Copernicus platform by 17:40 (team owner)
 
-### Amir
+### Almir
 - [ ] Iterate prompts in `backend/prompts/`, score with the test data
 - [ ] Pick the final 2–3 demo documents and the demo question
 - [ ] Fill in the [[quality-report|quality report]] and send it to Nodir: first numbers by 15:00, final numbers by the 16:30 feature freeze
@@ -66,4 +67,4 @@
 - [ ] Run the full [[setup/offline-test|offline test]] with `.\start.ps1 -Offline` on the demo laptop
 - [ ] Record the backup video as soon as the flow works
 - [ ] README "Built today vs. prepared" from the log
-- [ ] Submit by 17:40
+- [ ] Send the final demo video and deck PDF to Robin by 17:25

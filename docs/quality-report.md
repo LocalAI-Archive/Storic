@@ -1,6 +1,6 @@
 # Quality report
 
-> **Owner:** Amir. **Reader:** Nodir (pitch, slides, jury answers).
+> **Owner:** Almir. **Reader:** Nodir (pitch, slides, jury answers).
 > Send the first numbers by **15:00** and the final numbers by the **16:30 feature freeze** (see [[schedule|schedule]]).
 
 Rules for this report:

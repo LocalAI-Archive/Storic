@@ -21,7 +21,7 @@ Follow the [team merge plan](CONTRIBUTING.md). Use a work branch and a pull requ
 |---|---|---|
 | Frontend (Julius) | `app/` | `frontend` |
 | Backend (Robin) | `backend/` | `backend` |
-| Prompts & quality (Amir) | `backend/prompts/`, `testdata/` | `prompts` |
+| Prompts & quality (Almir) | `backend/prompts/`, `testdata/` | `prompts` |
 | Demo & submission (Nodir) | `demo/`, `README.md` | `demo` |
 
 Never let two agents edit the same file at the same time. Use separate git worktrees for parallel work.
