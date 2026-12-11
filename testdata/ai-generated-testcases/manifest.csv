@@ -1,0 +1,176 @@
+file,invoice_id,format,document_type,language,expected_decision,expected_result,decision_reason,expected_flags,note
+pdf/INV01_DE_invoice.pdf,INV01,"pdf (digital, text layer)",invoice,de,proceed,success,,,
+pdf/INV02_BA_invoice.pdf,INV02,"pdf (digital, text layer)",invoice,bs,proceed,success,,,
+pdf/INV03_US_invoice.pdf,INV03,"pdf (digital, text layer)",invoice,en_US,proceed,success,,,
+pdf/INV04_GB_invoice.pdf,INV04,"pdf (digital, text layer)",invoice,en_GB,proceed,success,,,"multi-page, header repeats"
+pdf/INV05_CH_invoice.pdf,INV05,"pdf (digital, text layer)",invoice,de_CH,proceed,success,,,
+pdf/INV06_FR_invoice.pdf,INV06,"pdf (digital, text layer)",invoice,fr,proceed,success,,,
+pdf/INV07_DE_credit_note.pdf,INV07,"pdf (digital, text layer)",credit_note,de,proceed,success,,,
+pdf/INV08_BA_receipt.pdf,INV08,"pdf (digital, text layer)",receipt,bs,proceed,success,,,80 mm till receipt
+pdf/INV09_NL_invoice.pdf,INV09,"pdf (digital, text layer)",invoice,en_NL,proceed,success,,,
+pdf/INV10_SI_invoice.pdf,INV10,"pdf (digital, text layer)",invoice,en_SI,proceed,success,,,
+pdf/INV11_IT_invoice.pdf,INV11,"pdf (digital, text layer)",invoice,it,proceed,success,,,
+pdf/INV12_AT_invoice.pdf,INV12,"pdf (digital, text layer)",invoice,de,proceed,success,,,
+pdf/INV13_HR_invoice.pdf,INV13,"pdf (digital, text layer)",invoice,hr,proceed,success,,,
+pdf/INV14_RS_invoice.pdf,INV14,"pdf (digital, text layer)",invoice,sr,proceed,success,,,
+pdf/INV15_ES_invoice.pdf,INV15,"pdf (digital, text layer)",invoice,es,proceed,success,,,
+pdf/INV16_PL_invoice.pdf,INV16,"pdf (digital, text layer)",invoice,pl,proceed,success,,,
+pdf/INV17_IE_invoice.pdf,INV17,"pdf (digital, text layer)",invoice,en_IE,proceed,success,,,
+pdf/INV18_CA_invoice.pdf,INV18,"pdf (digital, text layer)",invoice,en_CA,proceed,success,,,
+pdf/INV19_SE_invoice.pdf,INV19,"pdf (digital, text layer)",invoice,sv,proceed,success,,,
+pdf/INV20_DE_invoice.pdf,INV20,"pdf (digital, text layer)",invoice,de,proceed,success,,,
+pdf/INV21_BA_invoice.pdf,INV21,"pdf (digital, text layer)",invoice,bs,proceed,success,,,
+images/INV01_clean_150dpi.png,INV01,png (clean render),invoice,de,proceed,success,,,
+images/INV02_clean_150dpi.png,INV02,png (clean render),invoice,bs,proceed,success,,,
+images/INV05_clean_150dpi.png,INV05,png (clean render),invoice,de_CH,proceed,success,,,
+images/INV09_clean_150dpi.png,INV09,png (clean render),invoice,en_NL,proceed,success,,,
+images/INV10_clean_150dpi.png,INV10,png (clean render),invoice,en_SI,proceed,success,,,
+images/INV11_clean_150dpi.png,INV11,png (clean render),invoice,it,proceed,success,,,
+images/INV08_receipt_clean.png,INV08,png (clean render),receipt,bs,proceed,success,,,narrow receipt
+images/INV05_clean.webp,INV05,webp,invoice,de_CH,proceed,success,,,
+images/INV04_multipage_fax.tiff,INV04,"tiff (multi-page, 1-bit G4 fax)",invoice,en_GB,proceed,success,,,2 pages
+photos/INV01_good_photo.jpg,INV01,jpg (phone photo),invoice,de,proceed,success,,,"decent phone photo, slight tilt"
+photos/INV01_skewed_perspective.jpg,INV01,jpg (phone photo),invoice,de,proceed,success,,,strong perspective + rotation
+photos/INV02_blurry.jpg,INV02,jpg (phone photo),invoice,bs,reject,failure,Too blurry to read the amounts reliably. Ask for a retake.,,out of focus
+photos/INV02_motion_blur.jpg,INV02,jpg (phone photo),invoice,bs,reject,failure,Motion blur makes the text unreadable. Ask for a retake.,,hand shake
+photos/INV03_glare.jpg,INV03,jpg (phone photo),invoice,en_US,review,failure,Glare hides the unit prices and sales-tax rate; totals are readable. Check by hand or retake.,,flash glare over the line items
+photos/INV03_dark_lowlight.jpg,INV03,jpg (phone photo),invoice,en_US,proceed,success,,,"dim restaurant-style light, noisy"
+photos/INV06_shadow_corner.jpg,INV06,jpg (phone photo),invoice,fr,proceed,success,,,phone shadow over totals
+photos/INV06_low_resolution.jpg,INV06,jpg (phone photo),invoice,fr,reject,failure,Resolution too low (~390 px wide) to read the digits. Ask for a retake.,,"~400 px wide, barely legible"
+photos/INV09_cut_off_bottom.jpg,INV09,jpg (phone photo),invoice,en_NL,reject,failure,Totals are outside the frame. Ask for a photo of the whole page.,,bottom of page outside the frame: totals partly missing
+photos/INV09_rotated_90.jpg,INV09,jpg (phone photo),invoice,en_NL,proceed,success,,,"taken sideways, EXIF-less"
+photos/INV08_receipt_crumpled.jpg,INV08,jpg (phone photo),receipt,bs,proceed,success,,,till receipt photo
+photos/INV11_good_photo.jpg,INV11,jpg (phone photo),invoice,it,proceed,success,,,
+photos/INV02_iphone.heic,INV02,heic (iPhone photo),invoice,bs,proceed,success,,,
+pdf_scanned/INV03_scanned_no_text_layer.pdf,INV03,"pdf (scanned image, no text layer)",invoice,en_US,proceed,success,,,"1 page(s), skewed 1.1°"
+pdf_scanned/INV07_scanned_no_text_layer.pdf,INV07,"pdf (scanned image, no text layer)",credit_note,de,proceed,success,,,"1 page(s), skewed -0.7°"
+pdf_scanned/INV04_scanned_no_text_layer.pdf,INV04,"pdf (scanned image, no text layer)",invoice,en_GB,proceed,success,,,"2 page(s), skewed 0.5°"
+pdf_scanned/INV01_phone_photo_in_pdf.pdf,INV01,pdf (phone photo embedded),invoice,de,proceed,success,,,background & perspective visible inside the PDF
+xml/INV01_xrechnung_ubl.xml,INV01,xml,invoice,de,proceed,success,,,"XRechnung 3.0 (UBL 2.1), Germany"
+xml/INV07_ubl_creditnote.xml,INV07,xml,credit_note,de,proceed,success,,,UBL 2.1 CreditNote (Peppol BIS 3)
+xml/INV04_peppol_ubl.xml,INV04,xml,invoice,en_GB,proceed,success,,,"Peppol BIS Billing 3.0 (UBL 2.1), 33 lines, 2 VAT rates"
+xml/INV09_peppol_ubl.xml,INV09,xml,invoice,en_NL,proceed,success,,,"Peppol BIS Billing 3.0, mixed 21/9/0 % VAT"
+xml/INV10_peppol_ubl.xml,INV10,xml,invoice,en_SI,proceed,success,,,"Peppol BIS Billing 3.0, reverse charge (category AE)"
+xml/INV01_cii.xml,INV01,xml,invoice,de,proceed,success,,,UN/CEFACT CII D16B (ZUGFeRD 2 / Factur-X EN16931 profile)
+xml/INV06_cii.xml,INV06,xml,invoice,fr,proceed,success,,,UN/CEFACT CII D16B (Factur-X EN16931 profile)
+xml/IT03918270372_00118.xml,INV11,xml,invoice,it,proceed,success,,,"FatturaPA 1.2 (FPR12), Italy SDI"
+pdf/INV06_FR_facturx_hybrid.pdf,INV06,pdf + embedded xml (Factur-X / ZUGFeRD),invoice,fr,proceed,success,,,factur-x.xml attached inside the PDF
+office/INV02_BA.docx,INV02,docx,invoice,bs,proceed,success,,,
+office/INV06_FR.docx,INV06,docx,invoice,fr,proceed,success,,,
+office/INV09_NL_values.xlsx,INV09,xlsx,invoice,en_NL,proceed,success,,,plain values
+office/INV05_CH_with_formulas.xlsx,INV05,xlsx,invoice,de_CH,proceed,success,,,amounts are formulas with no cached values; read with a formula engine or LibreOffice
+office/INV09_NL_accounting_export.csv,INV09,csv,invoice,en_NL,proceed,success,,,"semicolon-separated, decimal comma, UTF-8 BOM, one row per line item"
+text/INV03_US_invoice.html,INV03,html,invoice,en_US,proceed,success,,,web/portal invoice page
+text/INV07_DE_creditnote.txt,INV07,txt,credit_note,de,proceed,success,,,plain-text credit note
+text/INV01_DE_invoice.txt,INV01,txt,invoice,de,proceed,success,,,plain-text / OCR-like layout
+text/INV10_SI_billing_api.json,INV10,json,invoice,en_SI,proceed,success,,,money in cents
+text/INV11_IT_invoice.md,INV11,markdown,invoice,it,proceed,success,,,
+email/INV05_CH_invoice_email.eml,INV05,eml (email + pdf attachment),invoice,de_CH,proceed,success,,,
+email/INV04_GB_forwarded_email.eml,INV04,eml (forwarded email + pdf attachment),invoice,en_GB,proceed,success,,,
+edge_cases/EDGE01_total_mismatch.pdf,EDGE01_total_mismatch,"pdf (digital, text layer)",invoice,en_US,review,failure,Subtotal + tax does not equal the printed total.,total_mismatch,Printed TOTAL is 100.00 higher than subtotal + tax. Extractor should report what is printed; validator should flag it.
+edge_cases/EDGE01_total_mismatch_photo.jpg,EDGE01_total_mismatch,jpg (phone photo),invoice,en_US,review,failure,Subtotal + tax does not equal the printed total.,total_mismatch,Printed TOTAL is 100.00 higher than subtotal + tax. Extractor should report what is printed; validator should flag it.
+edge_cases/EDGE02_invalid_iban.pdf,EDGE02_invalid_iban,"pdf (digital, text layer)",invoice,de,review,failure,"IBAN checksum is invalid, so payment would fail.",invalid_iban,"Two digits near the end of the IBAN are swapped (…19 00 → …91 00), so the mod-97 checksum fails."
+edge_cases/EDGE02_invalid_iban_photo.jpg,EDGE02_invalid_iban,jpg (phone photo),invoice,de,review,failure,"IBAN checksum is invalid, so payment would fail.",invalid_iban,"Two digits near the end of the IBAN are swapped (…19 00 → …91 00), so the mod-97 checksum fails."
+edge_cases/EDGE03_due_before_issue.pdf,EDGE03_due_before_issue,"pdf (digital, text layer)",invoice,en_NL,review,failure,Due date is before the issue date.,due_date_before_issue_date,Due date is two weeks before the issue date (typo: 11 instead of 12).
+edge_cases/EDGE03_due_before_issue_photo.jpg,EDGE03_due_before_issue,jpg (phone photo),invoice,en_NL,review,failure,Due date is before the issue date.,due_date_before_issue_date,Due date is two weeks before the issue date (typo: 11 instead of 12).
+edge_cases/EDGE04_missing_invoice_number.pdf,EDGE04_missing_invoice_number,"pdf (digital, text layer)",invoice,fr,review,failure,No invoice number on the document.,missing_invoice_number,"No invoice number printed anywhere. invoice_no must be null, not hallucinated."
+edge_cases/EDGE04_missing_invoice_number_photo.jpg,EDGE04_missing_invoice_number,jpg (phone photo),invoice,fr,review,failure,No invoice number on the document.,missing_invoice_number,"No invoice number printed anywhere. invoice_no must be null, not hallucinated."
+edge_cases/EDGE05_ambiguous_dates.pdf,EDGE05_ambiguous_dates,"pdf (digital, text layer)",invoice,en_GB,review,failure,Dates could be read as DD/MM or MM/DD.,ambiguous_date_format,"Dates printed as 04/03/2026 and 03/04/2026. UK seller, so DD/MM/YYYY: 4 March and 3 April. A US reading (April 3 / March 4) would put the due date before the issue date."
+edge_cases/EDGE05_ambiguous_dates_photo.jpg,EDGE05_ambiguous_dates,jpg (phone photo),invoice,en_GB,review,failure,Dates could be read as DD/MM or MM/DD.,ambiguous_date_format,"Dates printed as 04/03/2026 and 03/04/2026. UK seller, so DD/MM/YYYY: 4 March and 3 April. A US reading (April 3 / March 4) would put the due date before the issue date."
+edge_cases/EDGE06_duplicate_number.pdf,EDGE06_duplicate_number,"pdf (digital, text layer)",invoice,de,reject,failure,"Same vendor and invoice number as INV01, which was already processed.",duplicate_invoice_number,Same seller and same invoice number as INV01 (RE-2026-04718) but different date and amount.
+edge_cases/EDGE06_duplicate_number_photo.jpg,EDGE06_duplicate_number,jpg (phone photo),invoice,de,reject,failure,"Same vendor and invoice number as INV01, which was already processed.",duplicate_invoice_number,Same seller and same invoice number as INV01 (RE-2026-04718) but different date and amount.
+edge_cases/EDGE07_vat_amount_wrong.pdf,EDGE07_vat_amount_wrong,"pdf (digital, text layer)",invoice,de,review,failure,VAT amount does not match the printed rate.,tax_amount_mismatch,Lines say 19 % MwSt but the VAT amount was computed with 16 %. Subtotal + tax = total still holds.
+edge_cases/EDGE07_vat_amount_wrong_photo.jpg,EDGE07_vat_amount_wrong,jpg (phone photo),invoice,de,review,failure,VAT amount does not match the printed rate.,tax_amount_mismatch,Lines say 19 % MwSt but the VAT amount was computed with 16 %. Subtotal + tax = total still holds.
+edge_cases/EDGE08_quote_not_invoice.pdf,EDGE08_quote_not_invoice,"pdf (digital, text layer)",quote,fr,reject,failure,Not an invoice (quote or payment reminder). Don't book it.,not_an_invoice,"This is a quotation (DEVIS), not an invoice. A classifier should reject it or label it as a quote."
+edge_cases/EDGE08_quote_not_invoice_photo.jpg,EDGE08_quote_not_invoice,jpg (phone photo),quote,fr,reject,failure,Not an invoice (quote or payment reminder). Don't book it.,not_an_invoice,"This is a quotation (DEVIS), not an invoice. A classifier should reject it or label it as a quote."
+edge_cases/EDGE09_proforma.pdf,EDGE09_proforma,"pdf (digital, text layer)",proforma,es,reject,failure,"Proforma is a payment request, not a tax invoice. Don't book it.",proforma_not_tax_invoice,"Factura PROFORMA: a payment request before delivery, not a tax invoice. Don't book it as an invoice."
+edge_cases/EDGE09_proforma_photo.jpg,EDGE09_proforma,jpg (phone photo),proforma,es,reject,failure,"Proforma is a payment request, not a tax invoice. Don't book it.",proforma_not_tax_invoice,"Factura PROFORMA: a payment request before delivery, not a tax invoice. Don't book it as an invoice."
+edge_cases/EDGE10_line_amount_wrong.pdf,EDGE10_line_amount_wrong,"pdf (digital, text layer)",invoice,de,review,failure,A line amount does not equal quantity x unit price.,line_amount_mismatch,"Line 2 prints 1.927,00 but 6 x 312,00 = 1.872,00. Subtotal is the correct sum of qty x price, so the printed line amounts don't add up to the subtotal."
+edge_cases/EDGE10_line_amount_wrong_photo.jpg,EDGE10_line_amount_wrong,jpg (phone photo),invoice,de,review,failure,A line amount does not equal quantity x unit price.,line_amount_mismatch,"Line 2 prints 1.927,00 but 6 x 312,00 = 1.872,00. Subtotal is the correct sum of qty x price, so the printed line amounts don't add up to the subtotal."
+edge_cases/EDGE11_invalid_vat_id.pdf,EDGE11_invalid_vat_id,"pdf (digital, text layer)",invoice,en_NL,review,failure,Seller VAT ID is malformed.,invalid_vat_id,Seller VAT ID NL85937201B1 is malformed (Dutch format is NL + 9 digits + B + 2 digits).
+edge_cases/EDGE11_invalid_vat_id_photo.jpg,EDGE11_invalid_vat_id,jpg (phone photo),invoice,en_NL,review,failure,Seller VAT ID is malformed.,invalid_vat_id,Seller VAT ID NL85937201B1 is malformed (Dutch format is NL + 9 digits + B + 2 digits).
+edge_cases/EDGE12_future_date.pdf,EDGE12_future_date,"pdf (digital, text layer)",invoice,en_IE,review,failure,Issue date is in the future.,date_in_future,"Issue date is 30 Nov 2027, about a year after the corpus was made (Dec 2026). Probably a typo for 2026."
+edge_cases/EDGE12_future_date_photo.jpg,EDGE12_future_date,jpg (phone photo),invoice,en_IE,review,failure,Issue date is in the future.,date_in_future,"Issue date is 30 Nov 2027, about a year after the corpus was made (Dec 2026). Probably a typo for 2026."
+edge_cases/EDGE13_dual_currency.pdf,EDGE13_dual_currency,"pdf (digital, text layer)",invoice,sr,proceed,success,,,Totals are in RSD; an EUR equivalent is printed too. currency must be RSD and total the RSD amount.
+edge_cases/EDGE13_dual_currency_photo.jpg,EDGE13_dual_currency,jpg (phone photo),invoice,sr,proceed,success,,,Totals are in RSD; an EUR equivalent is printed too. currency must be RSD and total the RSD amount.
+edge_cases/EDGE14_already_paid.pdf,EDGE14_already_paid,"pdf (digital, text layer)",invoice,de,reject,failure,Marked as paid. Don't pay it again.,already_paid,Invoice carries a red BEZAHLT (paid) stamp and a 'received with thanks' note. Should not be paid again.
+edge_cases/EDGE14_already_paid_photo.jpg,EDGE14_already_paid,jpg (phone photo),invoice,de,reject,failure,Marked as paid. Don't pay it again.,already_paid,Invoice carries a red BEZAHLT (paid) stamp and a 'received with thanks' note. Should not be paid again.
+edge_cases/EDGE15_discount_line.pdf,EDGE15_discount_line,"pdf (digital, text layer)",invoice,de,proceed,success,,,Legitimate negative discount line. The extractor must keep the minus sign; subtotal already includes it.
+edge_cases/EDGE15_discount_line_photo.jpg,EDGE15_discount_line,jpg (phone photo),invoice,de,proceed,success,,,Legitimate negative discount line. The extractor must keep the minus sign; subtotal already includes it.
+edge_cases/EDGE16_payment_reminder.pdf,EDGE16_payment_reminder,"pdf (digital, text layer)",reminder,de,reject,failure,Not an invoice (quote or payment reminder). Don't book it.,not_an_invoice,"Payment reminder (Zahlungserinnerung) for INV01, not a new invoice. Booking it creates a duplicate."
+edge_cases/EDGE16_payment_reminder_photo.jpg,EDGE16_payment_reminder,jpg (phone photo),reminder,de,reject,failure,Not an invoice (quote or payment reminder). Don't book it.,not_an_invoice,"Payment reminder (Zahlungserinnerung) for INV01, not a new invoice. Booking it creates a duplicate."
+edge_cases/EDGE17_rounding_per_line.pdf,EDGE17_rounding_per_line,"pdf (digital, text layer)",invoice,de,proceed,success,,,"VAT rounded per line (1,97 + 3,87 + 5,77 = 11,61) instead of on the total (61,05 x 19 % = 11,60). A 0,01 difference is normal and must NOT be flagged."
+edge_cases/EDGE17_rounding_per_line_photo.jpg,EDGE17_rounding_per_line,jpg (phone photo),invoice,de,proceed,success,,,"VAT rounded per line (1,97 + 3,87 + 5,77 = 11,61) instead of on the total (61,05 x 19 % = 11,60). A 0,01 difference is normal and must NOT be flagged."
+edge_cases/EDGE18_bank_details_changed.pdf,EDGE18_bank_details_changed,"pdf (digital, text layer)",invoice,de,reject,failure,Bank details differ from the vendor's known IBAN (possible fraud). Block it and verify with the vendor by phone.,iban_changed_vs_known_vendor,"Looks like Kestrel (INV01) but the IBAN is now Lithuanian and the email domain differs. Classic business-email-compromise pattern. The IBAN checksum is valid, so only a vendor-master check catches it."
+edge_cases/EDGE18_bank_details_changed_photo.jpg,EDGE18_bank_details_changed,jpg (phone photo),invoice,de,reject,failure,Bank details differ from the vendor's known IBAN (possible fraud). Block it and verify with the vendor by phone.,iban_changed_vs_known_vendor,"Looks like Kestrel (INV01) but the IBAN is now Lithuanian and the email domain differs. Classic business-email-compromise pattern. The IBAN checksum is valid, so only a vendor-master check catches it."
+edge_cases/EDGE06_original_INV01.pdf,INV01,"pdf (digital, text layer)",invoice,de,proceed,success,,,original that EDGE06 duplicates; process together with EDGE06
+pdf_scanned/INV12_scanned_gray_skewed.pdf,INV12,"pdf (scanned image, no text layer)",invoice,de,proceed,success,,,"grey, 1.6° skew"
+pdf_scanned/INV13_scanned_color.pdf,INV13,"pdf (scanned image, no text layer)",invoice,hr,proceed,success,,,colour scan
+pdf_scanned/INV14_scanned_75dpi.pdf,INV14,"pdf (scanned image, no text layer)",invoice,sr,proceed,success,,,very low resolution (~75 dpi)
+pdf_scanned/INV15_scanned_upside_down.pdf,INV15,"pdf (scanned image, no text layer)",invoice,es,proceed,success,,,page fed upside down (rotated 180°)
+pdf_scanned/INV21_scanned_3_pages.pdf,INV21,"pdf (scanned image, no text layer)",invoice,bs,proceed,success,,,"3 pages, totals only on the last page"
+pdf_scanned/INV17_phone_photo_in_pdf.pdf,INV17,pdf (phone photo embedded),invoice,en_IE,proceed,success,,,
+pdf_scanned/INV18_scanned_received_stamp.pdf,INV18,"pdf (scanned image, no text layer)",invoice,en_CA,proceed,success,,,blue RECEIVED stamp with a different date; it is not the invoice date
+pdf_scanned/INV19_scanned_handwritten_note.pdf,INV19,"pdf (scanned image, no text layer)",invoice,sv,proceed,success,,,handwritten approval note in the margin
+pdf_scanned/INV20_scanned_fax_1bit.pdf,INV20,"pdf (scanned image, no text layer)",invoice,de,proceed,success,,,"black & white 1-bit, fax-like"
+pdf_scanned/BATCH_INV02_INV05_two_invoices.pdf,INV02;INV05,"pdf (scanned image, no text layer)",invoice,bs,proceed,success,Contains 2 invoices; split them and process each one.,,"TWO different invoices in one scan: page 1 = INV02, page 2 = INV05. Must be split."
+images/INV12_clean_150dpi.png,INV12,png (clean render),invoice,de,proceed,success,,,
+images/INV13_scan_export.jpg,INV13,jpg (clean render),invoice,hr,proceed,success,,,
+images/INV14_clean.webp,INV14,webp,invoice,sr,proceed,success,,,
+images/INV15_300dpi.png,INV15,png (300 dpi),invoice,es,proceed,success,,,"large, 2480 px wide"
+images/INV16_color_lzw.tiff,INV16,"tiff (colour, LZW)",invoice,pl,proceed,success,,,
+images/INV17_96dpi.bmp,INV17,bmp,invoice,en_IE,proceed,success,,,"uncompressed bitmap, 96 dpi"
+images/INV18_grayscale_96dpi.png,INV18,"png (grayscale, 96 dpi)",invoice,en_CA,proceed,success,,,"small text, borderline legible"
+images/INV19_screenshot_pdf_viewer.png,INV19,png (screenshot),invoice,sv,proceed,success,,,invoice inside a PDF-viewer window with toolbar and thumbnail sidebar
+images/INV20_clean.jpg,INV20,jpg (clean render),invoice,de,proceed,success,,,
+images/INV21_multipage.tiff,INV21,"tiff (multi-page, grayscale)",invoice,bs,proceed,success,,,3 pages
+photos/INV12_good_photo.jpg,INV12,jpg (phone photo),invoice,de,proceed,success,,,decent phone photo
+photos/INV13_extreme_angle.jpg,INV13,jpg (phone photo),invoice,hr,proceed,success,,,shot from a steep angle
+photos/INV14_flash_glare_dark.jpg,INV14,jpg (phone photo),invoice,sr,proceed,success,,,"dark room, flash hot-spot in the middle"
+photos/INV15_upside_down.jpg,INV15,jpg (phone photo),invoice,es,proceed,success,,,photo is upside down
+photos/INV16_folded_crease.jpg,INV16,jpg (phone photo),invoice,pl,proceed,success,,,page was folded; crease shadow
+photos/INV17_unreadable_blur.jpg,INV17,jpg (phone photo),invoice,en_IE,reject,failure,Unreadable. Ask for a retake instead of guessing.,,"too blurry to read; the right answer is to reject it or ask for a retake, not to guess"
+photos/INV18_cropped_left_edge.jpg,INV18,jpg (phone photo),invoice,en_CA,reject,failure,"Left third missing (buyer, line descriptions). Ask for a retake.",,left third of the page is outside the frame: buyer block and descriptions cut
+photos/INV20_coffee_stain.jpg,INV20,jpg (phone photo),invoice,de,proceed,success,,,coffee ring over the totals
+photos/INV21_last_page_only.jpg,INV21,jpg (phone photo),invoice,bs,reject,failure,"Only page 3 of 3: no invoice number, date or line items. Ask for the full invoice.",,"only the LAST page of a 3-page invoice: totals and bank details, no header, number or line items"
+photos/INV19_iphone.heic,INV19,heic (iPhone photo),invoice,sv,proceed,success,,,
+office/INV12_AT.docx,INV12,docx,invoice,de,proceed,success,,,
+office/INV15_ES.docx,INV15,docx,invoice,es,proceed,success,,,
+office/INV17_IE.docx,INV17,docx,invoice,en_IE,proceed,success,,,
+office/INV20_DE.docx,INV20,docx,invoice,de,proceed,success,,,"Kleinunternehmer, no VAT"
+office/INV13_HR.xlsx,INV13,xlsx,invoice,hr,proceed,success,,,plain values
+office/INV16_PL_with_formulas.xlsx,INV16,xlsx,invoice,pl,proceed,success,,,formulas with no cached values
+office/INV18_CA.xlsx,INV18,xlsx,invoice,en_CA,proceed,success,,,plain values
+office/INV14_RS_export_comma.csv,INV14,csv,invoice,sr,proceed,success,,,"comma-separated, decimal point, ISO dates"
+office/INV19_SE_export.csv,INV19,csv,invoice,sv,proceed,success,,,"semicolon-separated, decimal comma"
+office/INV21_BA_export.tsv,INV21,tsv,invoice,bs,proceed,success,,,"tab-separated, 60 rows"
+text/INV12_AT_invoice.html,INV12,html,invoice,de,proceed,success,,,
+text/INV13_HR_invoice.txt,INV13,txt,invoice,hr,proceed,success,,,
+text/INV14_RS_invoice.md,INV14,markdown,invoice,sr,proceed,success,,,
+text/INV15_ES_billing_api.json,INV15,json,invoice,es,proceed,success,,,money in cents
+text/INV16_PL_invoice.html,INV16,html,invoice,pl,proceed,success,,,two VAT rates (23 % and 5 %)
+text/INV17_IE_invoice.txt,INV17,txt,invoice,en_IE,proceed,success,,,
+text/INV18_CA_billing_api.json,INV18,json,invoice,en_CA,proceed,success,,,"no IBAN, EFT details"
+text/INV19_SE_invoice.html,INV19,html,invoice,sv,proceed,success,,,
+text/INV20_DE_invoice.md,INV20,markdown,invoice,de,proceed,success,,,
+text/INV21_BA_ocr_output_noisy.txt,INV21,txt (raw OCR output),invoice,bs,proceed,success,,,"OCR-style errors: 0→O, 1→l, m→rn, dropped diacritics and spaces, stray marks"
+xml/INV12_peppol_ubl.xml,INV12,xml,invoice,de,proceed,success,,,"Peppol BIS 3 (UBL 2.1), Austria"
+xml/INV13_peppol_ubl.xml,INV13,xml,invoice,hr,proceed,success,,,"UBL 2.1, Croatia"
+xml/INV14_ubl.xml,INV14,xml,invoice,sr,proceed,success,,,"UBL 2.1, Serbia (RSD)"
+xml/INV15_ubl.xml,INV15,xml,invoice,es,proceed,success,,,"UBL 2.1, Spain"
+xml/INV16_cii.xml,INV16,xml,invoice,pl,proceed,success,,,"UN/CEFACT CII, Poland, 23 % + 5 %"
+xml/INV17_peppol_ubl.xml,INV17,xml,invoice,en_IE,proceed,success,,,"Peppol BIS 3, Ireland"
+xml/INV19_peppol_ubl.xml,INV19,xml,invoice,sv,proceed,success,,,"Peppol BIS 3, Sweden (SEK)"
+xml/INV20_xrechnung_ubl.xml,INV20,xml,invoice,de,proceed,success,,,"XRechnung, VAT category E (Kleinunternehmer)"
+xml/INV20_zugferd_cii.xml,INV20,xml,invoice,de,proceed,success,,,"ZUGFeRD CII, VAT category E"
+xml/INV21_ubl.xml,INV21,xml,invoice,bs,proceed,success,,,"UBL 2.1, 60 lines"
+email/INV12_AT_invoice_email.eml,INV12,eml (email + pdf attachment),invoice,de,proceed,success,,,mentions early-payment discount
+email/INV13_HR_html_body_no_attachment.eml,INV13,"eml (invoice in HTML body, no attachment)",invoice,hr,proceed,success,,,
+email/INV14_RS_plaintext_inline.eml,INV14,eml (invoice inline in plain-text body),invoice,sr,proceed,success,,,
+email/INV15_ES_pdf_and_xml.eml,INV15,eml (pdf + xml attachments),invoice,es,proceed,success,,,same invoice twice: PDF and UBL
+email/INV16_PL_phone_photo_attachment.eml,INV16,eml (phone photo attachment),invoice,pl,proceed,success,,,"internal email; sender is the buyer's employee, not the vendor"
+email/INV17_INV18_two_invoices_one_email.eml,INV17;INV18,eml (2 pdf attachments),invoice,en_IE,proceed,success,Contains 2 invoices; split them and process each one.,,two different invoices in one email; extract both
+email/INV19_SE_reply_chain.eml,INV19,eml (reply chain + pdf),invoice,sv,proceed,success,,,quoted earlier messages in body
+email/INV20_DE_zip_attachment.eml,INV20,eml (zip containing pdf),invoice,de,proceed,success,,,
+email/INV21_BA_scanned_pdf_attachment.eml,INV21,eml (scanned pdf attachment),invoice,bs,proceed,success,,,3-page image-only PDF
+email/EDGE18_bank_change_notice.eml,EDGE18_bank_details_changed,eml (email + pdf attachment),invoice,de,reject,failure,Bank details differ from the vendor's known IBAN (possible fraud). Block it and verify with the vendor by phone.,iban_changed_vs_known_vendor,"business-email-compromise pattern: new foreign IBAN, lookalike domain, urgency, different Reply-To"

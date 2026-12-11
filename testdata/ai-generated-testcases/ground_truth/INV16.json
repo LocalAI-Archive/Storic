@@ -1,0 +1,90 @@
+{
+  "id": "INV16",
+  "document_type": "invoice",
+  "language": "pl",
+  "invoice_no": "FV/2026/11/0347",
+  "date": "2026-11-19",
+  "due_date": "2026-12-03",
+  "currency": "PLN",
+  "vendor": {
+    "name": "Drukarnia Pod Lipami Sp. z o.o.",
+    "address": "ul. Długa 47, 31-150 Kraków",
+    "country": "PL",
+    "vat_id": "PL6762194837",
+    "email": "faktury@podlipami.example",
+    "phone": "+48 12 555 80 31"
+  },
+  "buyer": {
+    "name": "Fundacja Zielony Rynek",
+    "address": "ul. Krakowska 9, 31-062 Kraków",
+    "country": "PL",
+    "vat_id": "PL6793018274"
+  },
+  "subtotal": 20770.0,
+  "tax": 3139.1,
+  "total": 23909.1,
+  "tax_breakdown": [
+    {
+      "rate": 23.0,
+      "base": 11670.0,
+      "amount": 2684.1
+    },
+    {
+      "rate": 5.0,
+      "base": 9100.0,
+      "amount": 455.0
+    }
+  ],
+  "iban": "PL53109024021234567890123456",
+  "bic": "PDLPPLPK",
+  "iban_checksum_valid": true,
+  "reference": "ZR/2026/09",
+  "line_items": [
+    {
+      "description": "Ulotki A5, 4+4, kreda 170 g",
+      "quantity": 5000.0,
+      "unit": "szt",
+      "unit_price": 0.21,
+      "tax_rate": 23.0,
+      "amount": 1050.0
+    },
+    {
+      "description": "Plakaty B2, 4+0, papier 150 g",
+      "quantity": 300.0,
+      "unit": "szt",
+      "unit_price": 3.4,
+      "tax_rate": 23.0,
+      "amount": 1020.0
+    },
+    {
+      "description": "Katalog 48 str. A4, oprawa zeszytowa",
+      "quantity": 800.0,
+      "unit": "szt",
+      "unit_price": 9.75,
+      "tax_rate": 23.0,
+      "amount": 7800.0
+    },
+    {
+      "description": "Książka „Zielone miasto”, 160 str. (ISBN)",
+      "quantity": 500.0,
+      "unit": "szt",
+      "unit_price": 18.2,
+      "tax_rate": 5.0,
+      "amount": 9100.0
+    },
+    {
+      "description": "Projekt graficzny i skład",
+      "quantity": 1.0,
+      "unit": "usł",
+      "unit_price": 1800.0,
+      "tax_rate": 23.0,
+      "amount": 1800.0
+    }
+  ],
+  "prices_include_tax": false,
+  "expected_decision": "proceed",
+  "expected_success": true,
+  "decision_reason": "",
+  "expected_flags": [],
+  "notes": ""
+}

@@ -1,0 +1,85 @@
+{
+  "id": "INV13",
+  "document_type": "invoice",
+  "language": "hr",
+  "invoice_no": "1-2026-0418",
+  "date": "2026-10-21",
+  "due_date": "2026-11-05",
+  "currency": "EUR",
+  "vendor": {
+    "name": "Jadran Solar d.o.o.",
+    "address": "Put Brodarice 14, 21000 Split",
+    "country": "HR",
+    "vat_id": "HR48291736054",
+    "email": "racuni@jadransolar.example",
+    "phone": "+385 21 555 610"
+  },
+  "buyer": {
+    "name": "Apartmani Lavanda j.d.o.o.",
+    "address": "Ulica Petra Hektorovića 5, 21450 Hvar",
+    "country": "HR",
+    "vat_id": "HR19283746501"
+  },
+  "subtotal": 8737.0,
+  "tax": 2184.25,
+  "total": 10921.25,
+  "tax_breakdown": [
+    {
+      "rate": 25.0,
+      "base": 8737.0,
+      "amount": 2184.25
+    }
+  ],
+  "iban": "HR0423400091110847261",
+  "bic": "JDRSHR2X",
+  "iban_checksum_valid": true,
+  "reference": "Ponuda P-26-311",
+  "line_items": [
+    {
+      "description": "Fotonaponski panel 430 W monokristalni",
+      "quantity": 16.0,
+      "unit": "kom",
+      "unit_price": 142.0,
+      "tax_rate": 25.0,
+      "amount": 2272.0
+    },
+    {
+      "description": "Hibridni izmjenjivač 6 kW",
+      "quantity": 1.0,
+      "unit": "kom",
+      "unit_price": 1385.0,
+      "tax_rate": 25.0,
+      "amount": 1385.0
+    },
+    {
+      "description": "Baterija LiFePO4 10 kWh",
+      "quantity": 1.0,
+      "unit": "kom",
+      "unit_price": 3290.0,
+      "tax_rate": 25.0,
+      "amount": 3290.0
+    },
+    {
+      "description": "Nosiva konstrukcija za kosi krov",
+      "quantity": 1.0,
+      "unit": "kpl",
+      "unit_price": 640.0,
+      "tax_rate": 25.0,
+      "amount": 640.0
+    },
+    {
+      "description": "Montaža i puštanje u rad",
+      "quantity": 1.0,
+      "unit": "kpl",
+      "unit_price": 1150.0,
+      "tax_rate": 25.0,
+      "amount": 1150.0
+    }
+  ],
+  "prices_include_tax": false,
+  "expected_decision": "proceed",
+  "expected_success": true,
+  "decision_reason": "",
+  "expected_flags": [],
+  "notes": ""
+}

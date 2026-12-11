@@ -1,0 +1,93 @@
+{
+  "id": "EDGE15_discount_line",
+  "document_type": "invoice",
+  "language": "de",
+  "invoice_no": "2026/1204",
+  "date": "2026-11-09",
+  "due_date": "2026-11-23",
+  "currency": "EUR",
+  "vendor": {
+    "name": "Tischlerei Bergquell GmbH",
+    "address": "Zieglergasse 61, 1070 Wien",
+    "country": "AT",
+    "vat_id": "ATU68291734",
+    "email": "office@bergquell-tischlerei.example",
+    "phone": "+43 1 555 38 20"
+  },
+  "buyer": {
+    "name": "Kaffeehaus Lindengrün KG",
+    "address": "Neubaugasse 12, 1070 Wien",
+    "country": "AT",
+    "vat_id": "ATU71928364"
+  },
+  "subtotal": 12072.6,
+  "tax": 2414.52,
+  "total": 14487.12,
+  "tax_breakdown": [
+    {
+      "rate": 20.0,
+      "base": 12072.6,
+      "amount": 2414.52
+    }
+  ],
+  "iban": "AT932011182715849300",
+  "bic": "BRGQATWW",
+  "iban_checksum_valid": true,
+  "reference": "Auftrag A-26-077",
+  "line_items": [
+    {
+      "description": "Theke Eiche massiv, geölt, 4,2 m",
+      "quantity": 1.0,
+      "unit": "Stk",
+      "unit_price": 6840.0,
+      "tax_rate": 20.0,
+      "amount": 6840.0
+    },
+    {
+      "description": "Wandregale Eiche 180 x 30 cm",
+      "quantity": 6.0,
+      "unit": "Stk",
+      "unit_price": 312.0,
+      "tax_rate": 20.0,
+      "amount": 1872.0
+    },
+    {
+      "description": "Sitzbank gepolstert, Stoff nach Wahl",
+      "quantity": 3.0,
+      "unit": "Stk",
+      "unit_price": 1190.0,
+      "tax_rate": 20.0,
+      "amount": 3570.0
+    },
+    {
+      "description": "Montage vor Ort (2 Tischler)",
+      "quantity": 14.0,
+      "unit": "Std",
+      "unit_price": 68.0,
+      "tax_rate": 20.0,
+      "amount": 952.0
+    },
+    {
+      "description": "Anfahrt und Entsorgung Altmöbel",
+      "quantity": 1.0,
+      "unit": "pauschal",
+      "unit_price": 180.0,
+      "tax_rate": 20.0,
+      "amount": 180.0
+    },
+    {
+      "description": "Rabatt 10 % Stammkunde",
+      "quantity": 1.0,
+      "unit": "",
+      "unit_price": -1341.4,
+      "tax_rate": 20.0,
+      "amount": -1341.4
+    }
+  ],
+  "prices_include_tax": false,
+  "expected_decision": "proceed",
+  "expected_success": true,
+  "decision_reason": "",
+  "expected_flags": [],
+  "notes": "Legitimate negative discount line. The extractor must keep the minus sign; subtotal already includes it."
+}

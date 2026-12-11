@@ -1,0 +1,81 @@
+{
+  "id": "INV18",
+  "document_type": "invoice",
+  "language": "en_CA",
+  "invoice_no": "LL-2026-0219",
+  "date": "2026-11-06",
+  "due_date": "2026-12-06",
+  "currency": "CAD",
+  "vendor": {
+    "name": "Lakeshore Lingua Inc.",
+    "address": "200 Front Street West, Suite 1410, Toronto, ON M5V 3K2",
+    "country": "CA",
+    "vat_id": "GST/HST 784512963 RT0001",
+    "email": "billing@lakeshorelingua.example",
+    "phone": "(416) 555-0144"
+  },
+  "buyer": {
+    "name": "Harbourfront Medical Imaging Ltd.",
+    "address": "88 Queens Quay West, Toronto, ON M5J 0B8",
+    "country": "CA",
+    "vat_id": "GST/HST 812734659 RT0001"
+  },
+  "subtotal": 5499.0,
+  "tax": 714.87,
+  "total": 6213.87,
+  "tax_breakdown": [
+    {
+      "rate": 13.0,
+      "base": 5499.0,
+      "amount": 714.87
+    }
+  ],
+  "iban": null,
+  "bic": null,
+  "iban_checksum_valid": null,
+  "reference": "PO HMI-7781",
+  "line_items": [
+    {
+      "description": "Translation EN→FR, patient consent forms (words)",
+      "quantity": 12400.0,
+      "unit": "word",
+      "unit_price": 0.24,
+      "tax_rate": 13.0,
+      "amount": 2976.0
+    },
+    {
+      "description": "Translation EN→ES, patient leaflets (words)",
+      "quantity": 8650.0,
+      "unit": "word",
+      "unit_price": 0.22,
+      "tax_rate": 13.0,
+      "amount": 1903.0
+    },
+    {
+      "description": "Certified translation stamp",
+      "quantity": 6.0,
+      "unit": "doc",
+      "unit_price": 45.0,
+      "tax_rate": 13.0,
+      "amount": 270.0
+    },
+    {
+      "description": "Rush fee (48 h turnaround)",
+      "quantity": 1.0,
+      "unit": "flat",
+      "unit_price": 350.0,
+      "tax_rate": 13.0,
+      "amount": 350.0
+    }
+  ],
+  "prices_include_tax": false,
+  "expected_decision": "proceed",
+  "expected_success": true,
+  "decision_reason": "",
+  "expected_flags": [],
+  "notes": "",
+  "bank_details": [
+    "Bank transfer (EFT): Institution 003 · Transit 04712 · Account 1093847",
+    "Interac e-Transfer: payments@lakeshorelingua.example"
+  ]
+}

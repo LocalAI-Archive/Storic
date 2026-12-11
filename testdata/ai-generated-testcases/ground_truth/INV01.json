@@ -1,0 +1,85 @@
+{
+  "id": "INV01",
+  "document_type": "invoice",
+  "language": "de",
+  "invoice_no": "RE-2026-04718",
+  "date": "2026-11-03",
+  "due_date": "2026-12-03",
+  "currency": "EUR",
+  "vendor": {
+    "name": "Kestrel Bürobedarf GmbH",
+    "address": "Lindenstraße 42, 10969 Berlin",
+    "country": "DE",
+    "vat_id": "DE298374615",
+    "email": "rechnung@kestrel-buero.example",
+    "phone": "+49 30 5550 1234"
+  },
+  "buyer": {
+    "name": "Tannhäuser Architekten PartG",
+    "address": "Am Kupfergraben 6, 10117 Berlin",
+    "country": "DE",
+    "vat_id": "DE314927580"
+  },
+  "subtotal": 1185.15,
+  "tax": 225.18,
+  "total": 1410.33,
+  "tax_breakdown": [
+    {
+      "rate": 19.0,
+      "base": 1185.15,
+      "amount": 225.18
+    }
+  ],
+  "iban": "DE96100700240526381900",
+  "bic": "KSTLDEB1XXX",
+  "iban_checksum_valid": true,
+  "reference": "Bestellung 2026-118",
+  "line_items": [
+    {
+      "description": "Kopierpapier A4, 80 g/m², 500 Blatt",
+      "quantity": 40.0,
+      "unit": "Pck",
+      "unit_price": 4.95,
+      "tax_rate": 19.0,
+      "amount": 198.0
+    },
+    {
+      "description": "Ordner breit, 8 cm, blau",
+      "quantity": 25.0,
+      "unit": "Stk",
+      "unit_price": 2.79,
+      "tax_rate": 19.0,
+      "amount": 69.75
+    },
+    {
+      "description": "Gelschreiber schwarz, 0,5 mm (10er)",
+      "quantity": 6.0,
+      "unit": "Pck",
+      "unit_price": 12.4,
+      "tax_rate": 19.0,
+      "amount": 74.4
+    },
+    {
+      "description": "Bürostuhl ErgoFlex Pro",
+      "quantity": 2.0,
+      "unit": "Stk",
+      "unit_price": 389.0,
+      "tax_rate": 19.0,
+      "amount": 778.0
+    },
+    {
+      "description": "Lieferung & Montage",
+      "quantity": 1.0,
+      "unit": "pauschal",
+      "unit_price": 65.0,
+      "tax_rate": 19.0,
+      "amount": 65.0
+    }
+  ],
+  "prices_include_tax": false,
+  "expected_decision": "proceed",
+  "expected_success": true,
+  "decision_reason": "",
+  "expected_flags": [],
+  "notes": ""
+}

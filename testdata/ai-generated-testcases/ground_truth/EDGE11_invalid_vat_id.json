@@ -1,0 +1,105 @@
+{
+  "id": "EDGE11_invalid_vat_id",
+  "document_type": "invoice",
+  "language": "en_NL",
+  "invoice_no": "VG-26-15602",
+  "date": "2026-11-25",
+  "due_date": "2026-12-09",
+  "currency": "EUR",
+  "vendor": {
+    "name": "Veldhuis Groothandel B.V.",
+    "address": "Keizersgracht 311, 1016 EE Amsterdam",
+    "country": "NL",
+    "vat_id": "NL85937201B1",
+    "email": "facturen@veldhuis.example",
+    "phone": "+31 20 555 4471"
+  },
+  "buyer": {
+    "name": "De Groene Fiets Café",
+    "address": "Westerstraat 98, 1015 MN Amsterdam",
+    "country": "NL",
+    "vat_id": "NL004182736B01"
+  },
+  "subtotal": 961.6,
+  "tax": 108.69,
+  "total": 1070.29,
+  "tax_breakdown": [
+    {
+      "rate": 21.0,
+      "base": 205.5,
+      "amount": 43.16
+    },
+    {
+      "rate": 9.0,
+      "base": 728.1,
+      "amount": 65.53
+    },
+    {
+      "rate": 0.0,
+      "base": 28.0,
+      "amount": 0.0
+    }
+  ],
+  "iban": "NL54VLDH0417263589",
+  "bic": "VLDHNL2A",
+  "iban_checksum_valid": true,
+  "reference": "Order 4471-WS",
+  "line_items": [
+    {
+      "description": "Espresso beans, house blend 1 kg",
+      "quantity": 24.0,
+      "unit": "kg",
+      "unit_price": 18.9,
+      "tax_rate": 9.0,
+      "amount": 453.6
+    },
+    {
+      "description": "Oat milk barista 1 L (case of 6)",
+      "quantity": 10.0,
+      "unit": "case",
+      "unit_price": 14.4,
+      "tax_rate": 9.0,
+      "amount": 144.0
+    },
+    {
+      "description": "Stroopwafels, catering box 48 pcs",
+      "quantity": 6.0,
+      "unit": "box",
+      "unit_price": 21.75,
+      "tax_rate": 9.0,
+      "amount": 130.5
+    },
+    {
+      "description": "Paper cups 8 oz, 1000 pcs",
+      "quantity": 4.0,
+      "unit": "box",
+      "unit_price": 39.0,
+      "tax_rate": 21.0,
+      "amount": 156.0
+    },
+    {
+      "description": "Cleaning tablets for espresso machine",
+      "quantity": 3.0,
+      "unit": "tube",
+      "unit_price": 16.5,
+      "tax_rate": 21.0,
+      "amount": 49.5
+    },
+    {
+      "description": "Deposit returnable crates",
+      "quantity": 8.0,
+      "unit": "crate",
+      "unit_price": 3.5,
+      "tax_rate": 0.0,
+      "amount": 28.0
+    }
+  ],
+  "prices_include_tax": false,
+  "expected_decision": "review",
+  "expected_success": false,
+  "decision_reason": "Seller VAT ID is malformed.",
+  "expected_flags": [
+    "invalid_vat_id"
+  ],
+  "notes": "Seller VAT ID NL85937201B1 is malformed (Dutch format is NL + 9 digits + B + 2 digits)."
+}

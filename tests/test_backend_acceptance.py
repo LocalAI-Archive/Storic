@@ -161,7 +161,7 @@ def test_preview_confirmation_and_stream(client, confidence):
 ])
 def test_quality(client, fields, missing, math_ok, status):
     local_ai.chat_json.return_value = (ANALYSIS | fields, META)
-    quality = result(upload(client, pdf("Test")))["quality"]
+    quality = result(upload(client, pdf("Shop 14.03.2025 119,00 EUR")))["quality"]
     assert quality["missing_fields"] == missing
     assert quality["image_checks"] is None and quality["math_ok"] is math_ok
     assert quality["status"] == status
@@ -329,7 +329,27 @@ def test_unknown_category_and_unsafe_suggestion(client):
     draft = result(upload(client, pdf("Uncategorized"), r"C:\private\test.pdf"))
     assert draft["original_filename"] == "test.pdf"
     assert draft["doc_type"] == "other" and draft["suggested_folder"] == "Other"
-    assert draft["suggested_filename"] == "Document.pdf"
+    assert draft["suggested_filename"] == "2025_03_14_Shop_Purchase.pdf"
+
+
+def test_second_upload_uses_its_own_normalized_fields(client):
+    local_ai.chat_json.return_value = (ANALYSIS, META)
+    first = result(upload(client, pdf("Purchase")))
+    result(confirm(client, first["upload_id"], first["suggested_filename"]))
+    local_ai.chat_json.return_value = (ANALYSIS | {
+        "date": "4.3.2026", "sender": "Müller & Partner", "doc_type": "letter",
+        "title": "Brief: Hauptinteressensgruppe", "suggested_filename": "wrong.pdf",
+    }, META)
+    second = result(upload(client, pdf("Hauptinteressensgruppe")))
+    assert second["suggested_filename"] == "2026_03_04_MüllerPartner_Hauptinteressensgruppe.pdf"
+
+
+def test_filename_uses_subject_and_omits_category(client):
+    local_ai.chat_json.return_value = (ANALYSIS | {
+        "short_slug": "Rechnung / Waschmaschine WQ7742", "sender": "Nordbogen Technik",
+    }, META)
+    draft = result(upload(client, pdf("Waschmaschine")))
+    assert draft["suggested_filename"] == "2025_03_14_NordbogenTechnik_WaschmaschineWQ7742.pdf"
 
 
 @pytest.mark.parametrize(("raw_date", "expected"), [
@@ -416,3 +436,108 @@ def test_stale_inbox_cleanup_preserves_fresh_and_filed(client):
     [doc] = result(client.get("/api/documents"))["documents"]
     assert doc["document_id"] == filed["document_id"]
     assert result(confirm(client, filed_id, "kept.pdf", "Invoices")) == filed
+
+@pytest.mark.parametrize(("total", "expected"), [(1234.56, True), (234.56, False)])
+def test_pdf_evidence_overrides_high_model_certainty(client, total, expected):
+    local_ai.chat_json.return_value = (ANALYSIS | {"confidence": 0.98, "amount": total}, META)
+    quality = result(upload(client, pdf("Shop 14.03.2025 Total 1.234,56 EUR")))["quality"]
+    assert quality["field_matches"] == dict(sender=True, date=True, amount=expected, currency=True)
+    assert quality["status"] == ("green" if expected else "yellow")
+    if not expected:
+        assert "amount" in quality["message"]
+
+
+def test_follow_up_only_uses_cited_document_and_fresh_pages(client, archive):
+    local_ai.chat_json.side_effect = [({"follow_up": True, "keywords": ["unmatched"]}, META),
+                                     (ANSWER, META)]
+    body = {"question": "What model was it?", "previous_question": "Find my washer",
+            "previous_document_ids": [archive["document_id"]]}
+    reply = result(client.post("/api/ask", json=body))
+    assert [s["document_id"] for s in reply["sources"]] == body["previous_document_ids"]
+    prompt = json.loads(local_ai.chat_json.call_args.args[1])
+    assert prompt["previous_question"] == body["previous_question"]
+    assert [p["filename"] for p in prompt["passages"]] == ["first.pdf"]
+
+
+def test_new_topic_ignores_previous_document(client, archive):
+    local_ai.chat_json.side_effect = [({"follow_up": False, "keywords": ["Mietvertrag"]}, META),
+                                     (ANSWER, META)]
+    body = {"question": "Find the lease", "previous_question": "Washer?",
+            "previous_document_ids": [archive["document_id"]]}
+    reply = result(client.post("/api/ask", json=body))
+    assert reply["sources"][0]["filename"] == "lease.pdf"
+    assert "previous_question" not in json.loads(local_ai.chat_json.call_args.args[1])
+
+
+def test_explicit_document_respects_filters_and_context_limit(client, archive):
+    local_ai.chat_json.return_value = ({"keywords": ["Waschmaschine"], "explicit_folder": "Contracts"}, META)
+    body = {"question": "Only in Contracts", "document_id": archive["document_id"]}
+    assert not result(client.post("/api/ask", json=body))["sources"]
+    assert client.post("/api/ask", json=body | {"previous_question": "x"*601}).status_code == 422
+
+
+def test_analysis_includes_contrasting_few_shot_examples(client):
+    result(upload(client, pdf("Unrelated purchase")))
+    system, text = local_ai.chat_json.call_args.args
+    assert '"suggested_folder":"Invoices"' in system
+    assert '"suggested_folder":"Contracts"' in system
+    assert "Nordlicht Mobil" not in text
+    assert local_ai.chat_json.call_count == 1
+
+
+def test_review_correction_used_once_only_for_matching_uploads(client):
+    key = preview(client, "Shop Rechnung Internet PRIVATE-OLD-DETAIL", short_slug="Internet",
+                  suggested_folder="Contracts")
+    result(confirm(client, key, "2025_03_14_Shop_Breitband.pdf", "Invoices"))
+    local_ai.chat_json.reset_mock()
+    result(upload(client, pdf("Shop Rechnung Internet March")))
+    assert local_ai.chat_json.call_count == 1
+    prompt = local_ai.chat_json.call_args.args[1]
+    assert "PRIVATE-OLD-DETAIL" not in prompt
+    assert json.loads(prompt)["local_example"] == {
+        "sender": "shop", "kind": "invoice", "subject": "Internet",
+        "short_slug": "Breitband", "suggested_folder": "Invoices"}
+    for other in ("Shop Internetvertrag", "OtherShop Rechnung Internet", "Shop Rechnung Furniture"):
+        result(upload(client, pdf(other)))
+        assert "local_example" not in local_ai.chat_json.call_args.args[1]
+
+
+def test_filed_edit_updates_index_original_and_local_example(client):
+    data = pdf("Shop Rechnung Internet 14.03.2025 119 EUR")
+    local_ai.chat_json.return_value = (ANALYSIS | {"short_slug": "Internet"}, META)
+    draft = result(upload(client, data))
+    filed = result(confirm(client, draft["upload_id"], draft["suggested_filename"]))
+    url = "/api/documents/" + filed["document_id"]
+    assert client.options(url, headers={"Access-Control-Request-Method": "PATCH"}).status_code == 200
+    edit = {"filename": "2025_03_14_Shop_Breitband.pdf", "folder": "Bank"}
+    updated = result(client.patch(url, json=edit))
+    assert updated["document_id"] == filed["document_id"]
+    assert updated["sha256"] == filed["sha256"]
+    assert not (config.ARCHIVE_DIR / "Invoices" / filed["filename"]).exists()
+    assert client.get(updated["file_url"]).content == data
+    assert result(client.patch(url, json=edit)) == updated
+    assert db.search("Breitband", {"explicit_folder": "Bank"})[0].filename == edit["filename"]
+    assert db.filing_example("Shop Rechnung Internet")["short_slug"] == "Breitband"
+    result(client.patch(url, json={"filename": filed["filename"], "folder": filed["folder"]}))
+    assert db.filing_example("Shop Rechnung Internet") is None
+
+
+def test_edit_failure_keeps_original_and_does_not_learn(client):
+    key = preview(client, "Shop Rechnung Internet", short_slug="Internet")
+    filed = result(confirm(client, key, "2025_03_14_Shop_Internet.pdf"))
+    url = "/api/documents/" + filed["document_id"]
+    for name in ("../escape.pdf", "unsafe.xml"):
+        error(client.patch(url, json={"filename": name, "folder": "Other"}), "invalid_input")
+    with index() as conn:
+        conn.execute("DROP TABLE pages_fts")
+    error(client.patch(url, json={"filename": "Edited.pdf", "folder": "Bank"}), "file_error")
+    assert client.get(url + "/file").status_code == 200
+    assert not (config.ARCHIVE_DIR / "Bank" / "Edited.pdf").exists()
+    assert db.filing_example("Shop Rechnung Internet") is None
+
+
+def test_automatic_collision_does_not_create_preference(client):
+    for _ in range(2):
+        key = preview(client, "Shop Rechnung Internet", short_slug="Internet")
+        result(confirm(client, key, "2025_03_14_Shop_Internet.pdf"))
+    assert db.filing_example("Shop Rechnung Internet") is None
