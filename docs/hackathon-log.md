@@ -25,3 +25,4 @@ Start logging event work at the organizer's build start on Fri 11 Dec 2026. Reco
 | 11 Dec 2026, 13:00 CET | Robin | Added 20 synthetic round-trip, security and quality tests. Linux pytest passed 99/99, including all 79 desktop regressions. Local CPU vision exceeded 120 seconds. | tests/test_raw_inputs.py |
 | 11 Dec 2026, 13:31 CET | Robin | Verified the current backend including 24-hour draft cleanup, model JSON parsing, timeouts, vision budgets and date/folder normalization. Linux passed 127 tests and a Uvicorn XML round trip. | backend/db.py, backend/local_ai.py, backend/services.py, tests/ |
 | 11 Dec 2026, 13:32 CET | Robin | Added a Windows backend setup and offline verification guide for Julius. PowerShell and live CUDA checks remain pending on Windows. | README.md, backend/README.md |
+| 11 Dec 2026, 13:33 CET | Robin | Updated the clone command to the canonical Storic GitHub URL reported during publication. | README.md |
