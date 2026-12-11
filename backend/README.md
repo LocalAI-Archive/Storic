@@ -2,6 +2,8 @@
 
 Desktop backend for the local archive. Run the offline suite from the repository root with `python -m pytest -v`.
 
+See the [Windows installation guide for Julius’s agent](../README.md#windows-11-backend-installation) for setup and end-to-end checks.
+
 - Develop on Linux with Python 3.12. **Windows 11 is the demo and compatibility target.** Use platform-independent filesystem operations, keep the archive path configurable, and verify the filing flow and local Lemonade on the actual Windows demo laptop.
 - One central module (e.g. `backend/local_ai.py`) is the **only** place with URL and model names; values come from `.env`.
 - Use local Lemonade for the demo. The desktop client accepts a loopback model endpoint, bypasses network proxies for it, and follows no redirects. A separately rehearsed local Ollama setup can serve as backup. Send `extra_body={"enable_thinking": False}` to Lemonade.
