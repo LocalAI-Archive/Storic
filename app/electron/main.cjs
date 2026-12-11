@@ -19,7 +19,12 @@ const FRONTEND_PORT = parsePort(process.env.FRONTEND_PORT, 5173);
 const BACKEND_PORT = parsePort(process.env.BACKEND_PORT, 8000);
 const FRONTEND_ORIGIN = `http://127.0.0.1:${FRONTEND_PORT}`;
 const BACKEND_ORIGIN = `http://127.0.0.1:${BACKEND_PORT}`;
-const ICON_PATH = path.join(__dirname, '..', 'public', 'logo-mark.png');
+const ICON_PATH = path.join(
+  __dirname,
+  '..',
+  'public',
+  process.platform === 'win32' ? 'logo-mark.ico' : 'logo-mark.png'
+);
 const IS_SMOKE_TEST = process.env.STORIC_SMOKE_TEST === '1';
 
 const DOC_FILE_RE = new RegExp(`^http://127\\.0\\.0\\.1:${BACKEND_PORT}/api/documents/[A-Za-z0-9_-]+/file(?:#.*)?$`);
