@@ -1,3 +1,4 @@
+import { PdfPreview } from './PdfPreview';
 import { useEffect } from 'react';
 import { shortSha } from '../lib/format';
 import { CloseIcon, ExternalLinkIcon, FileIcon, FolderIcon } from './Icons';
@@ -39,7 +40,7 @@ export function PdfViewerModal({ target, onClose }: PdfViewerModalProps) {
 
   if (!target) return null;
 
-  const iframeSrc = buildPdfSrc(target.url, target.page);
+  const previewUrl = buildPdfSrc(target.url, target.page);
 
   return (
     <div
@@ -77,7 +78,7 @@ export function PdfViewerModal({ target, onClose }: PdfViewerModalProps) {
 
           <div className="flex shrink-0 items-center gap-2">
             <a
-              href={iframeSrc}
+              href={previewUrl}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#F2F0EC]/25 px-3 py-1.5 text-[12.5px] font-semibold text-[#F2F0EC] transition-colors hover:bg-[#F2F0EC]/10"
@@ -96,13 +97,8 @@ export function PdfViewerModal({ target, onClose }: PdfViewerModalProps) {
           </div>
         </div>
 
-        <div className="relative flex-1 bg-[#18181B]">
-          <iframe
-            key={iframeSrc}
-            src={iframeSrc}
-            title={target.filename}
-            className="h-full w-full border-0"
-          />
+        <div className="min-h-0 flex-1">
+          <PdfPreview key={previewUrl} url={target.url} page={target.page} />
         </div>
       </div>
     </div>
