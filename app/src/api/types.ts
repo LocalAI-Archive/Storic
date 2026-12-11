@@ -57,6 +57,7 @@ export interface HealthStatus {
 }
 
 export interface DocumentQuality {
+  field_matches?: Record<string, boolean> | null;
   status: QualityStatus;
   image_checks: Record<string, unknown> | null;
   missing_fields: string[];

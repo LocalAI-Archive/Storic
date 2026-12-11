@@ -161,7 +161,7 @@ def test_preview_confirmation_and_stream(client, confidence):
 ])
 def test_quality(client, fields, missing, math_ok, status):
     local_ai.chat_json.return_value = (ANALYSIS | fields, META)
-    quality = result(upload(client, pdf("Test")))["quality"]
+    quality = result(upload(client, pdf("Shop 14.03.2025 119,00 EUR")))["quality"]
     assert quality["missing_fields"] == missing
     assert quality["image_checks"] is None and quality["math_ok"] is math_ok
     assert quality["status"] == status
@@ -436,3 +436,12 @@ def test_stale_inbox_cleanup_preserves_fresh_and_filed(client):
     [doc] = result(client.get("/api/documents"))["documents"]
     assert doc["document_id"] == filed["document_id"]
     assert result(confirm(client, filed_id, "kept.pdf", "Invoices")) == filed
+
+@pytest.mark.parametrize(("total", "expected"), [(1234.56, True), (234.56, False)])
+def test_pdf_evidence_overrides_high_model_certainty(client, total, expected):
+    local_ai.chat_json.return_value = (ANALYSIS | {"confidence": 0.98, "amount": total}, META)
+    quality = result(upload(client, pdf("Shop 14.03.2025 Total 1.234,56 EUR")))["quality"]
+    assert quality["field_matches"] == dict(sender=True, date=True, amount=expected, currency=True)
+    assert quality["status"] == ("green" if expected else "yellow")
+    if not expected:
+        assert "amount" in quality["message"]
