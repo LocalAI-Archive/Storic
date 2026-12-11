@@ -23,6 +23,7 @@ function parsePort(raw, fallback) {
 
 const FRONTEND_PORT = parsePort(process.env.FRONTEND_PORT, 5173);
 const FRONTEND_URL = `http://127.0.0.1:${FRONTEND_PORT}/`;
+const attachIfRunning = process.argv.includes('--attach-if-running');
 
 function isPortListening(port) {
   return new Promise((resolve) => {
@@ -57,7 +58,7 @@ async function waitForServer(url, timeoutMs) {
 }
 
 const alreadyRunning = await isPortListening(FRONTEND_PORT);
-if (alreadyRunning) {
+if (alreadyRunning && !attachIfRunning) {
   console.error(
     `Port 127.0.0.1:${FRONTEND_PORT} is already in use. Stop the existing Vite process before launching Storic desktop.`
   );
@@ -72,17 +73,7 @@ if (!electronExe || !fs.existsSync(electronExe)) {
   process.exit(1);
 }
 
-const viteBin = path.join(appDir, 'node_modules', 'vite', 'bin', 'vite.js');
-const viteProc = spawn(
-  process.execPath,
-  [viteBin, '--host', '127.0.0.1', '--port', String(FRONTEND_PORT), '--strictPort'],
-  {
-    cwd: appDir,
-    env: process.env,
-    stdio: 'inherit',
-  }
-);
-
+let viteProc = null;
 let electronProc = null;
 let exiting = false;
 
@@ -92,18 +83,32 @@ function cleanup() {
   if (electronProc && !electronProc.killed) {
     electronProc.kill();
   }
-  if (!viteProc.killed) {
+  if (viteProc && !viteProc.killed) {
     viteProc.kill();
   }
 }
 
-viteProc.once('exit', (code) => {
-  if (!exiting) {
-    console.error(`Vite exited unexpectedly with code ${code ?? 1}`);
-    cleanup();
-    process.exit(code ?? 1);
-  }
-});
+if (!alreadyRunning) {
+  const viteBin = path.join(appDir, 'node_modules', 'vite', 'bin', 'vite.js');
+  viteProc = spawn(
+    process.execPath,
+    [viteBin, '--host', '127.0.0.1', '--port', String(FRONTEND_PORT), '--strictPort'],
+    {
+      cwd: appDir,
+      env: process.env,
+      stdio: 'inherit',
+      windowsHide: true,
+    }
+  );
+
+  viteProc.once('exit', (code) => {
+    if (!exiting) {
+      console.error(`Vite exited unexpectedly with code ${code ?? 1}`);
+      cleanup();
+      process.exit(code ?? 1);
+    }
+  });
+}
 
 process.on('SIGINT', () => {
   cleanup();
@@ -115,7 +120,9 @@ process.on('SIGTERM', () => {
 });
 
 try {
-  await waitForServer(FRONTEND_URL, 15_000);
+  if (!alreadyRunning) {
+    await waitForServer(FRONTEND_URL, 15_000);
+  }
   electronProc = spawn(electronExe, ['.'], {
     cwd: appDir,
     env: process.env,
