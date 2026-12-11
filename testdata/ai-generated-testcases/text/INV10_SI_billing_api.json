@@ -1,0 +1,75 @@
+{
+  "object": "invoice",
+  "number": "2026-RC-0458",
+  "status": "open",
+  "created": 1795824000,
+  "due_date": "2026-12-28",
+  "currency": "eur",
+  "account": {
+    "name": "Gorska Elektronika d.o.o.",
+    "tax_id": "SI58219734",
+    "country": "SI"
+  },
+  "customer": {
+    "name": "Rheinwerk Automation GmbH",
+    "tax_id": "DE271839405",
+    "country": "DE",
+    "address": {
+      "line1": "Hafenweg 12",
+      "city": "50678 Köln"
+    }
+  },
+  "lines": [
+    {
+      "description": "PLC I/O module GE-8DI/8DO",
+      "quantity": 40.0,
+      "unit": "pcs",
+      "unit_amount": 6420,
+      "amount": 256800,
+      "tax_rates": [
+        0.0
+      ]
+    },
+    {
+      "description": "Industrial Ethernet switch 8-port, DIN rail",
+      "quantity": 6.0,
+      "unit": "pcs",
+      "unit_amount": 21200,
+      "amount": 127200,
+      "tax_rates": [
+        0.0
+      ]
+    },
+    {
+      "description": "Shielded cable M12, 5 m",
+      "quantity": 120.0,
+      "unit": "pcs",
+      "unit_amount": 985,
+      "amount": 118200,
+      "tax_rates": [
+        0.0
+      ]
+    },
+    {
+      "description": "Freight Ljubljana → Köln (DAP)",
+      "quantity": 1.0,
+      "unit": "lot",
+      "unit_amount": 18500,
+      "amount": 18500,
+      "tax_rates": [
+        0.0
+      ]
+    }
+  ],
+  "subtotal": 520700,
+  "tax": 0,
+  "total": 520700,
+  "amount_due": 520700,
+  "reverse_charge": true,
+  "payment_settings": {
+    "iban": "SI90561910000123438",
+    "bic": "GORSSI2X",
+    "other": null
+  },
+  "_note": "All money values are integer minor units (cents)."
+}

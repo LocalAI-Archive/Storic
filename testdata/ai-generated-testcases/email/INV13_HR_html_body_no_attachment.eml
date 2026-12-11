@@ -1,0 +1,81 @@
+From: Jadran Solar d.o.o. <racuni@jadransolar.example>
+To: ap@apartmani.example
+Subject: =?utf-8?q?Ra=C4=8Dun?= 1-2026-0418
+Date: Wed, 21 Oct 2026 14:05:00 +0000
+Message-ID: <inv13_hr_html_body_no_attachment@mail.example>
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+ boundary="===============3434761080576430277=="
+
+--===============3434761080576430277==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+Vaš račun je u HTML verziji ove poruke.
+
+--===============3434761080576430277==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<!DOCTYPE html>
+<html lang=3D"en"><head><meta charset=3D"utf-8"><title>RA=C4=8CUN 1-2026-0418=
+ =E2=80=93 Jadran Solar d.o.o.</title>
+<style>
+body{font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;background=
+:#f3f1ee;margin:0;padding:32px;color:#222}
+.card{max-width:760px;margin:auto;background:#fff;border-radius:10px;padding:=
+40px;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+h1{color:#e67e22;margin:0;font-size:26px} .muted{color:#777;font-size:13px}
+.grid{display:flex;justify-content:space-between;margin:28px 0}
+table{width:100%;border-collapse:collapse;font-size:14px} th{text-align:left;=
+border-bottom:2px solid #e67e22;padding:8px 4px}
+td{padding:8px 4px;border-bottom:1px solid #eee} .r{text-align:right}
+.tot td{border:none} .grand td{font-size:18px;font-weight:700;border-top:2px =
+solid #222}
+.badge{display:inline-block;background:#fdecea;color:#b3261e;border-radius:4p=
+x;padding:2px 8px;font-weight:600;font-size:12px}
+</style></head><body><div class=3D"card">
+<div class=3D"grid"><div><h1>Jadran Solar d.o.o.</h1><div class=3D"muted">Put=
+ Brodarice 14 =C2=B7 21000 Split<br>racuni@jadransolar.example =C2=B7 +385 21=
+ 555 610<br>HR48291736054</div></div>
+<div class=3D"r"><div style=3D"font-size:28px;font-weight:700;letter-spacing:=
+2px">RA=C4=8CUN</div>
+<div>Broj ra=C4=8Duna <b>1-2026-0418</b></div><div>Datum izdavanja: 21.10.202=
+6.</div>
+<div>Datum dospije=C4=87a: <b>05.11.2026.</b></div><div><span class=3D"badge"=
+>UNPAID</span></div></div></div>
+<div class=3D"grid"><div><div class=3D"muted">KUPAC</div>Apartmani Lavanda j.=
+d.o.o.<br>n/p g=C4=91a Marija Novak<br>Ulica Petra Hektorovi=C4=87a 5<br>2145=
+0 Hvar<br>Hrvatska</div>
+<div class=3D"r"><div class=3D"muted">REFERENCA</div>Ponuda P-26-311</div></d=
+iv>
+<table><thead><tr><th>Opis</th><th class=3Dr>Kol.</th><th class=3Dr>Cijena</t=
+h><th class=3Dr>PDV %</th><th class=3Dr>Iznos</th></tr></thead>
+<tbody><tr><td>Fotonaponski panel 430 W monokristalni</td><td class=3Dr>16 ko=
+m</td><td class=3Dr>142,00 =E2=82=AC</td><td class=3Dr>25 %</td><td class=3Dr=
+>2.272,00 =E2=82=AC</td></tr>
+<tr><td>Hibridni izmjenjiva=C4=8D 6 kW</td><td class=3Dr>1 kom</td><td class=
+=3Dr>1.385,00 =E2=82=AC</td><td class=3Dr>25 %</td><td class=3Dr>1.385,00 =E2=
+=82=AC</td></tr>
+<tr><td>Baterija LiFePO4 10 kWh</td><td class=3Dr>1 kom</td><td class=3Dr>3.2=
+90,00 =E2=82=AC</td><td class=3Dr>25 %</td><td class=3Dr>3.290,00 =E2=82=AC</=
+td></tr>
+<tr><td>Nosiva konstrukcija za kosi krov</td><td class=3Dr>1 kpl</td><td clas=
+s=3Dr>640,00 =E2=82=AC</td><td class=3Dr>25 %</td><td class=3Dr>640,00 =E2=82=
+=AC</td></tr>
+<tr><td>Monta=C5=BEa i pu=C5=A1tanje u rad</td><td class=3Dr>1 kpl</td><td cl=
+ass=3Dr>1.150,00 =E2=82=AC</td><td class=3Dr>25 %</td><td class=3Dr>1.150,00 =
+=E2=82=AC</td></tr></tbody></table>
+<table style=3D"width:55%;margin-left:auto;margin-top:16px">
+<tr class=3Dtot><td>Osnovica</td><td class=3Dr>8.737,00 =E2=82=AC</td></tr>
+<tr class=3Dtot><td>PDV</td><td class=3Dr>2.184,25 =E2=82=AC</td></tr>
+<tr class=3Dgrand><td>UKUPNO ZA PLATITI</td><td class=3Dr>10.921,25 =E2=82=AC=
+</td></tr></table>
+<p class=3D"muted" style=3D"margin-top:32px"><b>Podaci za pla=C4=87anje</b><b=
+r>IBAN: HR04 2340 0091 1108 4726 1<br>BIC: JDRSHR2X<br>Poziv na broj: 1-2026-=
+0418</p>
+<p class=3D"muted">Pla=C4=87anje u roku od 15 dana. Poziv na broj: HR00 1-202=
+6-0418.</p></div></body></html>
+
+--===============3434761080576430277==--

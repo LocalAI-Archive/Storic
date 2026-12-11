@@ -1,0 +1,80 @@
+{
+  "id": "EDGE08_quote_not_invoice",
+  "document_type": "quote",
+  "language": "fr",
+  "invoice_no": "D-2026-131",
+  "date": "2026-10-02",
+  "due_date": null,
+  "currency": "EUR",
+  "vendor": {
+    "name": "Atelier Mistral SARL",
+    "address": "14 rue des Tanneurs, 69002 Lyon",
+    "country": "FR",
+    "vat_id": "FR47512839406",
+    "email": "facturation@atelier-mistral.example",
+    "phone": "+33 4 72 55 01 88"
+  },
+  "buyer": {
+    "name": "Boulangerie Coquelicot SAS",
+    "address": "5 place Bellecour, 69002 Lyon",
+    "country": "FR",
+    "vat_id": "FR19823746510"
+  },
+  "subtotal": 2975.0,
+  "tax": 595.0,
+  "total": 3570.0,
+  "tax_breakdown": [
+    {
+      "rate": 20.0,
+      "base": 2975.0,
+      "amount": 595.0
+    }
+  ],
+  "iban": "FR5230004012340001234567809",
+  "bic": "MSTRFRPPXXX",
+  "iban_checksum_valid": true,
+  "reference": "Devis D-2026-114",
+  "line_items": [
+    {
+      "description": "Création identité visuelle (logo, charte)",
+      "quantity": 1.0,
+      "unit": "forfait",
+      "unit_price": 1800.0,
+      "tax_rate": 20.0,
+      "amount": 1800.0
+    },
+    {
+      "description": "Impression sacs kraft personnalisés",
+      "quantity": 2000.0,
+      "unit": "u",
+      "unit_price": 0.42,
+      "tax_rate": 20.0,
+      "amount": 840.0
+    },
+    {
+      "description": "Étiquettes adhésives rondes Ø 60 mm",
+      "quantity": 5000.0,
+      "unit": "u",
+      "unit_price": 0.06,
+      "tax_rate": 20.0,
+      "amount": 300.0
+    },
+    {
+      "description": "Livraison Lyon centre",
+      "quantity": 1.0,
+      "unit": "forfait",
+      "unit_price": 35.0,
+      "tax_rate": 20.0,
+      "amount": 35.0
+    }
+  ],
+  "prices_include_tax": false,
+  "expected_decision": "reject",
+  "expected_success": false,
+  "decision_reason": "Not an invoice (quote or payment reminder). Don't book it.",
+  "expected_flags": [
+    "not_an_invoice"
+  ],
+  "notes": "This is a quotation (DEVIS), not an invoice. A classifier should reject it or label it as a quote.",
+  "valid_until": "2026-11-02"
+}

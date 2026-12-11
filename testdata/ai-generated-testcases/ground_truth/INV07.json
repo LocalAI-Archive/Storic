@@ -1,0 +1,61 @@
+{
+  "id": "INV07",
+  "document_type": "credit_note",
+  "language": "de",
+  "invoice_no": "GS-2026-00112",
+  "date": "2026-11-18",
+  "due_date": null,
+  "currency": "EUR",
+  "vendor": {
+    "name": "Kestrel Bürobedarf GmbH",
+    "address": "Lindenstraße 42, 10969 Berlin",
+    "country": "DE",
+    "vat_id": "DE298374615",
+    "email": "rechnung@kestrel-buero.example",
+    "phone": "+49 30 5550 1234"
+  },
+  "buyer": {
+    "name": "Tannhäuser Architekten PartG",
+    "address": "Am Kupfergraben 6, 10117 Berlin",
+    "country": "DE",
+    "vat_id": "DE314927580"
+  },
+  "subtotal": -421.5,
+  "tax": -80.09,
+  "total": -501.59,
+  "tax_breakdown": [
+    {
+      "rate": 19.0,
+      "base": -421.5,
+      "amount": -80.09
+    }
+  ],
+  "iban": "DE96100700240526381900",
+  "bic": "KSTLDEB1XXX",
+  "iban_checksum_valid": true,
+  "reference": "Bezug: Rechnung RE-2026-04718 vom 03.11.2026",
+  "line_items": [
+    {
+      "description": "Rücknahme Bürostuhl ErgoFlex Pro (Transportschaden)",
+      "quantity": 1.0,
+      "unit": "Stk",
+      "unit_price": 389.0,
+      "tax_rate": 19.0,
+      "amount": -389.0
+    },
+    {
+      "description": "Gutschrift anteilige Montage",
+      "quantity": 1.0,
+      "unit": "pauschal",
+      "unit_price": 32.5,
+      "tax_rate": 19.0,
+      "amount": -32.5
+    }
+  ],
+  "prices_include_tax": false,
+  "expected_decision": "proceed",
+  "expected_success": true,
+  "decision_reason": "",
+  "expected_flags": [],
+  "notes": "Credit note: amounts are stored as negative numbers here. The PDF prints them with a minus sign; the UBL CreditNote XML stores them as positive values (the document type implies the sign)."
+}

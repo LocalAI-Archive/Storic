@@ -1,0 +1,111 @@
+{
+  "id": "EDGE05_ambiguous_dates",
+  "document_type": "invoice",
+  "language": "en_GB",
+  "invoice_no": "HL-INV-088377",
+  "date": "2026-03-04",
+  "due_date": "2026-04-03",
+  "currency": "GBP",
+  "vendor": {
+    "name": "Harbourline Logistics Ltd",
+    "address": "Unit 7, Quayside Trade Park, Bristol BS1 6XN",
+    "country": "GB",
+    "vat_id": "GB 274 9183 52",
+    "email": "accounts@harbourline.example",
+    "phone": "+44 117 555 0142"
+  },
+  "buyer": {
+    "name": "Oakfield Garden Centres plc",
+    "address": "Mill Lane, Cheltenham GL50 3QR",
+    "country": "GB",
+    "vat_id": "GB 918 2736 45"
+  },
+  "subtotal": 735.9,
+  "tax": 147.18,
+  "total": 883.08,
+  "tax_breakdown": [
+    {
+      "rate": 20.0,
+      "base": 735.9,
+      "amount": 147.18
+    }
+  ],
+  "iban": "GB26HBLN40516231849027",
+  "bic": "HBLNGB2L",
+  "iban_checksum_valid": true,
+  "reference": "PO OGC-55120",
+  "line_items": [
+    {
+      "description": "Wk 45: Pallet freight Bristol → Birmingham",
+      "quantity": 1.0,
+      "unit": "pallet",
+      "unit_price": 84.0,
+      "tax_rate": 20.0,
+      "amount": 84.0
+    },
+    {
+      "description": "Wk 45: Pallet freight Bristol → Leeds",
+      "quantity": 1.0,
+      "unit": "pallet",
+      "unit_price": 112.0,
+      "tax_rate": 20.0,
+      "amount": 112.0
+    },
+    {
+      "description": "Wk 45: Pallet freight Bristol → Exeter",
+      "quantity": 1.0,
+      "unit": "pallet",
+      "unit_price": 76.5,
+      "tax_rate": 20.0,
+      "amount": 76.5
+    },
+    {
+      "description": "Wk 45: Tail-lift surcharge",
+      "quantity": 1.0,
+      "unit": "ea",
+      "unit_price": 18.0,
+      "tax_rate": 20.0,
+      "amount": 18.0
+    },
+    {
+      "description": "Wk 45: Warehouse storage (per pallet/week)",
+      "quantity": 14.0,
+      "unit": "pal-wk",
+      "unit_price": 6.25,
+      "tax_rate": 20.0,
+      "amount": 87.5
+    },
+    {
+      "description": "Wk 45: Pick & pack – small parcels",
+      "quantity": 230.0,
+      "unit": "ea",
+      "unit_price": 0.85,
+      "tax_rate": 20.0,
+      "amount": 195.5
+    },
+    {
+      "description": "Wk 45: Shrink wrapping",
+      "quantity": 22.0,
+      "unit": "pallet",
+      "unit_price": 4.5,
+      "tax_rate": 20.0,
+      "amount": 99.0
+    },
+    {
+      "description": "Wk 45: Fuel surcharge",
+      "quantity": 1.0,
+      "unit": "ea",
+      "unit_price": 63.4,
+      "tax_rate": 20.0,
+      "amount": 63.4
+    }
+  ],
+  "prices_include_tax": false,
+  "expected_decision": "review",
+  "expected_success": false,
+  "decision_reason": "Dates could be read as DD/MM or MM/DD.",
+  "expected_flags": [
+    "ambiguous_date_format"
+  ],
+  "notes": "Dates printed as 04/03/2026 and 03/04/2026. UK seller, so DD/MM/YYYY: 4 March and 3 April. A US reading (April 3 / March 4) would put the due date before the issue date."
+}
