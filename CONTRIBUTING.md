@@ -9,7 +9,7 @@ Amir     · prompts  ──┼── pull requests → Robin reviews and merges 
 Nodir    · demo     ──┘
 ```
 
-See [AGENTS.md](AGENTS.md#areas) for file ownership. Coordinate shared files before editing. Amir (quality) and Robin agree on the checker and test files in the [image quality handoff](docs/image-quality.md). Keep each person's work in a separate checkout or worktree.
+See [AGENTS.md](AGENTS.md#areas) for file ownership. Coordinate shared files before editing. Amir (quality) and Robin agree on the checker and test files in the [image quality handoff](docs/image-quality.md). Keep each person's work in a separate checkout or worktree. The [team flow](docs/team-flow.md) shows who owns each pipeline step and quality gate.
 
 ## Start from GitHub’s current main
 
