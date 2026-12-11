@@ -4,7 +4,7 @@ Use synthetic PDFs only. Record the exact commit, model, runtime device, and obs
 
 ## Before the event
 
-Use the [laptop checklist](laptop-checklist.md) to verify three offline components independently: local Lemonade chat, a clean Python installation from the wheelhouse, and a clean npm installation and build of the blank frontend starter. The end-to-end Attic test starts once both app entry points exist.
+Use the [laptop checklist](laptop-checklist.md) to verify three offline components independently: local Lemonade chat, a clean Python installation from the wheelhouse, and a clean npm installation and build of the blank frontend starter. The end-to-end Storic test starts once both app entry points exist.
 
 ## After frontend and backend integration
 

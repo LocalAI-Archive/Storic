@@ -81,7 +81,7 @@ One line per wrong result: what went wrong, the likely cause (prompt, PDF extrac
 
 Fill the slots from section 2. These feed [[pitch/jury-questions|jury questions]] 2 and 5 and slide 3 of the [[pitch/slides-outline|slides outline]].
 
-- "We tested Attic on [N] synthetic documents. It filed [X] of [N] correctly, and [W] wrong ones went through without review."
+- "We tested Storic on [N] synthetic documents. It filed [X] of [N] correctly, and [W] wrong ones went through without review."
 - "Asked [Q] questions in plain language, it found the right document first [X] times and cited the right page [X] times."
 - "On [device], analyzing a document takes about [median] seconds and an answer takes about [median] seconds."
 

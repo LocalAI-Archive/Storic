@@ -1,6 +1,6 @@
 # app/ – Frontend (Julius)
 
-Native Windows Desktop app for **Attic** built with **Electron** + React + TypeScript + Vite (plus matching Mobile viewport/UI). See [`../CONTRIBUTING.md`](../CONTRIBUTING.md) for the PR workflow (branch off `origin/main`, log changes in [`../docs/hackathon-log.md`](../docs/hackathon-log.md), open a PR for Robin to merge into `main`; never push directly to `main`). **No main feature code yet** (built from the start of the build phase on 11 Dec 2026, 12:00–18:00).
+Native Windows Desktop app for **Storic** built with **Electron** + React + TypeScript + Vite (plus matching Mobile viewport/UI). See [`../CONTRIBUTING.md`](../CONTRIBUTING.md) for the PR workflow (branch off `origin/main`, log changes in [`../docs/hackathon-log.md`](../docs/hackathon-log.md), open a PR for Robin to merge into `main`; never push directly to `main`). All app features were built during the build phase on 11 Dec 2026, 12:00–18:00.
 
 ## Stack & runtime rules
 - **Framework:** **Electron** (standalone Windows desktop window, not a browser tab) wrapping React + TypeScript + Vite + Tailwind CSS + Framer Motion + HTML5 Canvas (3D galaxy particle field & glass shards).
@@ -13,12 +13,12 @@ Native Windows Desktop app for **Attic** built with **Electron** + React + TypeS
 - Talks exclusively to the FastAPI HTTP API (`backend/api.py`, default `http://127.0.0.1:8000/api`) defined in [`../docs/interface.md`](../docs/interface.md).
 - Configure via `.env` / Vite env vars:
   - `VITE_API_BASE_URL=http://127.0.0.1:8000/api`
-  - `VITE_USE_MOCK=true` (until `backend/api.py` is ready on 11 Dec)
+  - `VITE_USE_MOCK=false` for the live backend, `true` for the offline mock API
 - During parallel work on 11 Dec, keep all mock data inside `app/src/mocks/fakeApi.ts` matching the exact JSON envelope and DTOs in `docs/interface.md`, behind one clean API client (`app/src/api/client.ts`).
 
 ## Design reference (Figma)
 - Figma file: [Hackathon – App UI Entwurf (`Page 4 - Fragments`)](https://www.figma.com/design/0DOf2E16cA3EQqdtXSNO4v/Hackathon-%E2%80%93-App-UI-Entwurf?node-id=52-504)
-- **Wordmark:** Figma shows `[Name]` as a placeholder header/brand label; render **`Attic`** in code.
+- **Wordmark:** Figma shows `[Name]` as a placeholder header/brand label; render **`Storic`** in code.
 
 ### Figma frame map (9 frames on `Page 4 - Fragments`)
 | Frame | Node ID | Size | Role |
@@ -77,7 +77,7 @@ Each folder and document glyph is a 3-layer polygonal SVG shard (faceted crystal
 ## Screens & features to build on 11 Dec
 1. **Home (Desktop `52:505` + Mobile `52:847`)**
    - **Desktop layout:** Fixed left glass sidebar (`Home`, `Search`, `Settings`, `FOLDERS` with 7 shard icons + doc counts, bottom `Local AI · offline` card); main pane with hero headline (*"Your documents, sorted locally."* + document/AI subtitle), inline quick-ask search bar (`Ask` button), dashed dropzone (`Drop documents here`), and a 2-column bottom grid with the `Auto-filed` highlight card on the left and stacked `Recently filed` + `Upcoming deadlines` cards on the right.
-   - **Mobile layout:** `[Name]` (`Attic`) header + live status pill (`Julius-PC · local`, backed by `GET /api/health` with active model, device, and `tokens_per_s`), quick search bar (`Ask your archive...` + mic placeholder), cream primary CTA (`Scan or upload document`) supporting desktop file picker and **mobile camera capture**:
+   - **Mobile layout:** `[Name]` (`Storic`) header + live status pill (`Julius-PC · local`, backed by `GET /api/health` with active model, device, and `tokens_per_s`), quick search bar (`Ask your archive...` + mic placeholder), cream primary CTA (`Scan or upload document`) supporting desktop file picker and **mobile camera capture**:
      ```html
      <input type="file" accept="image/*,.pdf" capture="environment" />
      ```

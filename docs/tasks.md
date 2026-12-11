@@ -10,7 +10,7 @@
 - [ ] Read `AGENTS.md` and the [[context|project context]]
 
 ### Julius (frontend, pitch, slides)
-- [x] Decide the product name (`Attic`), update `context.md` and the README title
+- [x] Decide the product name (`Attic`, renamed to `Storic` on 11 Dec), update `context.md` and the README title
 - [ ] Confirm the team name
 - [x] Find persons 3 and 4 (4 people are required): Almir and Nodir
 - [x] Draft the Fragments design in Figma. Use it as the visual reference for the desktop product and future mobile work.

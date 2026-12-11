@@ -199,12 +199,12 @@ Agree on separate contract additions for image uploads, the Android Inbox, and a
 | Lemonade not reachable | false | `server_offline` | "Local AI server not reachable. Is Lemonade running?" |
 | Model not loaded / wrong name | false | `model_not_found` | "Model missing: …" |
 | Invalid input (unsupported format or empty upload) | false | `invalid_input` | "Choose a supported, non-empty file." |
-| Unreadable PDF (HTTP 422) | false | `invalid_input` | "Attic couldn't read this PDF. Upload an unlocked PDF with selectable text." |
+| Unreadable PDF (HTTP 422) | false | `invalid_input` | "Storic couldn't read this PDF. Upload an unlocked PDF with selectable text." |
 | Model returns no valid JSON (after retry) | false | `invalid_response` | "Unclear answer, please try again." |
 | Timeout | false | `timeout` | "This is taking too long …" |
 | File operation failed (locked, outside archive) | false | `file_error` | "Could not move the file: …" |
 | Filing not available for this upload (HTTP 409) | false | `not_fileable` | "Analyze the document again before filing it." |
-| Search index query failed (HTTP 500) | false | `search_error` | "Attic couldn't search the archive. Try again." |
+| Search index query failed (HTTP 500) | false | `search_error` | "Storic couldn't search the archive. Try again." |
 
 ## Target timings (measure on the demo laptop)
 | Step | Target | Measured |

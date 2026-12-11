@@ -1,4 +1,4 @@
-# How we merge Attic
+# How we merge Storic
 
 Everyone works on a branch and opens a pull request (PR) into `main`. Robin coordinates merges roughly once an hour during the build. Julius checks the merged app on Windows. The team follows this process voluntarily. GitHub branch protection is currently off.
 

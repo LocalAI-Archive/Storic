@@ -8,7 +8,7 @@ updated: 2026-12-10
 > Required reading for every agent before every task (see `AGENTS.md`).
 
 ## The idea
-**Product name:** Attic
+**Product name:** Storic
 
 **One-liner:** A private document archive on your own computer. Drop in a document, the local AI names it and files it in the right folder, and later you find it again by simply asking.
 
@@ -47,7 +47,7 @@ updated: 2026-12-10
 
 ### Post-demo remote access on Android
 
-- Install the native Attic APK on the Samsung. The app talks to the same Python backend used by the desktop UI. The host keeps the archive and runs Lemonade locally. [Backend rules](../backend/README.md#native-android-and-remote-access-rules)
+- Install the native Storic APK on the Samsung. The app talks to the same Python backend used by the desktop UI. The host keeps the archive and runs Lemonade locally. [Backend rules](../backend/README.md#native-android-and-remote-access-rules)
 - Connect the Samsung and the server to the same Tailscale network. Use the owner's authorized Tailscale Serve HTTPS endpoint and keep the raw API on loopback. [Tailscale for Android](https://tailscale.com/docs/install/android) · [Tailscale Serve](https://tailscale.com/docs/features/tailscale-serve)
 - Verify inside the installed app on the Samsung with Wi-Fi off and mobile data on. Open an existing test photo, upload a new one, and verify that it appears in Inbox and can be reopened after filing. Record the result in [[setup/tested-setups|tested setups]].
 

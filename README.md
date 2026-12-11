@@ -1,26 +1,28 @@
 # Storic – private document archive with local AI
 
-> Prepared for **LOCAL HACK | Copernicus Berlin × AMD**, 11 Dec 2026. The Windows demo uses a local chat model via Lemonade. Build and measurement results will be filled in after rehearsal.
+> Built at **LOCAL HACK | Copernicus Berlin × AMD**, 11 Dec 2026. Documents, the search index and the model all stay on the owner's Windows PC. Inference runs locally through Lemonade.
 
 ## Problem
 Households and freelancers often have to search through poorly named PDFs to find a receipt or contract.
 
 ## Solution
-Upload a text PDF. The desktop app files confident suggestions automatically and lets you review low-confidence ones before filing. Ask a question and open the cited page. Renaming a document after filing is pending backend support. The desktop workflow keeps documents and inference on the Windows host. Native phone access is a post-demo feature that would transfer files over the owner's authorized Tailscale connection.
+Drop in a PDF or an XML e-invoice (UBL/CII). A local model reads the sender, date, amounts and type, suggests a clean filename and one of seven folders, and checks the extracted values against the document text (net + VAT = gross). Confident results are filed automatically; anything with a warning waits for review. Corrections can be made after filing and are reused as examples for similar documents. Ask a question in plain language and Storic answers with the cited document and page.
+
+The Windows desktop app (Electron) is the main client. An Android app (Capacitor) uses the same backend over the owner's own Tailscale network, so files never pass through a cloud service.
 
 ## Demo
-_[Screenshot / GIF, link to pitch video, link to slides PDF]_
+The pitch video and PDF slides are submitted on the hackathon platform. Pitch material lives in [`docs/pitch/`](docs/pitch/) and the video plan in [`demo/video-brief.md`](demo/video-brief.md).
 
 ## Which model runs locally and what it does
 | Model | Server / backend | Device | Role in the app |
 |---|---|---|---|
-| Qwen3-VL-4B-Instruct-GGUF | Lemonade | Record the actual runtime on Julius's RTX 5070 laptop | Extract fields and search terms, suggest a filename and folder, answer from cited pages |
+| Qwen3-VL-4B-Instruct-GGUF (Q4_K_M) | Lemonade 2026.50.5, llama.cpp CUDA | NVIDIA GeForce RTX 5070 Laptop GPU (8 GB), about 5.3 GB VRAM | Extract fields and search terms, suggest a filename and folder, answer from cited pages |
 
-Record the model, backend, and measured offline results in [tested setups](docs/setup/tested-setups.md).
+Measured offline on the demo laptop (Wi-Fi off): first text call including model load 4.5 s, invoice photo 1.2 s. On the first 40 real-life digital invoices, date and total were read correctly in 40 of 40 files and the filing decision matched the expected result in 28 of 40 (70 %); all 12 misses came from shipping or fee lines in the totals check, which has since been fixed. Details: [tested setups](docs/setup/tested-setups.md) and [test case results](testdata/testcase.md).
 
 ## Windows 11 backend installation
 
-For Julius’s agent, use a separate checkout outside OneDrive. This checkout includes FastAPI and the React desktop client. Keep Julius’s frontend checkout intact. Run the commands in **PowerShell 7** from the repository root after cloning. Install Git, Python 3.12 with the Windows launcher, and [Lemonade 2026.50.5](https://github.com/lemonade-sdk/lemonade/releases/tag/v2026.50.5) first. Install Node.js 24 for the Vite app.
+Use a checkout outside OneDrive. It includes the FastAPI backend and the React desktop client. Run the commands in **PowerShell 7** from the repository root after cloning. Install Git, Python 3.12 with the Windows launcher, and [Lemonade 2026.50.5](https://github.com/lemonade-sdk/lemonade/releases/tag/v2026.50.5) first. Install Node.js 24 for the Vite app.
 
 ### 1. Prepare once while online
 
@@ -98,20 +100,33 @@ Report the commit, test count, active model, device, timing and cited page. For 
 ## Architecture
 
 ```
-Desktop browser (React + Vite :5173) → FastAPI :8000 → Lemonade :13305
-                                               └─ Local archive + SQLite FTS5
+Desktop app (Electron + React + Vite :5173) ─┐
+                                             ├→ FastAPI :8000 → Lemonade :13305 (Qwen3-VL-4B on the GPU)
+Android app (Capacitor) ── Tailscale serve ──┘        └─ Local archive + SQLite FTS5
 ```
 
-All three services stay on loopback for the desktop demo.
+All services bind to loopback. Phone access is opt-in: `tailscale serve` forwards the owner's tailnet to the loopback backend, and the backend only accepts the MagicDNS host listed in `TAILNET_HOSTS` (see [`.env.example`](.env.example) and the [backend guide](backend/README.md#native-android-and-remote-access-rules)).
+
+## Phone app (optional)
+
+The Android app lives in [`mobile/`](mobile/README.md). It can run against the mock API, or against the desktop backend over Tailscale. Build and install steps are in [`mobile/README.md`](mobile/README.md).
 
 ## Built today vs. prepared
 | Part | Status | When | Details |
 |---|---|---|---|
-| Project scaffold, `docs/`, `AGENTS.md`, `start.ps1`, frontend manifests, Figma UI | prepared | before 11 Dec | no main app logic |
-| _[main feature …]_ | **built today** | 11 Dec, _[time]_ | from `docs/hackathon-log.md` |
+| Idea, API contract, decisions and setup docs (`docs/`, `AGENTS.md`, `CONTRIBUTING.md`) | prepared | 6–11 Dec | no app logic |
+| Launcher `start.ps1`, `.env.example`, pinned Python and npm manifests, offline wheelhouse/npm checks | prepared | 8 Dec | no app logic |
+| Figma mockups of all desktop and phone screens (`Page 4 - Fragments`) | prepared | before 11 Dec | design only, referenced in [`app/README.md`](app/README.md) |
+| Backend: Lemonade client, PDF/XML extraction, safe filing, SQLite FTS5 search, cited answers, field and totals checks, correction memory, security tests | **built today** | 11 Dec, 12:21–15:48 | Robin, Julius |
+| Desktop app: Electron window, Home auto-filing, Search with sources, Folders galaxy zoom, local PDF.js preview | **built today** | 11 Dec, 12:40–15:11 | Julius, Robin |
+| Android app: phone screens, Capacitor shell, Tailscale backend option, branding | **built today** | 11 Dec, 12:55–14:35 | Julius |
+| Test sets (181 benchmark + 175 synthetic invoices) and results | **built today** | 11 Dec, 14:21–16:15 | Almir, Julius |
+| Pitch notes, team flow, quality report template, video brief | **built today** | 11 Dec, 12:54–15:51 | Nodir |
 
-Libraries used: React, TypeScript, Vite, fastapi, uvicorn, python-multipart, openai 3.65.0 (only as a client for the local server), pypdf 7.2.0, numpy 2.5.5, pydantic 2.14.4, pytest 9.2.0.
-_[List any templates adopted on the day, as logged in `docs/hackathon-log.md`.]_
+Every change is logged with time and author in [`docs/hackathon-log.md`](docs/hackathon-log.md).
+
+Libraries used: React, TypeScript, Vite, Tailwind CSS 4.3.5, Framer Motion 15.0.2, Electron, PDF.js, Capacitor 9.1.1, fastapi, uvicorn, python-multipart, openai 3.65.0 (only as a client for the local server), pypdf 7.2.0, numpy 2.5.5, pydantic 2.14.4, pytest 9.2.0.
+No starter templates were adopted; the build log lists none.
 
 ## Team
 
@@ -128,3 +143,5 @@ See the [team merge plan](CONTRIBUTING.md) for branch assignments, pull requests
 | Model | Licence |
 |---|---|
 | Qwen3-VL-4B-Instruct | Apache-2.0 |
+
+Test data: the real-life invoice set comes from the invoice-extraction-benchmark corpus v1 (CC BY 4.0); all other test documents are synthetic. See [`testdata/README.md`](testdata/README.md).

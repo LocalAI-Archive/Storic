@@ -22,12 +22,12 @@ With networking disabled, create a fresh Python 3.12 virtual environment and ins
 
 ## Frontend dependency preparation
 
-Use the tracked, pinned `app/package.json` and `app/package-lock.json` on the same Windows Node.js 24 installation that will run the demo. These manifests are preparation. Build the Attic UI during the event.
+Use the tracked, pinned `app/package.json` and `app/package-lock.json` on the same Windows Node.js 24 installation that will run the demo. These manifests are preparation. Build the Storic UI during the event.
 
 ```powershell
-New-Item -ItemType Directory -Force _local/attic-frontend-prep
-Copy-Item app/package.json,app/package-lock.json _local/attic-frontend-prep
-Push-Location _local/attic-frontend-prep
+New-Item -ItemType Directory -Force _local/storic-frontend-prep
+Copy-Item app/package.json,app/package-lock.json _local/storic-frontend-prep
+Push-Location _local/storic-frontend-prep
 npm.cmd ci --no-audit --no-fund
 '<!doctype html><meta charset="utf-8"><title>Frontend smoke test</title><p>Frontend smoke test</p>' |
     Set-Content -Encoding utf8 index.html
