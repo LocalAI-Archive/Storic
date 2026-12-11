@@ -54,7 +54,7 @@ export default function App() {
 
   return (
     <div className="flex h-full w-full items-center justify-center">
-      <div className="relative h-full w-full max-w-[430px] overflow-hidden bg-canvas md:h-[844px] md:max-h-full md:w-[390px] md:rounded-[48px] md:border md:border-ink/10">
+      <div id="frame" className="relative h-full w-full max-w-[430px] overflow-hidden bg-canvas md:h-[844px] md:max-h-full md:w-[390px] md:rounded-[48px] md:border md:border-ink/10">
         <GalaxyBackground depth={depth} />
 
         <main
@@ -64,8 +64,9 @@ export default function App() {
           <AnimatePresence mode="wait">
             <motion.div
               key={view}
-              initial={{ opacity: 0, y: zooming ? 8 : 0 }}
-              animate={{ opacity: 1, y: 0, transition: { duration: 0.3, delay: zooming ? 0.5 : 0, ease: "easeOut" } }}
+              // Zoom views choreograph their own entry (shards fly in, rows fade in late).
+              initial={{ opacity: zooming ? 1 : 0 }}
+              animate={{ opacity: 1, transition: { duration: 0.3, ease: "easeOut" } }}
               exit={{ opacity: 0, y: -6, transition: { duration: 0.15 } }}
             >
               {tab === "home" && (

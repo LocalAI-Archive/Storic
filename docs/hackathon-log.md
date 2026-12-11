@@ -19,3 +19,4 @@ Start logging event work at the organizer's build start on Fri 11 Dec 2026. Reco
 | 12:55 | Julius | Phone app scaffold (`mobile/`) with Mobile Home from Figma, API client + mock, galaxy background with zoom stages, tab bar, optimistic auto-filing | mobile/, .gitignore |
 | 13:15 | Julius | Phone app Search (ask, cited source card, follow-ups), Folders with glass shards and galaxy zoom stages, folder detail, Settings with live health values | mobile/ |
 | 13:05 | Julius | Native Android shell with Capacitor 9.1.1 (`mobile/android`), debug APK built and launched on the Pixel emulator | mobile/android/, mobile/capacitor.config.ts, mobile/package.json |
+| 13:25 | Julius | Galaxy zoom reworked to match Figma: clockwise rotation, 750 ms Smart Animate curve, folder and document shards fly out of the galaxy into their rows, rows fade in after the camera move, GPU layers only while moving | mobile/src |
