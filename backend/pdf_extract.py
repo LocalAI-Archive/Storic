@@ -7,7 +7,7 @@ import subprocess
 import sys
 
 MAX_BYTES = 50 * 1024 * 1024
-UNREADABLE = "Attic couldn't read this PDF. Upload an unlocked PDF with selectable text."
+UNREADABLE = "Storic couldn't read this PDF. Upload an unlocked PDF with selectable text."
 
 
 def _read_pages(data: bytes, xml_limit: int):

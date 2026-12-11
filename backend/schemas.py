@@ -174,7 +174,7 @@ class NotFileableError(BackendError):
 
 class SearchError(BackendError):
     code, status_code = "search_error", 500
-    message = "Attic couldn't search the archive. Try again."
+    message = "Storic couldn't search the archive. Try again."
 
 
 class ServerOfflineError(BackendError):

@@ -27,8 +27,8 @@ export interface HealthStatus {
   status: "online" | "offline" | string;
   host_label: string;
   lemonade_reachable: boolean;
-  active_model: string;
-  device: string;
+  active_model: string | null;
+  device: string | null;
   tokens_per_s: number | null;
   telemetry: boolean;
 }
@@ -50,7 +50,7 @@ export interface DocumentAnalysis {
   sender: string | null;
   amount: number | null;
   currency: string | null;
-  items: string[];
+  items: string[] | null;
   summary: string | null;
   language: string | null;
   suggested_filename: string;

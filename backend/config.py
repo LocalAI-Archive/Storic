@@ -22,7 +22,7 @@ def loopback_url(value: str) -> str:
 ARCHIVE_DIR = Path(getenv("ARCHIVE_DIR", "./archive")).expanduser()
 BACKEND_HOST = getenv("BACKEND_HOST", "127.0.0.1")
 if BACKEND_HOST not in ("127.0.0.1", "localhost"):
-    raise ValueError("Attic requires a loopback host.")
+    raise ValueError("Storic requires a loopback host.")
 BACKEND_PORT = int(getenv("BACKEND_PORT", "8000"))
 FRONTEND_PORT = int(getenv("FRONTEND_PORT", "5173"))
 CORS_ORIGINS = [

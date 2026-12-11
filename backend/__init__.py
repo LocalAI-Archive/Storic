@@ -1,1 +1,1 @@
-"""Attic desktop backend."""
+"""Storic desktop backend."""

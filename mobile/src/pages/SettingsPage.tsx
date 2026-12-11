@@ -24,7 +24,7 @@ export function SettingsPage({ health, healthError, galaxy, onGalaxy }: Props) {
 
   const online = !healthError && health?.status === "online";
   const host = health?.host_label.split("·")[0].trim() || "your PC";
-  const model = health?.active_model.replace(/-GGUF$/, "") ?? "–";
+  const model = health?.active_model?.replace(/-GGUF$/, "") ?? "–";
   const server = API_BASE.replace(/^https?:\/\//, "").replace(/\/api$/, "");
 
   return (

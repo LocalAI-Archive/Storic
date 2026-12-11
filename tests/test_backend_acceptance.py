@@ -111,7 +111,7 @@ def test_unreadable_pdf(client, data):
     response = upload(client, data)
     assert response.status_code == 422
     assert error(response, "invalid_input") == (
-        "Attic couldn't read this PDF. Upload an unlocked PDF with selectable text."
+        "Storic couldn't read this PDF. Upload an unlocked PDF with selectable text."
     )
     local_ai.chat_json.assert_not_called()
     assert not list((config.ARCHIVE_DIR / "_inbox").glob("*"))
