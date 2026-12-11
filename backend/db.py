@@ -3,7 +3,7 @@
 import json
 import re
 import sqlite3
-from contextlib import closing, contextmanager
+from contextlib import closing, contextmanager, suppress
 from datetime import date
 from pathlib import Path
 from uuid import uuid4
@@ -60,8 +60,23 @@ def _connect(*, searching=False):
         raise FileError() from None
 
 
+def cleanup_stale_uploads(conn, max_age_hours: int = 24) -> int:
+    with conn:
+        rows = conn.execute("""
+            DELETE FROM uploads
+            WHERE status != 'filed' AND created_at < datetime('now', ?)
+            RETURNING upload_id, staged_relpath
+        """, (f"-{int(max_age_hours)} hours",)).fetchall()
+    for upload_id, staged_relpath in rows:
+        if staged_relpath:
+            with suppress(OSError, FileError):
+                storage.staged_path(upload_id, Path(staged_relpath).suffix).unlink(missing_ok=True)
+    return len(rows)
+
+
 def stage(data: bytes, analysis: DocumentAnalysis, warnings: list[str], pages: dict[int, str]):
     with _connect() as conn:
+        cleanup_stale_uploads(conn)
         path = storage.staged_path(analysis.upload_id, Path(analysis.suggested_filename).suffix)
         with storage.write_new(path, data) as digest, conn:
             conn.execute("""
@@ -100,6 +115,7 @@ def file_document(upload_id: str, filename: str, folder: str) -> FiledDocument:
         conn.execute("BEGIN IMMEDIATE")
         row = conn.execute("SELECT * FROM uploads WHERE upload_id = ?", (upload_id,)).fetchone()
         if row and row["status"] == "filed":
+            conn.rollback()
             return _filed(conn, upload_id)
         if not row or row["status"] != "staged":
             raise NotFileableError()
