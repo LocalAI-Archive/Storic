@@ -474,3 +474,12 @@ def test_explicit_document_respects_filters_and_context_limit(client, archive):
     body = {"question": "Only in Contracts", "document_id": archive["document_id"]}
     assert not result(client.post("/api/ask", json=body))["sources"]
     assert client.post("/api/ask", json=body | {"previous_question": "x"*601}).status_code == 422
+
+
+def test_analysis_includes_contrasting_few_shot_examples(client):
+    result(upload(client, pdf("Unrelated purchase")))
+    system, text = local_ai.chat_json.call_args.args
+    assert '"suggested_folder":"Invoices"' in system
+    assert '"suggested_folder":"Contracts"' in system
+    assert "Nordlicht Mobil" not in text
+    assert local_ai.chat_json.call_count == 1
