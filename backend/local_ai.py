@@ -4,6 +4,7 @@ import json
 import math
 import re
 import socket
+import threading
 from time import perf_counter
 
 import httpx
@@ -16,6 +17,13 @@ from .schemas import (
 )
 
 
+# One model call at a time: the desktop and the phone share one small local model, and parallel
+# requests only slow each other into the timeout. Waiting counts against the same timeout.
+_MODEL_LOCK = threading.BoundedSemaphore(1)
+# The device rarely changes; remember it from the health check instead of asking after every answer.
+_last_device: str | None = None
+
+
 def _client() -> httpx.Client:
     return httpx.Client(
         trust_env=False, follow_redirects=False, timeout=config.LOCAL_AI_TIMEOUT,
@@ -23,10 +31,10 @@ def _client() -> httpx.Client:
     )
 
 
-def _optional(client: httpx.Client, endpoint: str) -> dict:
+def _optional(client: httpx.Client, endpoint: str, timeout: float = 2) -> dict:
     try:
         response = client.get(f"{config.LEMONADE_BASE_URL}/{endpoint}",
-                              timeout=min(config.LOCAL_AI_TIMEOUT, 2))
+                              timeout=min(config.LOCAL_AI_TIMEOUT, timeout))
         data = response.raise_for_status().json()
         return data if isinstance(data, dict) else {}
     except (httpx.HTTPError, ValueError):
@@ -70,6 +78,9 @@ def check_health() -> HealthStatus:
             raise InvalidModelResponseError()
         data = {**_loaded(health), **health, **_optional(client, "stats")}
         model = data.get("active_model") or data.get("model_loaded") or data.get("model_name")
+        global _last_device
+        if isinstance(data.get("device"), str):
+            _last_device = data["device"]
         return HealthStatus(
             host_label=f"{socket.gethostname()} · local",
             active_model=model if isinstance(model, str) else None,
@@ -110,6 +121,15 @@ def chat_json(system_prompt: str, user_prompt: str | list[dict]) -> tuple[dict, 
         max_tokens = min(8192, max(2048, images * 1024))
     else:
         max_tokens = 1024
+    if not _MODEL_LOCK.acquire(timeout=config.LOCAL_AI_TIMEOUT):
+        raise ModelTimeoutError()
+    try:
+        return _chat_json(system_prompt, user_prompt, max_tokens, started)
+    finally:
+        _MODEL_LOCK.release()
+
+
+def _chat_json(system_prompt, user_prompt, max_tokens, started) -> tuple[dict, ResponseMeta]:
     with _client() as client:
         ai = openai.OpenAI(
             base_url=config.LEMONADE_BASE_URL, api_key=config.LEMONADE_API_KEY,
@@ -127,9 +147,10 @@ def chat_json(system_prompt: str, user_prompt: str | list[dict]) -> tuple[dict, 
                     extra_body={"enable_thinking": False},
                 )
                 result = _parse_json_object(reply.choices[0].message.content)
-                stats = _optional(client, "stats")
-                if not stats.get("device"):
-                    stats["device"] = _loaded(_optional(client, "health")).get("device")
+                # Speed of the reply just made; the device comes from the last health check.
+                stats = _optional(client, "stats", timeout=0.5)
+                if not isinstance(stats.get("device"), str):
+                    stats["device"] = _last_device
                 return result, ResponseMeta(
                     model=config.MODEL_CHAT, duration_s=round(perf_counter() - started, 3),
                     **_metrics(stats),

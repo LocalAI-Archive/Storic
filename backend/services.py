@@ -1,6 +1,7 @@
 """Desktop operations shared by FastAPI and direct Python callers."""
 
 import json
+import math
 import re
 from datetime import date
 from decimal import Decimal, InvalidOperation
@@ -20,6 +21,32 @@ from .schemas import (
 
 def get_health() -> Response[HealthStatus]:
     return Response(result=local_ai.check_health())
+
+
+_NUMBER = re.compile(r"-?\d+(?:[.,]\d+)?")
+
+
+def _number(value) -> float | None:
+    """A model amount as a finite number, or None. "12,50" and "12.50" both count; anything else
+    (thousands separators, currency signs, words) is dropped instead of failing the analysis."""
+    if isinstance(value, bool):
+        return None
+    try:
+        if isinstance(value, (int, float)):
+            number = float(value)
+        elif isinstance(value, str) and _NUMBER.fullmatch(value.strip()):
+            number = float(value.strip().replace(",", "."))
+        else:
+            return None
+    except OverflowError:
+        return None
+    return number if math.isfinite(number) else None
+
+
+def _confidence(value) -> float:
+    """A missing or out-of-range confidence sends the document to review instead of failing it."""
+    number = _number(value)
+    return number if number is not None and 0 <= number <= 1 else 0.5
 
 
 def _quality(fields: dict, checks=None, pages=None) -> DocumentQuality:
@@ -176,6 +203,10 @@ def _stage(data, name, pages, warnings, fields, meta=None, checks=None, *, text_
         fields["doc_type"] = kind if kind in DOC_TYPE_TO_FOLDER else "other"
         fields["suggested_folder"] = _normalize_folder(fields.get("suggested_folder"), fields["doc_type"])
         fields["date"] = _normalize_date(fields.get("date"))
+        for key in ("amount", "net_amount", "vat_amount", "gross_amount"):
+            if key in fields:
+                fields[key] = _number(fields[key])
+        fields["confidence"] = _confidence(fields.get("confidence"))
         suggested = _suggest_filename(fields, suffix)
         fields.update(upload_id="upl_" + uuid4().hex, original_filename=name,
                       suggested_filename=suggested, quality=_quality(fields, checks, pages if text_pdf else None))

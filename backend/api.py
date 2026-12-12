@@ -9,8 +9,8 @@ from starlette.exceptions import HTTPException
 
 from . import config, pdf_extract, services, storage
 from .schemas import (
-    AskRequest, BackendError, EditDocumentRequest, ErrorDetail, FileDocumentRequest, FileError,
-    InvalidInputError, Response,
+    AskRequest, BackendError, EditDocumentRequest, ErrorDetail, FileDocumentRequest,
+    InvalidInputError, Response, ServerError,
 )
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
@@ -38,7 +38,9 @@ async def http_error(request, exc):
 
 @app.exception_handler(Exception)
 async def unexpected_error(request, exc):
-    return error_response(FileError())
+    # A bug is not a file problem. Starlette re-raises after this response, so uvicorn still
+    # prints the traceback in the backend console; the client only sees the generic message.
+    return error_response(ServerError())
 
 
 class DesktopBoundary:

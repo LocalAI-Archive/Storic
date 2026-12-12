@@ -21,7 +21,7 @@ class ResponseMeta(BaseModel):
 
 class ErrorDetail(BaseModel):
     code: Literal["server_offline", "model_not_found", "invalid_input", "invalid_response",
-                  "timeout", "file_error", "not_fileable", "search_error"]
+                  "timeout", "file_error", "not_fileable", "search_error", "server_error"]
     message: str
 
 
@@ -185,6 +185,11 @@ class NotFileableError(BackendError):
 class SearchError(BackendError):
     code, status_code = "search_error", 500
     message = "Storic couldn't search the archive. Try again."
+
+
+class ServerError(BackendError):
+    code, status_code = "server_error", 500
+    message = "Storic hit an unexpected error. Try again."
 
 
 class ServerOfflineError(BackendError):

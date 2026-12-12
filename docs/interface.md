@@ -205,6 +205,7 @@ Agree on separate contract additions for image uploads, the Android Inbox, and a
 | File operation failed (locked, outside archive) | false | `file_error` | "Could not move the file: …" |
 | Filing not available for this upload (HTTP 409) | false | `not_fileable` | "Analyze the document again before filing it." |
 | Search index query failed (HTTP 500) | false | `search_error` | "Storic couldn't search the archive. Try again." |
+| Unexpected backend error (HTTP 500, traceback in the backend console) | false | `server_error` | "Storic hit an unexpected error. Try again." |
 
 ## Target timings (measure on the demo laptop)
 | Step | Target | Measured |
