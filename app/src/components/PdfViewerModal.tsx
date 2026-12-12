@@ -1,4 +1,5 @@
 import { PdfPreview } from './PdfPreview';
+import { ImagePreview, isImageFile } from './ImagePreview';
 import { useEffect } from 'react';
 import { shortSha } from '../lib/format';
 import { CloseIcon, ExternalLinkIcon, FileIcon, FolderIcon } from './Icons';
@@ -77,15 +78,18 @@ export function PdfViewerModal({ target, onClose }: PdfViewerModalProps) {
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
-            <a
-              href={previewUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#F2F0EC]/25 px-3 py-1.5 text-[12.5px] font-semibold text-[#F2F0EC] transition-colors hover:bg-[#F2F0EC]/10"
-            >
-              <ExternalLinkIcon className="h-3.5 w-3.5" />
-              <span>Open in tab</span>
-            </a>
+            {/* The separate preview window renders PDFs only; photos are shown here at full width. */}
+            {!isImageFile(target.filename) && (
+              <a
+                href={previewUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#F2F0EC]/25 px-3 py-1.5 text-[12.5px] font-semibold text-[#F2F0EC] transition-colors hover:bg-[#F2F0EC]/10"
+              >
+                <ExternalLinkIcon className="h-3.5 w-3.5" />
+                <span>Open in tab</span>
+              </a>
+            )}
             <button
               type="button"
               onClick={onClose}
@@ -98,7 +102,9 @@ export function PdfViewerModal({ target, onClose }: PdfViewerModalProps) {
         </div>
 
         <div className="min-h-0 flex-1">
-          <PdfPreview key={previewUrl} url={target.url} page={target.page} />
+          {isImageFile(target.filename)
+            ? <ImagePreview key={target.url} url={target.url} filename={target.filename} />
+            : <PdfPreview key={previewUrl} url={target.url} page={target.page} />}
         </div>
       </div>
     </div>

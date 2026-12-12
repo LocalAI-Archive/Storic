@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { api, ApiFailure, AUTO_FILE_MIN_CONFIDENCE, USE_MOCK } from "../api/client";
 import type { DocumentAnalysis, DocumentSummary, FiledDocument, FolderName, HealthStatus } from "../api/types";
@@ -8,7 +8,7 @@ import { percent, timeAgo } from "../lib/format";
 import iconWifi from "../assets/figma/icon-wifi.svg";
 import iconSearch from "../assets/figma/icon-search.svg";
 import iconMic from "../assets/figma/icon-mic.svg";
-import iconFileDark from "../assets/figma/icon-file-dark.svg";
+import iconCamera from "../assets/figma/icon-camera.svg";
 import dotGreen from "../assets/figma/dot-green.svg";
 import iconFile from "../assets/figma/icon-file.svg";
 import iconFolder from "../assets/figma/icon-folder.svg";
@@ -42,7 +42,10 @@ export function HomePage({ health, healthError, onAsk }: Props) {
   const [upload, setUpload] = useState<Upload>({ kind: "idle" });
   const [recent, setRecent] = useState<DocumentSummary[]>([]);
   const [editing, setEditing] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const [choosing, setChoosing] = useState(false);
+  const cameraRef = useRef<HTMLInputElement>(null);
+  const galleryRef = useRef<HTMLInputElement>(null);
+  const pdfRef = useRef<HTMLInputElement>(null);
 
   const loadRecent = useCallback(async () => {
     try {
@@ -60,6 +63,13 @@ export function HomePage({ health, healthError, onAsk }: Props) {
   useEffect(() => {
     void loadRecent();
   }, [loadRecent]);
+
+  function pick(e: ChangeEvent<HTMLInputElement>) {
+    const f = e.target.files?.[0];
+    e.target.value = "";
+    setChoosing(false);
+    if (f) void handleFile(f);
+  }
 
   async function handleFile(file: File) {
     setUpload({ kind: "analyzing", name: file.name });
@@ -117,29 +127,37 @@ export function HomePage({ health, healthError, onAsk }: Props) {
           <img src={iconMic} alt="" width={18} height={18} className="opacity-60" title="Voice input coming soon" />
         </button>
 
-        {/* Primary CTA. The backend analyzes PDFs with selectable text only (docs/interface.md):
-            photos and scans need the image quality check, which is not exposed over HTTP yet. */}
-        <input
-          ref={inputRef}
-          type="file"
-          accept=".pdf,application/pdf"
-          className="hidden"
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            e.target.value = "";
-            if (f) void handleFile(f);
-          }}
-        />
+        {/* Primary CTA (Figma "Scan or upload document") with three sources. In the Android app,
+            capture opens the camera directly; the other two open the system picker. */}
+        <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={pick} />
+        <input ref={galleryRef} type="file" accept="image/jpeg,image/png" className="hidden" onChange={pick} />
+        <input ref={pdfRef} type="file" accept=".pdf,application/pdf" className="hidden" onChange={pick} />
         <motion.button
           type="button"
           whileTap={{ scale: 0.97 }}
           disabled={upload.kind === "analyzing"}
-          onClick={() => inputRef.current?.click()}
+          aria-expanded={choosing}
+          onClick={() => setChoosing((v) => !v)}
           className="flex w-full items-center justify-center gap-2 rounded-[26px] bg-ink px-4 py-[15px] disabled:opacity-70"
         >
-          <img src={iconFileDark} alt="" width={20} height={20} />
-          <span className="text-[15px] leading-[1.4] font-semibold text-cta-text">Upload PDF document</span>
+          <img src={iconCamera} alt="" width={20} height={20} />
+          <span className="text-[15px] leading-[1.4] font-semibold text-cta-text">Scan or upload document</span>
         </motion.button>
+        <AnimatePresence initial={false}>
+          {choosing && upload.kind !== "analyzing" && (
+            <motion.div
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.2, ease: "easeOut" }}
+              className={`-mt-2 flex flex-col rounded-[22px] px-4 py-0.5 [&>*+*]:border-t [&>*+*]:border-ink/6 ${glass}`}
+            >
+              <SourceButton title="Take photo" sub="Use the camera" onClick={() => cameraRef.current?.click()} />
+              <SourceButton title="Choose photo" sub="JPEG or PNG from your gallery" onClick={() => galleryRef.current?.click()} />
+              <SourceButton title="Upload PDF" sub="From your files" onClick={() => pdfRef.current?.click()} />
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         <AnimatePresence mode="wait">
           {upload.kind !== "idle" && (
@@ -178,7 +196,7 @@ export function HomePage({ health, healthError, onAsk }: Props) {
               {upload.kind === "error" && (
                 <div className="flex items-center justify-between gap-3">
                   <p className="text-[13px] leading-[1.4] text-muted">{upload.message}</p>
-                  <button type="button" onClick={() => inputRef.current?.click()} className="rounded-[10px] border border-ink/35 px-3 py-2 text-[13px] font-semibold text-ink">
+                  <button type="button" onClick={() => setChoosing(true)} className="rounded-[10px] border border-ink/35 px-3 py-2 text-[13px] font-semibold text-ink">
                     Retry
                   </button>
                 </div>
@@ -209,7 +227,7 @@ export function HomePage({ health, healthError, onAsk }: Props) {
       <section className="flex flex-col gap-3 px-5">
         <h2 className="text-base font-semibold text-ink">Recently added</h2>
         <div className="flex flex-col rounded-[20px] border border-ink/9 bg-glass/68 px-3.5 py-1">
-          {recent.length === 0 && <p className="py-3 text-[13px] text-dim">Nothing filed yet. Upload your first PDF.</p>}
+          {recent.length === 0 && <p className="py-3 text-[13px] text-dim">Nothing filed yet. Scan or upload your first document.</p>}
           {recent.map((d, i) => (
             <a
               key={d.document_id}
@@ -388,5 +406,14 @@ function EditSheet({ filename, folder, analysis, canSave, onSave, onClose }: Edi
         </div>
       </motion.div>
     </motion.div>
+  );
+}
+
+function SourceButton({ title, sub, onClick }: { title: string; sub: string; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} className="flex w-full flex-col gap-0.5 py-[11px] text-left leading-[1.3]">
+      <span className="text-sm font-medium text-ink">{title}</span>
+      <span className="text-xs text-muted">{sub}</span>
+    </button>
   );
 }

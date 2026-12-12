@@ -77,8 +77,10 @@ Each folder and document glyph is a 3-layer polygonal SVG shard (faceted crystal
 ## Screens & features to build on 11 Dec
 1. **Home (Desktop `52:505` + Mobile `52:847`)**
    - **Desktop layout:** Fixed left glass sidebar (`Home`, `Search`, `Settings`, `FOLDERS` with 7 shard icons + doc counts, bottom `Local AI · running offline` card); main pane with hero headline (*"Your documents, sorted locally."* + document/AI subtitle), inline quick-ask search bar (`Ask` button), dashed dropzone (`Drop documents here`), and a 2-column bottom grid with the `Auto-filed` highlight card on the left and stacked `Recently filed` + `Upcoming deadlines` cards on the right.
-   - **Mobile layout:** `[Name]` (`Storic`) header + live status pill (`Julius-PC · local`, backed by `GET /api/health` with active model, device, and `tokens_per_s`), quick search bar (`Ask your archive...` + mic placeholder), cream primary CTA (`Upload PDF document`). The backend analyzes PDFs with selectable text only, so the picker accepts PDFs until photo and scan support is exposed over HTTP:
+   - **Mobile layout:** `[Name]` (`Storic`) header + live status pill (`Julius-PC · local`, backed by `GET /api/health` with active model, device, and `tokens_per_s`), quick search bar (`Ask your archive...` + mic placeholder), cream primary CTA (`Scan or upload document`) that opens three sources: **Take photo** (camera), **Choose photo** (gallery, JPEG or PNG) and **Upload PDF**. In the Android app, `capture` opens the camera directly; the other two open the system picker:
      ```html
+     <input type="file" accept="image/*" capture="environment" />
+     <input type="file" accept="image/jpeg,image/png" />
      <input type="file" accept=".pdf,application/pdf" />
      ```
    - **Optimistic auto-filing (`Auto-filed` card):** After `POST /api/documents/analyze`, automatically trigger `POST /api/documents/file` with `upload_id` whenever `confidence >= 0.6` and `quality.status === "green"` (any warning waits for review), showing the green `• Auto-filed` highlight card with generated filename (`YYYY_MM_DD_Company_ShortSlug.ext`), target folder (`Invoices`, `Contracts`, `Insurance`, `Bank`, `Taxes`, `Medical`, `Other` — flat folders in backend), extracted summary/metadata chips (`Invoice`, date, vendor, total, `Warranty` badge), AI explanation (`Why: ...`), and confidence bar (`94 %`).

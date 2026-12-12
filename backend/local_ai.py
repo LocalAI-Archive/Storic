@@ -88,8 +88,11 @@ def check_health() -> HealthStatus:
         )
 
 
-def vision_json(system_prompt: str, images: list[bytes]) -> tuple[dict, ResponseMeta]:
-    content = [{"type": "text", "text": "Read these pages in order as one document."}]
+def vision_json(system_prompt: str, images: list[bytes], hint: str | None = None) -> tuple[dict, ResponseMeta]:
+    text = "Read these pages in order as one document."
+    if hint:
+        text += f" The photo is {hint}; read it as if it were upright."
+    content = [{"type": "text", "text": text}]
     for image in images:
         mime = "image/png" if image.startswith(b"\x89PNG") else "image/jpeg"
         url = f"data:{mime};base64,{base64.b64encode(image).decode('ascii')}"

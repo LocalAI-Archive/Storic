@@ -95,11 +95,19 @@ def analyze_document(path: Path, original_filename: str | None = None) -> Respon
     return analyze_bytes(data, original_filename or path.name)
 
 
+_UNSUPPORTED_IMAGES = {".heic", ".heif", ".webp", ".avif", ".gif", ".bmp", ".tif", ".tiff"}
+
+
 def analyze_bytes(data: bytes, filename: str) -> Response[DocumentAnalysis]:
     name = PureWindowsPath(filename).name
     if name.lower().endswith(".xml"):
         fields, text = xml_extract.extract(data)
         return _stage(data, name, {1: text}, [], fields)
+    if Path(name).suffix.lower() in _UNSUPPORTED_IMAGES and not quality_checked.image_suffix(data):
+        raise InvalidInputError("Choose a JPEG or PNG photo. HEIC, WebP and other formats are not supported yet.")
+    if quality_checked.image_suffix(data):
+        # Photos from the phone camera or gallery: the server checks them itself.
+        return _stage(*quality_checked.analyze_upload(data, name))
     pages, warnings, fields = pdf_extract.extract_document(data, name)
     if fields is not None:
         return _stage(data, name, pages, warnings, fields)
