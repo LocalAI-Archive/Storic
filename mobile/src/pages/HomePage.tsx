@@ -8,7 +8,7 @@ import { percent, timeAgo } from "../lib/format";
 import iconWifi from "../assets/figma/icon-wifi.svg";
 import iconSearch from "../assets/figma/icon-search.svg";
 import iconMic from "../assets/figma/icon-mic.svg";
-import iconCamera from "../assets/figma/icon-camera.svg";
+import iconFileDark from "../assets/figma/icon-file-dark.svg";
 import dotGreen from "../assets/figma/dot-green.svg";
 import iconFile from "../assets/figma/icon-file.svg";
 import iconFolder from "../assets/figma/icon-folder.svg";
@@ -47,7 +47,10 @@ export function HomePage({ health, healthError, onAsk }: Props) {
   const loadRecent = useCallback(async () => {
     try {
       const { result } = await api.documents();
-      const sorted = [...result.documents].sort((a, b) => (b.filed_at ?? b.date ?? "").localeCompare(a.filed_at ?? a.date ?? ""));
+      // The backend already lists newest filings first and sends no filed_at; only the mock does.
+      const sorted = result.documents.every((d) => d.filed_at)
+        ? [...result.documents].sort((a, b) => b.filed_at!.localeCompare(a.filed_at!))
+        : result.documents;
       setRecent(sorted.slice(0, 5));
     } catch {
       setRecent([]);
@@ -62,7 +65,8 @@ export function HomePage({ health, healthError, onAsk }: Props) {
     setUpload({ kind: "analyzing", name: file.name });
     try {
       const { result: analysis } = await api.analyze(file);
-      const confident = analysis.confidence >= AUTO_FILE_MIN_CONFIDENCE && analysis.quality.status !== "red";
+      // Same rule as the desktop app: any quality warning (yellow) waits for the user's review.
+      const confident = analysis.confidence >= AUTO_FILE_MIN_CONFIDENCE && analysis.quality.status === "green";
       if (!confident) {
         setUpload({ kind: "review", analysis });
         return;
@@ -113,11 +117,12 @@ export function HomePage({ health, healthError, onAsk }: Props) {
           <img src={iconMic} alt="" width={18} height={18} className="opacity-60" title="Voice input coming soon" />
         </button>
 
-        {/* Primary CTA: file picker offers camera on phones */}
+        {/* Primary CTA. The backend analyzes PDFs with selectable text only (docs/interface.md):
+            photos and scans need the image quality check, which is not exposed over HTTP yet. */}
         <input
           ref={inputRef}
           type="file"
-          accept="image/*,.pdf,application/pdf"
+          accept=".pdf,application/pdf"
           className="hidden"
           onChange={(e) => {
             const f = e.target.files?.[0];
@@ -132,8 +137,8 @@ export function HomePage({ health, healthError, onAsk }: Props) {
           onClick={() => inputRef.current?.click()}
           className="flex w-full items-center justify-center gap-2 rounded-[26px] bg-ink px-4 py-[15px] disabled:opacity-70"
         >
-          <img src={iconCamera} alt="" width={20} height={20} />
-          <span className="text-[15px] leading-[1.4] font-semibold text-cta-text">Scan or upload document</span>
+          <img src={iconFileDark} alt="" width={20} height={20} />
+          <span className="text-[15px] leading-[1.4] font-semibold text-cta-text">Upload PDF document</span>
         </motion.button>
 
         <AnimatePresence mode="wait">
@@ -204,7 +209,7 @@ export function HomePage({ health, healthError, onAsk }: Props) {
       <section className="flex flex-col gap-3 px-5">
         <h2 className="text-base font-semibold text-ink">Recently added</h2>
         <div className="flex flex-col rounded-[20px] border border-ink/9 bg-glass/68 px-3.5 py-1">
-          {recent.length === 0 && <p className="py-3 text-[13px] text-dim">Nothing filed yet. Scan your first document.</p>}
+          {recent.length === 0 && <p className="py-3 text-[13px] text-dim">Nothing filed yet. Upload your first PDF.</p>}
           {recent.map((d, i) => (
             <a
               key={d.document_id}

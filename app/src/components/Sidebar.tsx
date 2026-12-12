@@ -44,13 +44,17 @@ export const Sidebar = memo(function Sidebar({
     : isConnecting
       ? 'Local AI · connecting…'
       : isReachable && hasModel
-        ? 'Local AI · offline'
+        ? 'Local AI · running offline'
         : 'Local AI · model missing';
 
   const modelDetail = health
-    ? `${health.active_model || 'No model loaded'} · ${health.device}${
-        health.tokens_per_s != null ? ` · ${health.tokens_per_s.toFixed(1)} tok/s` : ''
-      }`
+    ? [
+        health.active_model || 'No model loaded',
+        health.device,
+        typeof health.tokens_per_s === 'number' ? `${health.tokens_per_s.toFixed(1)} tok/s` : null,
+      ]
+        .filter(Boolean)
+        .join(' · ')
     : healthOffline
       ? 'Backend API not reachable'
       : 'Connecting to local runtime…';
