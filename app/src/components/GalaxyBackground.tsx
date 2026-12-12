@@ -198,23 +198,35 @@ function useBakedCanvasLayers(
 ): void {
   useEffect(() => {
     const state = { cancelled: false };
+    // A GPU reset (sleep, display change, driver restart) clears accelerated 2D canvases and
+    // fires `contextrestored` on an empty bitmap: paint each canvas again, or the galaxy stays dark.
+    const painters: [HTMLCanvasElement, () => void][] = [];
 
     GALAXY_LAYERS.forEach((layer, idx) => {
       const canvas = layerRefs.current?.[idx];
       if (canvas) {
-        bakeSvgOnce(layer.src, canvas, state);
+        painters.push([canvas, () => bakeSvgOnce(layer.src, canvas, state)]);
       }
     });
-
-    if (beamRef.current) {
-      paintBeamAndDust(beamRef.current);
+    const beam = beamRef.current;
+    if (beam) {
+      painters.push([beam, () => paintBeamAndDust(beam)]);
     }
-    if (shardsRef.current) {
-      bakeRestingShards(shardsRef.current, state);
+    const shards = shardsRef.current;
+    if (shards) {
+      painters.push([shards, () => bakeRestingShards(shards, state)]);
+    }
+
+    for (const [canvas, paint] of painters) {
+      paint();
+      canvas.addEventListener('contextrestored', paint);
     }
 
     return () => {
       state.cancelled = true;
+      for (const [canvas, paint] of painters) {
+        canvas.removeEventListener('contextrestored', paint);
+      }
     };
   }, [layerRefs, beamRef, shardsRef]);
 }

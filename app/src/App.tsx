@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'framer-motion';
+import { MotionConfig, motion, useReducedMotion } from 'framer-motion';
 import {
   AUTO_FILE_CONFIDENCE_THRESHOLD,
   FLAT_FOLDERS,
@@ -433,7 +433,9 @@ export default function App() {
         />
 
         <main className="relative z-10 flex min-w-0 flex-1 flex-col overflow-hidden">
-          <AnimatePresence mode="wait">
+          {/* No exit animation: AnimatePresence mode="wait" kept the main area empty while the old
+              view faded out and could leave it empty after quick clicks. The old view unmounts at
+              once and the new one fades in, as in the phone app. */}
             <motion.div
               key={viewKey}
               initial={isZoomFolderEntry ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
@@ -445,19 +447,13 @@ export default function App() {
                       y: 0,
                       transition: {
                         duration: 0.28,
-                        delay: lastTransitionWasZoom && effectiveZoomEnabled ? 0.26 : 0.04,
+                        // No extra wait after a zoom-out: content fades in while the galaxy
+                        // settles, instead of leaving the main area empty for a quarter second.
+                        delay: 0.04,
                         ease: [0.22, 1, 0.36, 1],
                       },
                     }
               }
-              exit={{
-                opacity: 0,
-                y: -6,
-                transition: {
-                  duration: 0.13,
-                  ease: 'easeInOut',
-                },
-              }}
               className={`h-full w-full ${
                 activeView.type === 'search' ? 'overflow-hidden' : 'overflow-y-auto'
               }`}
@@ -520,7 +516,6 @@ export default function App() {
                 />
               )}
             </motion.div>
-          </AnimatePresence>
 
           {activeView.type !== 'search' && (
             <div

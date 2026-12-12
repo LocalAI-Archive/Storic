@@ -211,6 +211,18 @@ app.whenReady().then(() => {
   });
 });
 
+// A crashed GPU process restarts on its own and the window goes black for a moment.
+// Log it, so a reported flicker can be told apart from a rendering issue in the page.
+app.on('child-process-gone', (_event, details) => {
+  if (details.type === 'GPU') {
+    console.error(`[storic] GPU process gone: ${details.reason} (exit code ${details.exitCode})`);
+  }
+});
+
+app.on('render-process-gone', (_event, _contents, details) => {
+  console.error(`[storic] Renderer gone: ${details.reason} (exit code ${details.exitCode})`);
+});
+
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
     app.quit();

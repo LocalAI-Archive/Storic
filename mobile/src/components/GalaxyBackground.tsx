@@ -1,7 +1,7 @@
 // Diagonal galaxy band from Figma (Mobile frames, 390x844) with 4 depth layers.
 // `depth` drives the 3D zoom: 0 = resting (Home/Search/Settings),
 // 1 = Folders (Stage 1), 2 = Folder detail (Stage 2). Keyframes from app/README.md.
-import { useEffect, useRef, useState } from "react";
+import { memo } from "react";
 import galaxyUltra from "../assets/figma/galaxy-ultra.svg";
 import galaxyDeep from "../assets/figma/galaxy-deep.svg";
 import galaxyMid from "../assets/figma/galaxy-mid.svg";
@@ -50,31 +50,14 @@ const pct = (v: number, of: number) => `${(v / of) * 100}%`;
 const CSS_EASE = `cubic-bezier(${EASE.join(",")})`;
 const poseStyle = (p: Pose) => ({ transform: `rotate(${p.rotate}deg) scale(${p.scale})`, opacity: p.opacity });
 
-export function GalaxyBackground({ depth = 0 }: { depth?: GalaxyDepth }) {
-  // Layers stay on their own GPU layer, so the zoom is a pure compositor animation (CSS
-  // transitions, no JS per frame). GPU layers keep the raster from when they were promoted,
-  // so once the camera settles we drop the hint for a moment to re-raster crisp at the new scale.
-  const [crisp, setCrisp] = useState(false);
-  const first = useRef(true);
-  useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
-    let t2: ReturnType<typeof setTimeout>;
-    const t1 = setTimeout(() => {
-      setCrisp(true);
-      t2 = setTimeout(() => setCrisp(false), 120);
-    }, 800);
-    return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-    };
-  }, [depth]);
-
+export const GalaxyBackground = memo(function GalaxyBackground({ depth = 0 }: { depth?: GalaxyDepth }) {
+  // Every layer stays on its own GPU layer for the whole session, so the zoom is a pure compositor
+  // animation (CSS transitions, no JS per frame) and nothing is re-rastered after it. Dropping the
+  // hint to re-raster "crisp" after each zoom removed and rebuilt five screen-sized layers, which
+  // showed as a blink of the background about 0.8 s after every Folders transition.
   // Figma Smart Animate: 750 ms, cubic-bezier(0.22, 1, 0.36, 1). Positive CSS angles turn clockwise.
   const transition = `transform 750ms ${CSS_EASE}, opacity 750ms ${CSS_EASE}`;
-  const layer = crisp ? "" : "will-change-transform";
+  const layer = "will-change-transform";
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
       <div
@@ -129,4 +112,4 @@ export function GalaxyBackground({ depth = 0 }: { depth?: GalaxyDepth }) {
       ))}
     </div>
   );
-}
+});
