@@ -454,6 +454,8 @@ export default function App() {
                       },
                     }
               }
+              // Stay on one GPU layer after the fade, so the view is not painted again when it ends.
+              style={{ willChange: 'opacity' }}
               className={`h-full w-full ${
                 activeView.type === 'search' ? 'overflow-hidden' : 'overflow-y-auto'
               }`}

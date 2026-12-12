@@ -101,6 +101,10 @@ export default function App() {
               key={view}
               // Zoom views choreograph their own entry (shards fly in, rows fade in late).
               initial={{ opacity: zooming ? 1 : 0 }}
+              // Keep the screen on its own GPU layer after the fade. Without the hint the layer is
+              // dropped when the fade ends (~0.3 s) and the whole page is painted again inside the
+              // masked scroll area, which can show as a blank frame on phones (long pages like Settings).
+              style={{ willChange: "opacity" }}
               animate={{ opacity: 1, transition: { duration: 0.3, ease: "easeOut" } }}
             >
               <ErrorBoundary key={view} onReset={() => go("home")}>
